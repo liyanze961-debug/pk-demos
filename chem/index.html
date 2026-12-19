@@ -1,0 +1,1485 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>化学对决 · 元素擂台</title>
+<style>
+:root{--ink:#171934;--yellow:#ffdd39;--paper:#fffdf1;--blue:#86dfff;--lime:#caff65}
+*{box-sizing:border-box;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+body{margin:0;overflow:hidden;background:#101226;color:var(--ink);font:bold 32px "Microsoft YaHei","Noto Sans CJK SC",sans-serif}
+#game{width:1920px;height:1080px;position:absolute;transform-origin:0 0;overflow:hidden;text-align:center;background:linear-gradient(102deg,var(--left,#86dfff) 49.9%,var(--right,#caff65) 50%)}
+#game:before,#game:after{content:"";position:absolute;inset:0;top:0;left:0;width:100%;height:100%;background:radial-gradient(#16255133 2px,transparent 3px) 0 0/17px 17px;pointer-events:none}
+#game:after{background:radial-gradient(ellipse,#ffffffaf,transparent 72%);z-index:0}
+#scene,#veil,#decor{position:absolute;left:0;top:0;width:100%;height:100%}
+#scene{z-index:1}
+#veil{z-index:4;background:#101336b5;display:flex;align-items:center;justify-content:center}
+#veil:empty{display:none}
+button{background:var(--paper);border:5px solid var(--ink);box-shadow:0 7px var(--ink);border-radius:24px;font:inherit;color:inherit;padding:12px 28px;cursor:pointer}
+button:active{transform:translateY(5px);box-shadow:0 2px var(--ink)}
+button:disabled{opacity:.45;cursor:default}
+.primary,.selected{background:var(--yellow)}
+#teacher{position:absolute;right:30px;top:24px;z-index:3;font-size:27px;padding:12px 20px;border-width:4px;box-shadow:0 5px var(--ink);border-radius:18px}
+#teacher svg{vertical-align:-4px;margin-right:9px}
+.stat,.chip{display:inline-block;padding:10px 24px;background:var(--ink);color:white;border-radius:40px;font-size:26px}
+.stat{position:absolute;left:32px;top:26px}
+.stat b,.chip b{color:var(--yellow)}
+.eyebrow{font-size:30px;letter-spacing:6px;margin:0 0 16px}
+.hero{position:absolute;top:63px;width:100%;transform:rotate(-3deg)}
+.title{font-size:146px;line-height:1.25;font-weight:1000;color:white;letter-spacing:6px;-webkit-text-stroke:5px var(--ink);text-shadow:0 11px var(--ink),7px 12px var(--ink),12px 19px #ffffffad}
+.title span{color:var(--yellow)}
+.vs{position:absolute;top:353px;left:765px;width:390px;height:295px;display:flex;align-items:center;justify-content:center}
+.vs strong{font:italic 1000 151px Arial;color:white;-webkit-text-stroke:7px var(--ink);transform:rotate(-8deg);text-shadow:2px 10px var(--ink)}
+.vs svg{position:absolute;width:100%;height:100%}
+.actor{position:absolute;width:420px;top:222px;left:45px;--sign:1}
+.actor.r{right:45px;left:auto;--sign:-1}
+.large{width:525px;left:125px;top:174px}
+.large.r{right:125px;left:auto}
+.actor svg{overflow:visible;display:block;width:100%}
+.actor:before{position:absolute;content:"";width:69%;height:9%;left:15%;bottom:1%;background:#17205240;border-radius:100%}
+.name{position:absolute;bottom:-40px;background:var(--ink);color:white;padding:8px 42px 10px;transform:skew(-10deg) rotate(-3deg);font-size:48px;left:12%;width:76%;border:5px solid white;box-shadow:5px 6px var(--ink)}
+.r .name{transform:skew(-10deg) rotate(3deg)}
+.name i{font:italic 900 39px Arial;color:var(--accent);margin-right:12px}
+
+.homefoot{position:absolute;bottom:44px;width:100%}
+.chapters{display:flex;justify-content:center}
+.chapters button{margin:0 9px;min-width:235px;font-size:32px;border-radius:18px}
+.start{font-size:56px;min-width:550px;border-width:6px;border-radius:30px;box-shadow:0 10px var(--ink),inset 0 -9px #ffaf23;margin:32px auto 0;padding:14px 48px 21px}
+.start span{font:900 48px Arial;margin-left:24px}
+.intro{position:absolute;top:655px;width:100%;font-size:30px}
+.intro b{color:#9c2330}
+.hud{position:absolute;top:26px;width:588px;left:244px;text-align:left;font-size:35px}
+.hud.r{left:auto;right:244px;text-align:right}
+.hud strong{font:italic 900 42px Arial;margin:0 14px}
+.hud small{font-size:24px}
+.bar{height:39px;border:5px solid var(--ink);background:#383859;border-radius:12px;overflow:hidden;transform:skew(-12deg);margin-top:6px;box-shadow:0 4px var(--ink)}
+.bar div{height:100%;background:repeating-linear-gradient(90deg,transparent 0,transparent 59px,#17204266 60px,#17204266 63px),linear-gradient(#fff4a3 14%,#ffc731 15%,#ff9438);transition:width .25s ease-out}
+.r .bar{transform:scaleX(-1) skew(-12deg)}
+.timer{position:absolute;top:19px;left:878px;width:164px;color:white;background:var(--ink);border-radius:36px;padding:7px 0 10px;font-size:24px}
+.timer b{display:block;font:italic 900 68px/1 Arial;color:var(--yellow)}
+.timer.hot b{color:#ff7c64}
+.card{background:var(--paper);border:6px solid var(--ink);border-radius:36px;box-shadow:0 10px var(--ink);padding:40px}
+.question{position:absolute;top:203px;left:475px;width:970px;height:310px;display:flex;align-items:center;justify-content:center;padding:35px 36px 42px;font-size:58px;line-height:1.38;overflow-wrap:anywhere}
+.question .chip{position:absolute;top:-33px;font-size:31px}
+.question .line{position:absolute;bottom:24px;left:7%;width:86%;background:#d8d9cf;height:10px;border-radius:10px;overflow:hidden}
+.line div{background:#1a83df;height:100%;transform-origin:left}
+.status{position:absolute;pointer-events:none;top:586px;left:0;width:100%;font-size:31px}
+.answers{position:absolute;left:46px;bottom:44px;width:888px;height:365px;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;grid-gap:23px}
+.answers.r{left:auto;right:46px}
+.answers button{display:flex;align-items:center;text-align:left;padding:10px 15px;font-size:47px;line-height:1.18;overflow-wrap:anywhere;min-width:0}
+.answers b{flex:none;width:72px;height:80px;line-height:80px;text-align:center;border-radius:18px;margin-right:17px;background:var(--left);font-family:Arial;font-size:52px}
+.r.answers b{background:var(--right)}
+.answers .correct{background:#fff178;box-shadow:0 8px var(--ink),inset 0 0 0 7px #ffbb27}
+.answers .correct b{color:white;background:#12634d}
+.answers .wrong{background:#ffceca}
+.answers .wrong b{background:#a72142;color:white}
+.locked{display:flex;align-items:center;justify-content:center;background:var(--ink);color:white;border-radius:34px;font-size:68px;letter-spacing:6px}
+.locked svg{width:76px;margin-right:24px}
+.review{position:absolute;top:553px;left:448px;height:94px;z-index:2;font-size:34px;padding:9px 42px}
+.review.r{left:auto;right:448px}
+.callout{position:absolute;top:163px;width:100%;font-size:41px}
+.callout span{display:inline-block;background:var(--ink);color:white;padding:9px 40px 15px;transform:rotate(-2deg);border-radius:12px}
+.callout b{color:var(--yellow)}
+.bubble{position:absolute;top:154px;left:24px;width:447px;background:white;border:4px solid var(--ink);border-radius:28px;padding:11px 6px;font-size:28px;transform:rotate(-4deg)}
+.bubble.r{left:auto;right:24px;transform:rotate(4deg)}
+.bubble:after{position:absolute;content:"";bottom:-17px;left:47%;width:24px;height:24px;background:white;border:solid var(--ink);border-width:0 4px 4px 0;transform:rotate(45deg)}
+.verdict{position:absolute;top:498px;width:940px;left:490px;font-size:34px}
+.verdict strong{background:var(--ink);color:#fff;padding:10px 32px;border-radius:18px}
+.verdict b{color:var(--yellow)}
+.damage{position:absolute;top:270px;left:385px;font:italic 1000 84px Arial;color:#e73546;-webkit-text-stroke:3px var(--ink);text-shadow:3px 5px white;animation:pop .3s .92s backwards}
+.damage.r{left:auto;right:385px}
+.center{position:absolute;top:0;left:0;width:100%;height:100%;display:flex;align-items:center;justify-content:center;flex-direction:column}
+.huge{font:italic 1000 290px/1.2 Arial;color:var(--yellow);-webkit-text-stroke:9px var(--ink);text-shadow:0 14px var(--ink);animation:pop .27s backwards}
+h1,h2,p{margin:0 0 26px}
+h1{font-size:72px}h2{font-size:48px}
+.dialog{width:1000px;animation:pop .2s ease-out;text-align:center}
+.dialog p{font-size:42px}
+.dialog strong{display:block;padding:24px;background:#dff7be;border-radius:18px;margin:18px auto 30px;font-size:42px}
+.controls{display:grid;grid-template-columns:1fr 1fr;grid-gap:22px;margin:34px 0}
+.controls button,.actions button{min-height:86px}
+.actions button{margin:0 12px}
+.pick button{display:block;margin:26px auto;width:540px;height:115px;font-size:45px}
+.result{top:200px;position:absolute;left:530px;width:860px}
+.result h1{font-size:94px;transform:rotate(-3deg);margin:24px auto 40px}
+.score{font:italic 900 88px Arial;margin:26px}
+.result .actions{margin:45px 0}
+.result .primary{font-size:44px;padding:20px 60px}
+.result .bubble{top:510px;left:-492px}
+.result .bubble.r{left:auto;right:-492px}
+.misses{text-align:left;font-size:29px;line-height:1.5;margin-bottom:24px}
+.misses article{border-top:2px solid #c7c6bd;padding:16px 0}
+.misses b{color:#096147}
+.note{font-size:26px;margin-top:20px}
+.paused #scene *,.paused #scene *:before{animation-play-state:paused!important}
+
+.body{transform-origin:200px 335px;animation:breathe 2.2s ease-in-out infinite}
+.r .body{animation-delay:-1.2s}
+.eyes{transform-origin:200px 189px;animation:blink 4s ease-in-out infinite}
+.r .eyes{animation-delay:-1.7s}
+.win .body{animation:hop .78s ease-in-out infinite}
+.lose .body{transform:rotate(-12deg) scaleY(.88);animation:none}
+.cast svg{animation:cast .65s ease-in-out}
+
+.melt svg{animation:roll 1s ease-in-out}
+.bleach svg{animation:bleach 1.55s ease-in-out}
+.fail .body{animation:none}
+.prop{position:absolute;bottom:0;left:23%;width:55%;height:70px;animation:prop 1s both;border:6px solid var(--ink);border-radius:0 0 60px 60px;background:#64d5ff}
+.melt .prop:after{content:"";position:absolute;bottom:100%;left:30%;width:64px;height:64px;background:white;border-radius:50%;box-shadow:42px -42px #f6f1de,-36px -55px #efefef,14px -92px white;animation:smoke .67s .2s both}
+.melt .body{animation:melt 1s both}
+.ball{position:absolute;bottom:18%;left:37%;width:110px;height:110px;border-radius:50%;background:radial-gradient(circle at 33% 26%,white 7%,#d4e6f9 22%,#738fb3 80%);border:6px solid var(--ink);animation:ball 1s both}
+@keyframes melt{0%,17%,95%,100%{opacity:1}30%,84%{opacity:.08}}
+@keyframes ball{0%,20%,94%,100%{opacity:0;transform:scale(.4)}35%{opacity:1;transform:translate(-130px,-94px)}52%{transform:translate(22px,32px)}68%{transform:translate(167px,-118px)}82%{opacity:1;transform:translate(16px,14px)}}
+@keyframes smoke{from{transform:translateY(10px) scale(.4);opacity:1}to{transform:translateY(-110px) scale(1.5);opacity:0}}
+.prop:before{content:"H₂O";font:900 29px/60px Arial}
+.bleach .prop{bottom:35%;background:repeating-linear-gradient(45deg,#ff7399,#ff7399 18px,white 18px,white 35px);border-radius:12px;animation:wipe 1.2s both}
+.bleach .prop:before{content:"湿布";background:white;padding:3px}
+.fx{position:absolute;top:281px;left:330px;width:230px;height:190px;animation:fire 1.35s ease-in both;--d:1140px;--y:0px;--spin:8deg}
+.fx.r{left:1360px;--d:-1140px}
+.fx.duel{--d:515px}
+.fx.duel.r{--d:-515px}
+.fx.r svg{transform:scaleX(-1)}
+.fx svg{overflow:visible;width:100%;height:100%}
+.fx.drop{animation-name:drop}
+.fx.big{filter:drop-shadow(0 0 22px #fff);--spin:18deg}
+.spark{position:absolute;left:808px;top:241px;width:304px;height:254px;animation:bang .68s .89s both}
+.spark.left{left:110px}.spark.right{left:1506px}
+.bad{animation:bang .6s .18s both}
+.summary{position:absolute;top:320px;left:465px;width:990px;font-size:56px;animation:pop .23s 1.58s backwards;text-shadow:2px 3px white}
+.summary b{color:#a71b3e}
+.big:before,.big:after{position:absolute;content:"";z-index:-1;left:-8%;top:-15%;width:110%;height:116%;border-radius:50%;border:13px solid #ff9635;box-shadow:0 0 0 6px #fff7a0,0 0 32px 12px #ffcb31;transform:rotate(-15deg) scale(1.1,.64)}
+.big:after{transform:rotate(24deg) scale(1.22,.62);border-color:#fff075}
+.salt{animation:pop .4s .83s both}
+.salt svg{width:400px;display:block;margin:0 auto 36px}
+.fuse{animation:fuse .9s both}
+@keyframes fuse{45%{transform:translateX(calc(var(--sign)*320px)) translateY(-80px)}90%,100%{transform:translateX(calc(var(--sign)*700px)) scale(.3);opacity:0}}
+@keyframes breathe{50%{transform:scale(1.015,.971) translateY(3px)}}
+@keyframes blink{0%,42%,47%,100%{transform:scaleY(1)}44%,45%{transform:scaleY(.055)}}
+@keyframes hop{40%{transform:translateY(-37px) rotate(6deg)}80%{transform:scale(1.04,.94)}}
+@keyframes pop{0%{transform:scale(.65);opacity:0}75%{transform:scale(1.07)}}
+@keyframes cast{30%{transform:translateX(calc(var(--sign)*-42px)) scaleY(.9)}65%{transform:translateX(calc(var(--sign)*65px)) rotate(8deg)}}
+@keyframes roll{14%{transform:translateY(-28px)}37%{transform:translate(-66px,95px) scale(.32) rotate(-160deg)}64%{transform:translate(143px,47px) scale(.35) rotate(185deg)}86%{transform:translate(-37px,100px) scale(.46) rotate(425deg)}}
+@keyframes prop{0%,100%{opacity:0;transform:scale(.6)}15%,64%{opacity:1;transform:scale(1)}}
+@keyframes bleach{40%,76%{filter:grayscale(1);opacity:.39;transform:scale(.94)}}
+@keyframes wipe{0%{transform:translateY(-110px) rotate(-25deg)}65%,100%{transform:translateY(99px) rotate(20deg);filter:grayscale(1);opacity:0}}
+@keyframes fire{0%,19%{opacity:0;transform:scale(.25)}38%{transform:translateX(calc(var(--d)*.16)) scale(1.1) rotate(var(--spin));opacity:1}58%{transform:translate(calc(var(--d)*.55),-47px)}78%{transform:translateX(var(--d)) scale(1.24);opacity:1}92%,100%{transform:translateX(var(--d)) scale(.3);opacity:0}}
+@keyframes pull{0%,25%{transform:translateX(var(--d)) scale(.2);opacity:0}38%{transform:translateX(var(--d)) scale(1);opacity:1}58%{transform:translate(calc(var(--d)*.55),-47px)}78%{transform:scale(1.16);opacity:1}96%,100%{transform:scale(.3);opacity:0}}
+@keyframes drop{0%,22%{opacity:0;transform:translate(0,-20px) scale(.4)}45%{opacity:1;transform:translate(calc(var(--d)*.49),-78px)}61%{transform:translate(var(--d),-60px)}78%{transform:translate(var(--d),66px) scale(1.2);opacity:1}94%,100%{transform:translate(var(--d),72px) scale(.55);opacity:0}}
+@keyframes bang{0%,100%{opacity:0;transform:scale(.2)}36%,61%{opacity:1;transform:scale(1.24) rotate(-8deg)}}
+/* Compact combat controls keep the two answer pads and timers fixed. */
+.homefoot .start{min-width:414px;margin:32px 18px 0}
+.tour{background:var(--ink);color:white;box-shadow:0 10px #383954,inset 0 -8px #070920}
+[data-phase=ask] .actor{top:194px;width:344px;left:98px}
+[data-phase=ask] .actor.r{right:98px;left:auto}
+.dock{position:absolute;left:48px;top:534px;display:flex}
+.dock.r{left:auto;right:48px}
+.dock button{height:114px;width:230px;padding:0 6px;display:flex;justify-content:center;align-items:center;font-size:36px;line-height:1.15}
+.dock button+button{margin-left:16px}
+.dock svg{width:60px;margin-right:10px}
+.dock small{display:block;font-size:21px;margin-top:6px}
+.guard{background:#e3fbff}
+.power{background:#ffcdba}
+.dock button:disabled{opacity:1;background:#e3e6ed;color:#62657b;box-shadow:0 4px var(--ink)}
+.dock .played:disabled{background:var(--yellow);color:var(--ink)}
+.showcard,.effect,.badge{position:absolute;border:5px solid var(--ink);box-shadow:0 6px var(--ink);border-radius:21px;pointer-events:none}
+.showcard{top:226px;left:78px;width:368px;padding:24px 0;font-size:34px;animation:showcard 1s both}
+.showcard.r{left:auto;right:78px}
+.showcard b{font-size:74px}
+.effect{top:566px;left:55px;width:377px;padding:14px 2px;font-size:32px;animation:pop .22s both}
+.effect.r{left:auto;right:55px}
+.badge{background:var(--yellow);top:140px;left:82px;width:356px;padding:4px;font-size:27px;transform:rotate(-3deg)}
+.badge.r{left:auto;right:82px;transform:rotate(3deg)}
+[data-phase=end] .badge{top:128px}
+@keyframes showcard{0%,100%{opacity:0;transform:scale(.3) rotate(-18deg)}18%,78%{opacity:1;transform:scale(1) rotate(-6deg)}}
+.fight{position:absolute;top:0;left:0;width:100%;height:100%}
+.fight .actor{top:226px;width:348px;left:74px}
+.fight .actor.r{left:auto;right:74px}
+.impact{animation:shake .15s 1s}
+.fight .damage{top:228px;left:330px;font-size:106px;animation:punch .28s .97s backwards;z-index:1}
+.fight .damage.r{left:auto;right:330px}
+.combo{position:absolute;top:249px;z-index:1;left:74px;color:#fff563;-webkit-text-stroke:3px var(--ink);text-shadow:4px 5px var(--ink);font-style:italic;transform:rotate(-12deg);animation:pop .23s .1s backwards}
+.combo.r{left:auto;right:74px;transform:rotate(12deg)}
+.barrier{position:absolute;left:96px;top:217px;width:350px;filter:drop-shadow(0 0 15px #00c6ff);animation:pop .24s .78s backwards}
+.barrier.r{right:96px;left:auto}
+.hit{animation:recoil .5s 1s}
+.hit .body,.hit .eyes{animation:none}
+.hit.win .body{animation:none}
+.decisive .hit{animation:slowRecoil .95s 1s}
+.decisive .spark:not(.bad){animation-duration:1.13s}
+.decisive .summary{display:none}
+.ko{position:absolute;top:228px;width:100%;font:italic 1000 202px/1.2 Arial;letter-spacing:4px;color:var(--yellow);-webkit-text-stroke:8px var(--ink);text-shadow:8px 12px var(--ink),14px 20px #ff594f;transform:rotate(-7deg);animation:slam .43s 1.1s backwards}
+.fight .summary{top:323px;font-size:52px}
+.fight .summary span{margin:0 16px}
+@keyframes shake{15%{transform:translate(-15px,7px)}35%{transform:translate(13px,-9px)}60%{transform:translate(-8px,6px)}82%{transform:translate(6px,-3px)}}
+@keyframes punch{0%{opacity:0;transform:translateY(63px) scale(.2)}60%{transform:translateY(-18px) scale(1.35) rotate(-12deg)}}
+@keyframes recoil{0%,20%{transform:translateX(calc(var(--sign)*-18px)) rotate(-4deg)}42%{transform:translateX(calc(var(--sign)*-65px)) rotate(-14deg)}71%{transform:translateX(8px) rotate(4deg)}}
+@keyframes slowRecoil{0%,10.5%{transform:translateX(calc(var(--sign)*-18px)) rotate(-4deg)}73.7%{transform:translate(calc(var(--sign)*-72px),-40px) rotate(-19deg)}90%{transform:scale(1.04,.95)}}
+@keyframes slam{0%{opacity:0;transform:translateY(-300px) scale(1.65)}52%{transform:translateY(12px) scale(.89) rotate(-7deg)}78%{transform:scale(1.08) rotate(-7deg)}}
+.cinema,.fallen{position:absolute;top:0;left:0;width:100%;height:100%;overflow:hidden;background:var(--ink)}
+.portrait{position:absolute;top:100px;left:0;width:100%;height:880px;overflow:hidden;background:repeating-conic-gradient(from 20deg at 30% 60%,var(--accent) 0deg 4deg,#ffffff50 4deg 11deg),linear-gradient(var(--accent),var(--accent));animation:rush .8s ease-out both;--in:-1}
+.portrait.r{--in:1;background:repeating-conic-gradient(from 20deg at 70% 60%,var(--accent) 0deg 4deg,#ffffff50 4deg 11deg),linear-gradient(var(--accent),var(--accent))}
+.portrait .actor{width:1150px;left:-80px;top:17px;transform:rotate(7deg)}
+.portrait.r .actor{left:auto;right:-80px;transform:rotate(-7deg)}
+.portrait strong{position:absolute;top:33%;right:6%;font-size:149px;transform:rotate(-9deg);color:#fff;-webkit-text-stroke:5px var(--ink);text-shadow:5px 12px var(--ink),10px 20px #ff8137}
+.portrait.r strong{left:6%;right:auto;text-shadow:5px 12px var(--ink),10px 20px #9264ff}
+.double .portrait{height:456px;top:80px}
+.double .portrait.r{top:544px}
+.double .actor{width:765px;top:-100px;left:60px}
+.double .r .actor{right:60px;left:auto}
+.double strong{right:11%;top:20%;font-size:131px}
+.double .r strong{left:11%;right:auto}
+.ribbon{position:absolute;top:12px;left:685px;width:550px;color:var(--yellow);font-size:46px;letter-spacing:15px}
+@keyframes rush{0%{transform:translateX(calc(var(--in)*100%))}22%{transform:translateX(0)}82%{transform:scale(1.055)}100%{transform:translateX(calc(var(--in)*-100%))}}
+.fallen{background:#101126de;color:var(--yellow);display:flex;flex-direction:column;align-items:center;justify-content:center;animation:fallout 1.65s both;pointer-events:none}
+.fallen span{font-size:175px;transform:rotate(-6deg);text-shadow:6px 12px #ff502f;animation:slam .45s both}
+.fallen b{margin-top:60px;color:#fff;font-size:60px}
+@keyframes fallout{0%,78%{opacity:1}100%{opacity:0;transform:scale(1.15)}}
+#veil[data-type=report] .dialog{width:1728px;padding:28px 50px 36px}
+.report h2{margin:0 0 22px}
+.totals,.columns{display:grid;grid-gap:24px}
+.totals{grid-template-columns:repeat(4,1fr)}
+.totals div{border-radius:24px;padding:14px 0;background:var(--ink);font-size:28px;color:white}
+.totals b{display:block;font:italic 900 62px Arial;color:var(--yellow)}
+.columns{grid-template-columns:1.12fr 1fr;text-align:left}
+.columns h3{font-size:35px;margin:30px 0 18px}
+.columns small{font-size:24px;color:#575978}
+.row{display:grid;grid-template-columns:224px 1fr 100px 90px;align-items:center;font-size:29px;height:67px}
+.row div,.row i{height:26px;border-radius:17px;background:#e0e3ef}
+.row i{display:block;background:#1e91da}
+.row b,.row small{text-align:right}
+.example{width:100%;display:block;margin-bottom:19px;min-height:137px;background:#ffedaf;text-align:left;font-size:27px;padding:12px 22px}
+.example b{display:block;color:#972d26;font-size:27px;margin:0 0 5px;padding:0;background:transparent}
+.report .note{margin:12px 0 20px}
+.report .actions button{font-size:29px;min-height:75px}
+.paused #scene *:after{animation-play-state:paused!important}
+/* Character picker and character-specific comic beats */
+.selectHead{position:absolute;width:100%;top:33px;font-size:28px}
+.selectHead h1{font-size:78px;line-height:1.25;transform:rotate(-3deg);margin:10px 0 12px;text-shadow:4px 5px white}
+.picks{position:absolute;top:110px;left:51px;width:600px}
+.picks.r{right:51px;left:auto}
+.player{font-size:30px}
+.cycle,.cycle:active,.cycle:disabled{position:relative;display:block;width:100%;height:522px;background:none;border:0;box-shadow:none;opacity:1}
+.cycle .actor,.cycle .actor.r{left:60px;right:auto;width:480px;top:0}
+.cycle .name{bottom:-28px}
+.tiles{display:flex;justify-content:space-between;margin-top:10px}
+.tile+.tile{margin-left:12px}
+.tile{width:139px;min-width:0;height:156px;padding:4px 0;font-size:24px;border-radius:20px;position:relative}
+.tile svg{display:block;width:109px;max-width:100%;margin:0 auto}
+.tile .body,.tile .eyes{animation:none}
+.tile.chosen{background:var(--accent);box-shadow:0 7px var(--ink),0 0 0 6px white}
+.tile.chosen:after{position:absolute;top:-14px;right:-10px;content:"✓";background:var(--ink);color:#fff;border-radius:100%;width:40px;line-height:40px}
+.tile:disabled:not(.chosen){filter:grayscale(1);opacity:.59}
+.tile.chosen:disabled{opacity:1}
+.pickMiddle{position:absolute;width:542px;left:689px;top:252px}
+.pickMiddle .vs{position:relative;left:auto;top:auto;width:332px;height:246px;margin:0 auto}
+.pickMiddle .vs strong{font-size:126px}
+.coming{margin-top:40px;border:4px solid var(--ink);background:#fffdf1e8;border-radius:28px;box-shadow:0 6px var(--ink);padding:6px 22px}
+.future{display:flex;text-align:left;align-items:center;height:119px;font-size:22px;color:#494e61}
+.future+.future{border-top:2px dashed #aaaeb9}
+.future svg{width:89px;margin-right:14px;flex:none}
+.future b{font-size:32px;color:var(--ink)}
+.future small{font:bold 23px Arial;margin-left:15px}
+.pickFoot{position:absolute;width:100%;top:899px}
+.pickFoot button{font-size:37px;margin:0 14px;height:103px;padding:0 54px}
+.pickFoot .primary{font-size:45px}
+.rust svg{animation:jam 1s steps(2,end) both}
+.fleck{animation:oxidize .27s ease-out backwards}
+.drops{animation:soak 1s ease-in both}
+.wind{animation:breeze 1s ease-out both;filter:drop-shadow(0 3px 1px #42679c)}
+@keyframes breeze{0%{opacity:0;transform:translateX(-30px)}30%,76%{opacity:1}100%{opacity:0;transform:translateX(32px)}}
+.rust:after,.nap:after{position:absolute;right:2px;top:13px;content:"嘎吱";font-size:44px;font-style:italic;color:#ffdb69;-webkit-text-stroke:2px var(--ink);text-shadow:2px 4px var(--ink);transform:rotate(12deg);animation:pop .2s .7s backwards}
+.nap:after{content:"Zzz";font:italic 1000 74px Arial;animation:drowse 1.45s ease-in-out infinite;color:#fff}
+.nap svg{transform-origin:50% 86%;animation:snooze .75s ease-in-out both}
+.snore{transform-origin:226px 207px;animation:snore 1.45s ease-in-out infinite}
+.truce svg{width:460px;animation:shakehands 1.1s ease-out both}
+.truce p{margin:40px 0 0;font-size:46px}
+.truce h1{font-size:104px;text-shadow:6px 6px white;transform:rotate(-3deg)}
+.peaceActor{animation:greet .66s ease-out both}
+@keyframes jam{0%{transform:rotate(0)}24%{transform:rotate(-10deg)}42%{transform:rotate(8deg)}62%{transform:rotate(-5deg)}76%,100%{transform:rotate(4deg)}}
+@keyframes oxidize{0%{opacity:0}60%{opacity:.62}100%{opacity:1}}
+@keyframes soak{0%{opacity:0;transform:translateY(-64px)}26%,69%{opacity:1}100%{opacity:0;transform:translateY(85px)}}
+@keyframes drowse{0%{opacity:0;transform:translate(-26px,40px) scale(.5)}30%,70%{opacity:1}100%{opacity:0;transform:translate(7px,-16px) scale(1.15)}}
+@keyframes snooze{60%{transform:translateY(14px) scaleY(.9)}100%{transform:translateY(5px) scaleY(.95)}}
+@keyframes snore{50%{transform:scale(.5)}}
+@keyframes greet{to{transform:translateX(calc(145px * var(--sign))) translateY(80px)}}
+@keyframes shakehands{0%,38%{opacity:0;transform:translateY(-60px) scale(.42)}60%,91%{transform:translateY(12px)}75%{transform:translateY(-16px)}}
+@media(prefers-reduced-motion:reduce){
+ .showcard{display:none}
+ .fallen{top:45px;left:630px;width:660px;height:115px;border-radius:24px}
+ .fallen span{font-size:38px;text-shadow:none}
+ .fallen b{margin:0;font-size:30px}
+ .fight .summary{top:253px;font-size:34px}
+ .ko{top:242px;font-size:111px}
+ .decisive .fx{display:none}
+ *{animation:none!important;transition:none!important}
+ .summary{top:242px;font-size:34px}
+ .fx{left:660px;top:303px}.fx.r{left:1030px}.prop,.spark,.fuse,.ball{display:none}
+}
+/* 导入与题包管理沿用游戏原有纸卡、描边和按钮。 */
+.chapters button{min-width:184px;padding:12px 20px;font-size:29px}
+#veil[data-type=menu] .dialog{width:1150px}
+#veil[data-type=menu] .controls{margin:26px 0 8px;gap:18px}
+#veil[data-type=menu] .controls button{min-height:76px}
+#scene>.importLink{position:absolute;right:30px;top:114px;font-size:27px;border-width:4px;border-radius:18px}
+#scene>.sourceLabel{position:absolute;top:105px;left:34px;font-size:26px;background:white;padding:10px 20px;border-radius:18px;max-width:560px}
+#veil[data-type=library] .dialog,#veil[data-type=import] .dialog{width:1720px;padding:28px 36px;text-align:left;font-size:26px;animation:none}
+#veil[data-type=import] .dialog{display:flex;flex-direction:column;height:998px}
+.workbar,.packRow,.previewLine,.previewHead,.importFoot,.pasteHelp{display:flex;gap:16px;align-items:center}
+.workbar h2,.packRow>div,.previewLine .grow,.previewHead>span,.pasteHelp>div:first-child{margin:0;flex:1;min-width:0}
+.workbar button,.packRow button,.importFoot button,.importFoot label{font-size:26px;border-width:4px;box-shadow:0 5px var(--ink);border-radius:16px;padding:10px 22px}
+.workbar{margin-bottom:16px}
+.pasteHelp{font-size:26px;margin-bottom:10px}
+.pasteHelp small,.packRow small{display:block;color:#505575;margin-top:6px;font-size:22px}
+.pasteHelp svg{width:580px;height:80px}
+.dialog input,.dialog select,.dialog textarea{font:500 25px "Microsoft YaHei",sans-serif;color:var(--ink);background:white;border:2px solid #9398b0;border-radius:12px;padding:8px 12px;min-width:0;user-select:text;-webkit-user-select:text;touch-action:auto;-webkit-touch-callout:default}
+.dialog :is(input,select,textarea):focus{outline:4px solid #2187bb;outline-offset:-2px}
+.dialog input[type=checkbox]{width:30px;height:30px;accent-color:#17648d;vertical-align:middle;margin:0 8px 4px 0}
+#paste{resize:none;width:100%;height:146px;flex:none;line-height:1.45;border:3px dashed #527898;background:#f7fcff}
+#preview,#packList,.dialog{overflow:auto;touch-action:pan-y;overscroll-behavior:contain}
+.dialog{max-height:1024px;overflow-wrap:anywhere}
+#preview,#packList{padding:4px 14px 8px 2px;min-height:0}
+#preview{flex:1}
+#packList{max-height:625px;margin:18px 0}
+.previewHead{margin:16px 0 8px}
+.previewHead label{font-size:24px}
+.previewCard,.packRow{border:3px solid #a1abc2;border-radius:18px;padding:16px 20px;background:#fff;margin-bottom:16px}
+.previewCard.problem{border-color:#c22d3c;background:#fff1ee}
+.previewCard .why,.problemText{color:#aa1830;font-size:23px}
+.problemText{max-height:78px;overflow:auto;touch-action:pan-y}
+.previewCard .why{margin-left:auto}
+.previewLine{gap:12px}
+.previewLine+.previewLine{margin-top:10px}
+.previewLine label{display:flex;align-items:center;gap:8px}
+.previewLine input:not([type=checkbox]){flex:1;width:100%}
+.previewLine .option{flex:1;min-width:0}
+.previewLine .questionNo{min-width:146px}
+.importFoot{padding:18px 0 6px;border-top:3px solid #ced2dd;margin-top:10px}
+.importFoot label{box-shadow:none;margin-left:auto}
+.importFoot input{width:510px}
+.packRow{padding:22px;flex-wrap:wrap}
+.packRow>div{overflow-wrap:anywhere}
+.packRow.active{background:#fff3bc;border-color:var(--ink)}
+.packRow .danger{color:#ae1422}
+#preview:empty:before,#packList:empty:before{display:block;text-align:center;padding:90px 0;color:#62677d;content:"粘贴后，这里会显示可编辑的题目。"}
+#packList:empty:before{content:"还没有题包。可以粘贴题目，也可以从 U 盘导入题包文件。"}
+.answers.two:not(.locked){grid-template-rows:1fr}
+.answers.three:not(.locked) button:last-child{grid-column:1 / 3}
+.answers button{min-height:0}
+.answers button span{max-height:100%;overflow-wrap:anywhere}
+#stem>span:nth-child(2){white-space:pre-wrap;max-height:228px;overflow:auto;touch-action:pan-y}
+.example span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.report .row{height:58px}
+.verdict strong.longAnswer{display:inline-block;max-width:910px;font-size:26px;max-height:94px;overflow:auto;overflow-wrap:anywhere;touch-action:pan-y}
+</style>
+<div id="game"><div id="decor"></div><main id="scene"></main>
+<button id="teacher" data-act="menu"><svg width="28" height="26" viewBox="0 0 28 26"><path d="M1 4H27M1 13H27M1 22H27" stroke="currentColor" stroke-width="4"/></svg>老师菜单</button>
+<div id="veil"></div></div>
+<script type="application/json" id="bank">[{"id":"Q01","chapter":1,"topic":"物质分类","move":"分类飞牌","stem":"下列哪种物质属于单质？","options":{"A":"CO₂","B":"NaCl","C":"O₂","D":"H₂O"},"answer":"C","explanation":"O₂ 是只含氧元素的纯净物。"},{"id":"Q02","chapter":1,"topic":"物质分类","move":"分类飞牌","stem":"下列哪一项是混合物？","options":{"A":"氯化钠","B":"空气","C":"蒸馏水","D":"氧气"},"answer":"B","explanation":"空气中含有氮气、氧气等多种物质。"},{"id":"Q03","chapter":1,"topic":"物质分类","move":"分类飞牌","stem":"下列哪种物质是氧化物？","options":{"A":"NaOH","B":"H₂SO₄","C":"SO₂","D":"O₃"},"answer":"C","explanation":"SO₂ 由硫和氧两种元素组成。"},{"id":"Q04","chapter":1,"topic":"物质分类","move":"分类飞牌","stem":"下列哪种物质属于盐？","options":{"A":"KOH","B":"Na₂CO₃","C":"CO₂","D":"HCl"},"answer":"B","explanation":"碳酸钠由钠离子和碳酸根离子构成。"},{"id":"Q05","chapter":1,"topic":"物质分类","move":"分类飞牌","stem":"哪一组互为同素异形体？","options":{"A":"H₂O和H₂O₂","B":"H₂和O₂","C":"O₂和O₃","D":"CO和CO₂"},"answer":"C","explanation":"O₂ 和 O₃ 是氧元素形成的不同单质。"},{"id":"Q06","chapter":1,"topic":"物质分类","move":"分类飞牌","stem":"用光束照射，哪种分散系能看到丁达尔效应？","options":{"A":"硝酸钾溶液","B":"蔗糖溶液","C":"食盐溶液","D":"氢氧化铁胶体"},"answer":"D","explanation":"胶体粒子散射光，形成可见的光路。"},{"id":"Q07","chapter":1,"topic":"物质分类","move":"分类飞牌","stem":"下列哪种物质属于碱？","options":{"A":"KOH","B":"Na₂O","C":"KCl","D":"HNO₃"},"answer":"A","explanation":"KOH 电离出的阴离子只有 OH⁻。"},{"id":"Q08","chapter":1,"topic":"物质分类","move":"分类飞牌","stem":"下列哪一种属于酸性氧化物？","options":{"A":"Na₂O","B":"CO₂","C":"CO","D":"CaO"},"answer":"B","explanation":"CO₂ 与足量 NaOH 反应生成盐和水。"},{"id":"Q09","chapter":1,"topic":"离子反应·沉淀","move":"沉淀重锤","stem":"BaCl₂ 溶液与 Na₂SO₄ 溶液混合，沉淀是什么？","options":{"A":"BaSO₄","B":"Na₂SO₄","C":"BaCO₃","D":"NaCl"},"answer":"A","explanation":"Ba²⁺ 与 SO₄²⁻ 结合生成难溶的硫酸钡。","product":"BaSO₄"},{"id":"Q10","chapter":1,"topic":"离子反应·沉淀","move":"沉淀重锤","stem":"CuSO₄ 溶液与 NaOH 溶液混合，沉淀呈什么颜色？","options":{"A":"蓝色","B":"红褐色","C":"黄色","D":"白色"},"answer":"A","explanation":"Cu²⁺ 与 OH⁻ 生成蓝色 Cu(OH)₂。","product":"Cu(OH)₂"},{"id":"Q11","chapter":1,"topic":"离子反应·沉淀","move":"沉淀重锤","stem":"FeCl₃ 溶液与 KOH 溶液混合，沉淀呈什么颜色？","options":{"A":"蓝色","B":"黑色","C":"白色","D":"红褐色"},"answer":"D","explanation":"Fe³⁺ 与 OH⁻ 生成红褐色 Fe(OH)₃。","product":"Fe(OH)₃"},{"id":"Q12","chapter":1,"topic":"离子反应·沉淀","move":"沉淀重锤","stem":"哪种离子能与 Ba²⁺ 在水中生成硫酸钡沉淀？","options":{"A":"Na⁺","B":"Cl⁻","C":"NO₃⁻","D":"SO₄²⁻"},"answer":"D","explanation":"硫酸钡中的阴离子是硫酸根离子。","product":"BaSO₄"},{"id":"Q13","chapter":1,"topic":"离子反应·沉淀","move":"沉淀重锤","stem":"生成 Cu(OH)₂ 沉淀时，每个 Cu²⁺ 结合几个 OH⁻？","options":{"A":"4","B":"2","C":"3","D":"1"},"answer":"B","explanation":"一个 Cu²⁺ 需两个 OH⁻ 才能使电荷平衡。","product":"Cu(OH)₂"},{"id":"Q14","chapter":1,"topic":"离子反应·沉淀","move":"沉淀重锤","stem":"生成 Fe(OH)₃ 沉淀时，Fe³⁺ 与 OH⁻ 的个数比是？","options":{"A":"2∶1","B":"3∶1","C":"1∶2","D":"1∶3"},"answer":"D","explanation":"一个 Fe³⁺ 恰好结合三个 OH⁻。","product":"Fe(OH)₃"},{"id":"Q15","chapter":1,"topic":"离子反应·沉淀","move":"沉淀重锤","stem":"哪组离子在水中因生成白色沉淀而不能大量共存？","options":{"A":"Na⁺和NO₃⁻","B":"K⁺和Cl⁻","C":"K⁺和SO₄²⁻","D":"Ba²⁺和SO₄²⁻"},"answer":"D","explanation":"BaSO₄ 是难溶于水的白色固体。","product":"BaSO₄"},{"id":"Q16","chapter":1,"topic":"离子反应·沉淀","move":"沉淀重锤","stem":"向 CuCl₂ 溶液滴加 NaOH 溶液，哪种阳离子形成沉淀？","options":{"A":"K⁺","B":"Cu²⁺","C":"Na⁺","D":"H⁺"},"answer":"B","explanation":"Cu²⁺ 和 OH⁻ 生成氢氧化铜沉淀。","product":"Cu(OH)₂"},{"id":"Q17","chapter":1,"topic":"离子反应·沉淀","move":"沉淀重锤","stem":"向 Fe₂(SO₄)₃ 溶液滴加 NaOH 溶液，生成哪种沉淀？","options":{"A":"Fe₂O₃","B":"FeO","C":"Fe(OH)₂","D":"Fe(OH)₃"},"answer":"D","explanation":"铁离子与氢氧根离子结合生成氢氧化铁。","product":"Fe(OH)₃"},{"id":"Q18","chapter":1,"topic":"离子反应·气体","move":"气泡火箭","stem":"向 Na₂CO₃ 溶液加入足量稀盐酸，放出什么气体？","options":{"A":"Cl₂","B":"H₂","C":"CO₂","D":"O₂"},"answer":"C","explanation":"碳酸根与足量氢离子反应生成二氧化碳和水。"},{"id":"Q19","chapter":1,"topic":"离子反应·气体","move":"气泡火箭","stem":"哪种离子遇足量稀盐酸能放出 CO₂？","options":{"A":"HCO₃⁻","B":"SO₄²⁻","C":"Cl⁻","D":"NO₃⁻"},"answer":"A","explanation":"HCO₃⁻ 与 H⁺ 反应生成 CO₂ 和 H₂O。"},{"id":"Q20","chapter":1,"topic":"离子反应·气体","move":"气泡火箭","stem":"一个 CO₃²⁻ 与几个 H⁺ 反应生成 CO₂ 和水？","options":{"A":"2","B":"3","C":"1","D":"4"},"answer":"A","explanation":"CO₃²⁻ ＋ 2H⁺ 生成 CO₂ 和 H₂O。"},{"id":"Q21","chapter":1,"topic":"离子反应·气体","move":"气泡火箭","stem":"石灰石的主要成分与稀盐酸反应，产生什么气体？","options":{"A":"N₂","B":"H₂","C":"CO₂","D":"O₂"},"answer":"C","explanation":"石灰石中的碳酸钙遇盐酸放出二氧化碳。"},{"id":"Q22","chapter":1,"topic":"离子反应·气体","move":"气泡火箭","stem":"锌与稀硫酸反应产生的气体是？","options":{"A":"O₂","B":"H₂","C":"CO₂","D":"SO₂"},"answer":"B","explanation":"锌置换出稀硫酸中的氢，生成氢气。"},{"id":"Q23","chapter":1,"topic":"离子反应·气体","move":"气泡火箭","stem":"镁与稀盐酸反应，哪种离子转化为气体？","options":{"A":"Na⁺","B":"Cl⁻","C":"H⁺","D":"Mg²⁺"},"answer":"C","explanation":"H⁺ 得到电子生成 H₂。"},{"id":"Q24","chapter":1,"topic":"离子反应·气体","move":"气泡火箭","stem":"铁与稀盐酸反应，每生成一个 H₂ 同时生成什么离子？","options":{"A":"OH⁻","B":"Fe²⁺","C":"Cl⁻","D":"Fe³⁺"},"answer":"B","explanation":"铁与稀盐酸反应生成氯化亚铁和氢气。"},{"id":"Q25","chapter":1,"topic":"离子反应·气体","move":"气泡火箭","stem":"哪种溶液与足量稀盐酸混合有气泡产生？","options":{"A":"KCl","B":"KNO₃","C":"K₂CO₃","D":"NaOH"},"answer":"C","explanation":"碳酸钾与足量盐酸反应放出二氧化碳。"},{"id":"Q26","chapter":1,"topic":"酸碱中和","move":"中和水炮","stem":"稀盐酸与 NaOH 溶液反应，哪组离子结合成水？","options":{"A":"Na⁺和OH⁻","B":"H⁺和OH⁻","C":"H⁺和Cl⁻","D":"Na⁺和Cl⁻"},"answer":"B","explanation":"中和反应中 H⁺ 与 OH⁻ 结合生成水。"},{"id":"Q27","chapter":1,"topic":"酸碱中和","move":"中和水炮","stem":"稀盐酸与 KOH 溶液恰好完全反应，生成哪种盐？","options":{"A":"NaCl","B":"KNO₃","C":"K₂SO₄","D":"KCl"},"answer":"D","explanation":"溶液中的钾离子和氯离子对应氯化钾。"},{"id":"Q28","chapter":1,"topic":"酸碱中和","move":"中和水炮","stem":"稀硝酸与 NaOH 溶液中和，NaOH 提供的哪种离子被消耗？","options":{"A":"Na⁺","B":"K⁺","C":"OH⁻","D":"Cl⁻"},"answer":"C","explanation":"OH⁻ 与硝酸提供的 H⁺ 结合成水。"},{"id":"Q29","chapter":1,"topic":"酸碱中和","move":"中和水炮","stem":"向含酚酞的浅红色 NaOH 溶液加入足量稀盐酸，最终呈？","options":{"A":"无色","B":"黄色","C":"蓝色","D":"红色"},"answer":"A","explanation":"盐酸过量时溶液呈酸性，酚酞无色。"},{"id":"Q30","chapter":1,"topic":"酸碱中和","move":"中和水炮","stem":"哪一组水溶液混合后只发生 H⁺ 与 OH⁻ 的中和？","options":{"A":"KOH和KCl","B":"NaCl和KNO₃","C":"HCl和KOH","D":"HCl和NaCl"},"answer":"C","explanation":"盐酸提供 H⁺，氢氧化钾提供 OH⁻。"},{"id":"Q31","chapter":1,"topic":"氧化还原","move":"电子闪电","stem":"氧化还原反应中，失去电子的物质发生什么反应？","options":{"A":"中和反应","B":"沉淀反应","C":"氧化反应","D":"还原反应"},"answer":"C","explanation":"失电子使相应元素的化合价升高。"},{"id":"Q32","chapter":1,"topic":"氧化还原","move":"电子闪电","stem":"在电子得失反应中，氧化剂怎样变化？","options":{"A":"一定放出氧气","B":"失去电子","C":"只失去质子","D":"得到电子"},"answer":"D","explanation":"氧化剂得电子，发生还原反应。"},{"id":"Q33","chapter":1,"topic":"氧化还原","move":"电子闪电","stem":"Zn 与 CuSO₄ 溶液反应，哪种粒子得到电子？","options":{"A":"Zn","B":"Cu²⁺","C":"SO₄²⁻","D":"Zn²⁺"},"answer":"B","explanation":"Cu²⁺ 得到两个电子变成铜原子。"},{"id":"Q34","chapter":1,"topic":"氧化还原","move":"电子闪电","stem":"Fe²⁺ 变为 Fe³⁺，每个离子怎样转移电子？","options":{"A":"失去1个","B":"失去2个","C":"得到1个","D":"得到2个"},"answer":"A","explanation":"正电荷增加一个单位，说明失去一个电子。"},{"id":"Q35","chapter":1,"topic":"氧化还原","move":"电子闪电","stem":"镁在氧气中燃烧，哪种物质是还原剂？","options":{"A":"Mg","B":"O₂","C":"Mg²⁺","D":"MgO"},"answer":"A","explanation":"镁元素由 0 价升为 ＋2 价，镁是还原剂。"},{"id":"Q36","chapter":1,"topic":"氧化还原","move":"电子闪电","stem":"下列哪种变化属于氧化还原反应？","options":{"A":"氢气燃烧","B":"盐酸中和烧碱","C":"氯化钠溶解","D":"冰融化"},"answer":"A","explanation":"氢气燃烧时氢、氧元素的化合价都改变。"},{"id":"Q37","chapter":1,"topic":"氧化还原","move":"电子闪电","stem":"H₂ 还原 CuO 生成铜和水，铜元素的化合价怎样变化？","options":{"A":"＋2到0","B":"＋2到＋1","C":"0到＋2","D":"＋1到0"},"answer":"A","explanation":"氧化铜中的铜为＋2价，单质铜中为0价。"},{"id":"Q38","chapter":1,"topic":"氧化还原","move":"电子闪电","stem":"一个 O₂ 分子转化为两个 O²⁻，共得到几个电子？","options":{"A":"2","B":"8","C":"4","D":"1"},"answer":"C","explanation":"每个氧原子得到两个电子，两个共得到四个。"},{"id":"Q39","chapter":2,"topic":"钠及其化合物","move":"钠焰爆拳","stem":"新切开的金属钠断面呈什么颜色？","options":{"A":"银白色","B":"黄绿色","C":"蓝色","D":"红褐色"},"answer":"A","explanation":"金属钠的新鲜断面有银白色金属光泽。"},{"id":"Q40","chapter":2,"topic":"钠及其化合物","move":"钠焰爆拳","stem":"钠与水反应产生的气体是？","options":{"A":"H₂","B":"CO₂","C":"O₂","D":"Cl₂"},"answer":"A","explanation":"钠与水反应生成氢氧化钠和氢气。"},{"id":"Q41","chapter":2,"topic":"钠及其化合物","move":"钠焰爆拳","stem":"钠与足量水反应后，所得溶液呈什么性？","options":{"A":"碱性","B":"无法判断","C":"酸性","D":"中性"},"answer":"A","explanation":"生成的 NaOH 使溶液呈碱性。"},{"id":"Q42","chapter":2,"topic":"钠及其化合物","move":"钠焰爆拳","stem":"钠在水面熔成小球，主要说明反应放热且钠的哪项较低？","options":{"A":"沸点","B":"延展性","C":"导电性","D":"熔点"},"answer":"D","explanation":"反应放出的热量使低熔点的钠熔化。"},{"id":"Q43","chapter":2,"topic":"钠及其化合物","move":"钠焰爆拳","stem":"金属钠浮在水面，说明钠的密度与水相比怎样？","options":{"A":"无关","B":"相等","C":"较大","D":"较小"},"answer":"D","explanation":"钠的密度小于水，因而浮在水面。"},{"id":"Q44","chapter":2,"topic":"钠及其化合物","move":"钠焰爆拳","stem":"钠在氧气中燃烧的主要产物是？","options":{"A":"NaCl","B":"NaOH","C":"Na₂O","D":"Na₂O₂"},"answer":"D","explanation":"钠在氧气中燃烧主要生成淡黄色过氧化钠。"},{"id":"Q45","chapter":2,"topic":"钠及其化合物","move":"钠焰爆拳","stem":"Na₂O₂ 中氧元素的化合价是？","options":{"A":"0","B":"−2","C":"＋1","D":"−1"},"answer":"D","explanation":"两个钠共显＋2价，两个氧共显−2价。"},{"id":"Q46","chapter":2,"topic":"钠及其化合物","move":"钠焰爆拳","stem":"过氧化钠与 CO₂ 反应释放哪种气体？","options":{"A":"CO","B":"O₂","C":"Cl₂","D":"H₂"},"answer":"B","explanation":"过氧化钠与二氧化碳生成碳酸钠和氧气。"},{"id":"Q47","chapter":2,"topic":"钠及其化合物","move":"钠焰爆拳","stem":"小苏打的化学式是？","options":{"A":"Na₂O₂","B":"Na₂CO₃","C":"NaHCO₃","D":"NaOH"},"answer":"C","explanation":"小苏打是碳酸氢钠的俗名。"},{"id":"Q48","chapter":2,"topic":"钠及其化合物","move":"钠焰爆拳","stem":"加热 NaHCO₃ 至完全分解，剩下的固体是？","options":{"A":"Na","B":"NaOH","C":"Na₂CO₃","D":"Na₂O"},"answer":"C","explanation":"碳酸氢钠受热生成碳酸钠、水和二氧化碳。"},{"id":"Q49","chapter":2,"topic":"钠及其化合物","move":"钠焰爆拳","stem":"钠元素的焰色试验呈什么颜色？","options":{"A":"绿色","B":"黄色","C":"紫色","D":"红色"},"answer":"B","explanation":"钠元素的特征焰色为黄色。"},{"id":"Q50","chapter":2,"topic":"氯及其化合物","move":"氯气旋风","stem":"常温常压下氯气呈什么颜色？","options":{"A":"蓝色","B":"无色","C":"红棕色","D":"黄绿色"},"answer":"D","explanation":"氯气是一种黄绿色气体。"},{"id":"Q51","chapter":2,"topic":"氯及其化合物","move":"氯气旋风","stem":"氯气溶于水，部分 Cl₂ 与水反应生成 HCl 和什么？","options":{"A":"HClO","B":"HClO₃","C":"NaCl","D":"H₂O₂"},"answer":"A","explanation":"氯气与水反应生成盐酸和次氯酸。"},{"id":"Q52","chapter":2,"topic":"氯及其化合物","move":"氯气旋风","stem":"新制氯水的漂白作用主要来自哪种物质？","options":{"A":"HCl","B":"NaCl","C":"HClO","D":"H₂O"},"answer":"C","explanation":"次氯酸具有强氧化性，能使某些色素褪色。"},{"id":"Q53","chapter":2,"topic":"氯及其化合物","move":"氯气旋风","stem":"干燥氯气不能使干燥的有色布条褪色，主要缺少什么？","options":{"A":"氧气","B":"食盐","C":"氮气","D":"水"},"answer":"D","explanation":"缺少水，氯气就不能与水反应生成次氯酸。"},{"id":"Q54","chapter":2,"topic":"氯及其化合物","move":"氯气旋风","stem":"HClO 中氯元素的化合价是？","options":{"A":"0","B":"＋1","C":"＋5","D":"−1"},"answer":"B","explanation":"氢为＋1价，氧为−2价，故氯为＋1价。"},{"id":"Q55","chapter":2,"topic":"氯及其化合物","move":"氯气旋风","stem":"Cl₂ 转变为 Cl⁻ 时，氯元素发生什么反应？","options":{"A":"水解","B":"还原","C":"氧化","D":"中和"},"answer":"B","explanation":"氯元素的化合价从0降至−1。"},{"id":"Q56","chapter":2,"topic":"氯及其化合物","move":"氯气旋风","stem":"氢气在氯气中燃烧，生成物是？","options":{"A":"HClO","B":"HCl","C":"H₂O","D":"O₂"},"answer":"B","explanation":"氢气和氯气化合生成氯化氢。"},{"id":"Q57","chapter":2,"topic":"氯及其化合物","move":"氯气旋风","stem":"氯气与冷的稀 NaOH 溶液反应，除 NaCl 和水还生成？","options":{"A":"NaClO","B":"Na₂CO₃","C":"NaClO₃","D":"Na₂O₂"},"answer":"A","explanation":"氯气与冷稀碱反应生成氯化物、次氯酸盐和水。"},{"id":"Q58","chapter":2,"topic":"氯及其化合物","move":"氯气旋风","stem":"漂白粉的有效成分是哪一种？","options":{"A":"CaCl₂","B":"CaO","C":"CaCO₃","D":"Ca(ClO)₂"},"answer":"D","explanation":"次氯酸钙是漂白粉的有效成分。"},{"id":"Q59","chapter":2,"topic":"氯及其化合物","move":"氯气旋风","stem":"向 NaCl 溶液滴入 AgNO₃ 溶液，生成哪种沉淀？","options":{"A":"Ag₂O","B":"AgI","C":"AgCl","D":"AgBr"},"answer":"C","explanation":"Ag⁺ 和 Cl⁻ 结合生成白色氯化银沉淀。"},{"id":"Q60","chapter":2,"topic":"氯及其化合物","move":"氯气旋风","stem":"氯水中的 HClO 见光分解，释放什么气体？","options":{"A":"Cl₂","B":"O₂","C":"H₂","D":"CO₂"},"answer":"B","explanation":"次氯酸光照分解生成盐酸和氧气。"}]</script>
+<script id="importer">
+'use strict'
+const keysABCD=['A','B','C','D']
+const topicRules=[
+ ['离子反应·沉淀',/沉淀/],['离子反应·气体',/气体|气泡/],['酸碱中和',/中和|酸碱/],
+ ['氧化还原',/氧化|还原|电子/],['钠及其化合物',/钠/],['氯及其化合物',/氯/],['物质分类',/分类|胶体|单质/]
+]
+const topicList=topicRules.map(r=>r[0]).concat('其他')
+function guessTopic(text){
+ const rule=topicRules.find(r=>r[1].test(text))
+ return rule?rule[0]:'其他'
+}
+// 仅对完整、常见的化学式做转换。保留不确定的编号、算式和未知缩写。
+const elementSymbols=new Set('H He Li Be B C N O F Ne Na Mg Al Si P S Cl Ar K Ca Sc Ti V Cr Mn Fe Co Ni Cu Zn Ga Ge As Se Br Kr Rb Sr Zr Mo Ag Cd Sn Sb I Xe Cs Ba Pt Au Hg Pb'.split(' '))
+const charges=new Map('SO42- SO32- CO32- PO43- NO3- NO2- OH- HCO3- HSO4- NH4+ MnO4- Cr2O72- CrO42- ClO- CN-'.split(' ').map(x=>[x,/2-$|3-$/.test(x)&&!/^(NO2|NO3)-$/.test(x)?2:1]))
+function chemistry(text){
+ const sub=s=>s.replace(/\d/g,n=>'₀₁₂₃₄₅₆₇₈₉'[n])
+ const sup=s=>s.replace(/[\d+-]/g,n=>n==='+'?'⁺':n==='-'?'⁻':'⁰¹²³⁴⁵⁶⁷⁸⁹'[n])
+ return text.replace(/(?<![A-Za-z0-9_])(\d*)([A-Z][A-Za-z0-9]*(?:\([A-Z][A-Za-z0-9]*\)\d*[A-Za-z0-9]*)*)([+-]?)(?![A-Za-z0-9_])/g,(whole,coef,body,sign,idx)=>{
+  if(sign&&/[A-Za-z0-9]/.test(text[idx+whole.length]||''))return whole
+  let charge=''
+  if(sign){
+   let count=charges.get(body+sign)
+   if(!count&&/^(?:Fe[23]|Ca2|Mg2|Cu2|Zn2|Al3|Ba2|Pb2|Mn2|Ag|Na|K|H|Li|Cl|F|Br|I|O2|S2)$/.test(body)){
+    if((sign==='-')!==/^(?:Cl|F|Br|I|O2|S2)$/.test(body))return whole
+    count=/\d$/.test(body)?2:1
+   }
+   if(!count)return whole
+   charge=(body+sign).slice(-count)
+   if(count===2)body=body.slice(0,-1)
+  }
+  const parts=body.match(/[A-Z][a-z]?\d*|[()]|\d+/g)||[]
+  if(parts.join('')!==body||parts.some(x=>/^[A-Z]/.test(x)&&!elementSymbols.has(x.replace(/\d/g,''))))return whole
+  if(!sign&&parts.length===1&&!/^(H2|O2|O3|N2|Cl2|Br2|I2|F2|P4|S8)$/.test(body))return whole
+  if(/(?:^|[A-Za-z)])0|\d{3}/.test(body))return whole
+  return coef+sub(body)+sup(charge)
+ })
+}
+function half(s){return s.replace(/[０-９Ａ-Ｚａ-ｚ]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248))}
+function answerOf(s,opts){
+ const a=half(s).trim().toUpperCase().replace(/^[（(【[]|[）)】\]。.]$/g,'').trim()
+ const truth=x=>/^(对|正确|√|✓|✔)$/.test(x)?1:/^(错|错误|×|✗|✘)$/.test(x)?-1:0
+ if(truth(a))return keysABCD.find(k=>truth(opts[k])===truth(a))||a
+ return a.replace(/[\s,，、/]+/g,'')
+}
+function draft(stem,options,answer='',explanation='',topic='',kind=''){
+ const a=answerOf(answer,options)
+ const multi=/多项选择|多选题|不定项选择|多选[）)】]/.test(stem+kind)||/^[A-D]{2,}$/.test(a)
+ const fill=/填空题|填空[）)】]/.test(stem+kind)||(!Object.keys(options).length&&(/[_＿]{2,}|填空|（\s*）/.test(stem)||a&&!/^[A-D]$/.test(a)))
+ const unsupported=multi?'多选题':fill?'填空题':''
+ return {stem:stem.trim(),options,answer:a,explanation:explanation.trim(),topic:topicList.includes(topic)?topic:guessTopic([topic,stem,explanation,...Object.values(options)].join(' ')),unsupported,selected:!unsupported}
+}
+function tableRows(text){
+ // 单元格内换行时，电子表格通常给这一格加双引号。
+ const rows=[]
+ let row=[],cell='',quoted=false
+ for(let i=0;i<=text.length;i++){
+  const c=text[i]
+  if(c==='"'&&quoted&&text[i+1]==='"'){cell+='"';i++;continue}
+  if(c==='"'&&(quoted||!cell)){quoted=!quoted;continue}
+  if(i===text.length||(!quoted&&(c==='\t'||c==='\n'))){
+   row.push(cell.trim());cell=''
+   if(c!=='\t'){if(row.some(Boolean))rows.push(row);row=[]}
+  }else cell+=c
+ }
+ if(!rows.length)return []
+ const labels=rows[0].map(x=>half(x).replace(/\s/g,'').toUpperCase().replace(/^题目$/,'题干').replace(/^选项([A-D])$/,'$1').replace(/^正确答案$/,'答案'))
+ const header=labels.includes('题干')&&labels.some(x=>/^[A-D]$|^答案$/.test(x))
+ const order=header?labels:['题干',...keysABCD,'答案','解析','考点']
+ return rows.slice(header?1:0).map(row=>{
+  const get=k=>row[order.indexOf(k)]||'',opts={}
+  for(const k of keysABCD)if(get(k))opts[k]=get(k)
+  return draft(get('题干'),opts,get('答案'),get('解析'),get('考点'),get('题型'))
+ })
+}
+function examRows(text,warnings){
+ let lines=text.split('\n').map(x=>x.trim()).filter(Boolean)
+ const answers=new Map()
+ let tail=false,mode='',cur,rows=[]
+ const norm=s=>half(s).replace(/^[【[]?(?:参考)?答案[】\]]?\s*[:：]?\s*/,'')
+ const put=(n,a)=>{
+  if(answers.has(n))warnings.push('卷末答案重复：第 '+n+' 题')
+  answers.set(n,a)
+ }
+ function collect(line){
+  const s=norm(line)
+  const range=s.match(/^(\d+)\s*[-—–~～至]\s*(\d+)\s*[:：]?\s*([A-D\s]+)$/i)
+  if(range){
+   const a=range[3].replace(/\s/g,'')
+   if(+range[2]-range[1]+1!==a.length)warnings.push('卷末答案与题数不符：'+s)
+   Array.from(a).forEach((x,i)=>put(+range[1]+i,x))
+   return true
+  }
+  const groups=Array.from(s.matchAll(/(\d+)\s*[.．、]\s*([A-D]+|√|×|对|错)/gi))
+  if(!groups.length||s.replace(/\d+\s*[.．、]\s*(?:[A-D]+|√|×|对|错)[\s,，;；]*/gi,'').trim())return false
+  for(const g of groups)put(+g[1],g[2])
+  return true
+ }
+ for(let j=0;j<lines.length;j++){
+  const line=lines[j],s=half(line)
+  if(/^([【[]?(参考)?答案[】\]]?|[0-9]+\s*[-—–~～至])/.test(s)&&
+    (collect(line)||(!norm(line)&&lines[j+1]&&collect(lines[j+1])&&++j))){tail=true;continue}
+  if(tail){
+   if(!collect(line))warnings.push('未识别的卷末答案：'+line)
+   continue
+  }
+  const title=s.match(/^(?:[一二三四五六七八九十]+[、.．]\s*)?(单选题|单项选择题|多选题|多项选择题|判断题|填空题|不定项选择题)(?:[（(].*|[:：]?)$/)
+  if(title){mode=title[1];cur=null;continue}
+  const start=s.match(/^(?:(\d+)[.．、]|[（(](\d+)[）)])\s*/)
+  if(start||(!cur&&!rows.length&&!lines.some(x=>/^(?:\d+[.．、]|[（(]\d+[）)])/.test(half(x))))){
+   cur={n:start?Number(start[1]||start[2]):1,kind:mode,body:[]}
+   rows.push(cur)
+  }
+  if(cur)cur.body.push(line.slice(start?start[0].length:0))
+ }
+ if(tail&&(rows.length!==answers.size||rows.some(r=>!answers.has(r.n))||new Set(rows.map(r=>r.n)).size!==rows.length))
+  warnings.push('卷末答案与题数不符或题号不匹配（'+rows.length+' 题，'+answers.size+' 个答案），请逐题核对')
+ return rows.map(({n,kind,body})=>{
+  const raw=body.join('\n'),opts={},fields={stem:'',answer:'',explanation:''}
+  const re=/【(答案|解析)】\s*[:：]?|(?:参考)?(答案|解析)(?:\s*[:：]|\s+(?=[A-Da-dＡ-Ｄａ-ｄ√×对错]))|(?<![A-Za-z0-9_])([A-Da-dＡ-Ｄａ-ｄ])\s*[.．、]/g
+  let key='stem',pos=0
+  function append(end){
+   const part=raw.slice(pos,end).trim()
+   if(keysABCD.includes(key)){if(part)opts[key]=part}
+   else fields[key]+=part
+  }
+  for(const m of raw.matchAll(re)){
+   if(m[3]&&key==='explanation')continue
+   append(m.index);pos=m.index+m[0].length
+   key=m[3]?half(m[3]).toUpperCase():(m[1]||m[2])==='答案'?'answer':'explanation'
+  }
+  append(raw.length)
+  const a=fields.answer||answers.get(n)||''
+  if(!Object.keys(opts).length&&(/判断题/.test(kind+fields.stem)||/^(√|×|对|错|正确|错误)$/.test(a))){
+   opts.A='对';opts.B='错'
+  }
+  return draft(fields.stem,opts,a,fields.explanation,'',kind)
+ })
+}
+function parsePaste(input){
+ const text=input.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n'),warnings=[]
+ const table=text.split('\n').some(line=>line.split('\t').length>=4&&!/^\s*(?:\d+[.．、]|（\d+）).*[AＡ][.．、]/.test(line)&&!/^\s*[A-Da-dＡ-Ｄａ-ｄ]\s*[.．、].*\t\s*[A-Da-dＡ-Ｄａ-ｄ]\s*[.．、]/.test(line))
+ const rows=table?tableRows(text):examRows(text,warnings)
+ if(text.trim()&&!rows.length)warnings.push('没有识别到题目，请检查表头或题号。')
+ return {rows,warnings}
+}
+function validateRows(rows){
+ const seen=new Map()
+ return rows.map((r,i)=>{
+  const errors=[],warnings=[],stem=r.stem.replace(/\s/g,'')
+  if(r.unsupported)errors.push(r.unsupported+'，对战只支持单选')
+  else{
+   if(!stem)errors.push('缺题干')
+   if(Object.keys(r.options).length<2)errors.push('选项少于 2 个')
+   if(!r.answer)errors.push('缺答案')
+   else if(!keysABCD.includes(r.answer)||!r.options[r.answer])errors.push('答案不在选项里')
+  }
+  if(Array.from(r.stem).length>60)warnings.push('题干超过 60 字，12 秒可能读不完')
+  if(stem&&seen.has(stem))errors.push('与第 '+seen.get(stem)+' 题重复')
+  else if(stem&&r.selected)seen.set(stem,i+1)
+  return {errors,warnings}
+ })
+}
+</script>
+<script id="rules">
+function fresh(){return {hp:[100,100],combo:[0,0],spent:[false,false],history:[]}}
+function availableCard(state,i,k){
+ return (k==='guard'||k==='power')&&!state.history.some(r=>r.cards[i]===k)
+}
+function mayPlay(state,picks,cards,i,k){
+ return !picks[i]&&!cards[i]&&availableCard(state,i,k)
+}
+function judge(before,q,picks,cards=[null,null]){
+ const ok=picks.map(k=>k===q.answer),turn=before.history.length+1
+ const combo=ok.map((v,i)=>v?before.combo[i]+1:0)
+ const ultra=combo.map((n,i)=>n===3&&!before.spent[i])
+ const spent=ultra.map((v,i)=>v||before.spent[i])
+ // Calculate each incoming hit independently, then add the fixed miss penalty.
+ const incoming=ok.map((v,i)=>Math.min(60,(ok[1-i]?(v?5:20):0)*(turn===5?2:1)*(cards[1-i]==='power'?2:1)))
+ const blocked=cards.map((k,i)=>k==='guard'?incoming[i]:0)
+ const penalty=cards.map((k,i)=>k==='power'&&!ok[i]?10:0)
+ const damage=incoming.map((d,i)=>d-blocked[i]+penalty[i])
+ const hp=damage.map((d,i)=>Math.min(100,Math.max(0,before.hp[i]-d+(ultra[i]?5:0))))
+ const round={q,picks:picks.slice(),ok,damage,ultra,cards:cards.slice(),incoming,blocked,penalty}
+ return {hp,combo,spent,history:before.history.concat(round)}
+}
+function outcome(state){
+ const [a,b]=state.hp
+ if(a===b&&(!a||state.history.length===5))return 'salt'
+ if(!a||!b||state.history.length===5)return 'end'
+ return 'next'
+}
+function vacant(){return {owner:null,wins:0}}
+function defend(arena,hp){
+ if(hp[0]===hp[1])return arena
+ const owner=hp[0]>hp[1]?0:1
+ return {owner,wins:owner===arena.owner?arena.wins+1:1}
+}
+function newLesson(){return {games:0,questions:0,hits:0,best:0,byTopic:{}}}
+function tally(prev,history,streak,complete=true){
+ const next=JSON.parse(JSON.stringify(prev))
+ if(!history.length)return next
+ if(complete)next.games++
+ next.best=Math.max(prev.best,streak)
+ history.forEach(r=>{
+  const t=r.q.topic,n=Number(r.ok[0])+Number(r.ok[1])
+  const row=next.byTopic[t]||(next.byTopic[t]={hits:0,tries:0,example:null})
+  row.hits+=n;row.tries+=2
+  if(n<2)row.example=r.q.id
+  next.questions++;next.hits+=n
+ })
+ return next
+}
+function hardest(stats){
+ return Object.keys(stats.byTopic).filter(t=>stats.byTopic[t].example).sort((a,b)=>{
+  const x=stats.byTopic[a],y=stats.byTopic[b]
+  return x.hits/x.tries-y.hits/y.tries||y.tries-x.tries
+ }).slice(0,3)
+}
+function undo(snapshot){return snapshot}
+</script>
+<script>
+'use strict'
+const $=id=>document.getElementById(id),game=$('game'),scene=$('scene'),veil=$('veil')
+const bank=JSON.parse($('bank').textContent),topics=bank.map(q=>q.topic).filter((t,i,a)=>a.indexOf(t)===i)
+let names=[],team=[]
+const letters=['A','B','C','D'],ink='#171934'
+const escapeText=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+function fit(){
+ const scale=Math.min(innerWidth/1920,innerHeight/1080)
+ game.style.transform=`translate(${(innerWidth-1920*scale)/2}px,${(innerHeight-1080*scale)/2}px) scale(${scale})`
+}
+addEventListener('resize',fit);fit()
+function svg(body,box='0 0 400 380'){return `<svg viewBox="${box}" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" stroke="${ink}" stroke-width="7" stroke-linejoin="round" stroke-linecap="round">${body}</svg>`}
+const star=`<path fill="#ffda35" d="M150 4L174 63 236 15 218 72 297 53 239 114 291 151 223 150 250 224 176 184 146 246 117 187 42 228 66 155 3 164 48 116 3 46 88 72 76 19 133 65Z"/>`
+function burst(word){
+ return svg(star+`<text x="150" y="150" fill="white" font-size="76" font-weight="1000" text-anchor="middle" paint-order="stroke">${word}</text>`,'0 0 300 250')
+}
+function background(){
+ let rays=''
+ for(let i=0;i<100;i++){
+  const x=690+(i*73%400)
+  rays+=`<path transform="rotate(${i*3.6} 960 540)" d="M${960+x} 540L2170 ${519+i%13}V555Z"/>`
+ }
+ const glitter=`<path fill="#fffdf1" stroke-width="4" d="M0 -32Q3 -3 25 0Q3 3 0 32Q-3 3 -25 0Q-3 -3 0 -32Z"/>`
+ $('decor').innerHTML=svg(`<g stroke="none" fill="white" opacity=".55">${rays}</g>
+ <path stroke="white" stroke-width="18" fill="none" d="M1112 -20L937 426 1041 391 847 843 929 805 776 1100"/>
+ <g opacity=".86">${[[90,230],[563,144],[1352,195],[1802,289],[1671,904],[237,856],[624,528],[1302,489],[1803,832],[95,942]].map(([x,y],i)=>`<g transform="translate(${x} ${y}) scale(${i%2?.74:1.2})">${glitter}</g>`).join('')}</g>`,'0 0 1920 1080')
+}
+background()
+// ROSTER BEGIN — drawing functions use the common 400 × 380 frame.
+function face(i,m){
+ const eyes=[0,1].map(j=>`<g transform="translate(${j?256:159} 184) scale(${j?-1:1} 1)">${
+ m==='hit'?'<path stroke-width="11" fill="none" d="M-17 -17L17 0 -17 15"/>':
+ m==='fail'?'<path fill="none" stroke-width="10" d="M-15 -14L15 13M-15 13L15 -14"/>':
+ m==='win'?'<path fill="none" stroke-width="10" d="M-22 4Q0 -32 22 4"/>':
+ m==='lose'?'<path d="M-18 -6L19 5" stroke-width="11"/><path fill="#80dfff" stroke-width="4" d="M-12 2Q-34 30 -12 30Q6 30 -12 2Z"/>':
+ `<ellipse rx="26" ry="34" fill="#fff"/><ellipse cx="${j?-7:7}" cy="3" rx="16" ry="25" fill="${ink}" stroke="none"/><circle cx="${j?-12:2}" cy="-9" r="7" fill="white" stroke="none"/>
+ <path stroke-width="11" d="M-32 -34L23 -15"/>${i?'<path d="M-26 -15L-37 -23M-24 -4L-41 -9"/>':''}`}</g>`).join('')
+ let mouth=m==='hit'?'<rect x="181" y="220" width="54" height="23" rx="10" fill="white"/><path d="M185 231H231" stroke-width="3"/>':m==='fail'?'<ellipse cx="208" cy="232" rx="22" ry="20" fill="#7a264a"/>':
+ m==='lose'?'<path d="M183 236Q211 212 230 234" fill="none"/>':
+ i&&m==='idle'?'<path d="M189 220Q214 245 238 212" fill="none"/><path d="M215 228l9 12 6-18" stroke-width="4" fill="white"/>':
+ '<path fill="#72223e" d="M174 216Q208 226 242 211Q233 265 201 252Q183 248 174 216Z"/><path fill="#ff7081" stroke="none" d="M193 240Q207 227 225 238Q211 258 193 240Z"/><path fill="white" stroke-width="4" d="M181 220l13 13 7-12"/>'
+ return `<g class="eyes">${eyes}</g><g fill="#ff7280" stroke="none" opacity=".7"><ellipse cx="121" cy="217" rx="20" ry="9"/><ellipse cx="293" cy="217" rx="20" ry="9"/></g>${mouth}`
+}
+function original(i,mode){
+ const c=i?'#a5e922':'#eaf6ff',shade=i?'#61bf46':'#89a7ce',cloth=i?'#8156dc':'#ff493c'
+ const tail=i?'M110 209Q31 241 20 316L62 304 62 345 143 303Z':'M105 230Q40 208 5 236L40 257 14 286Q74 293 128 259Z'
+ const head=i?`<g fill="${c}"><circle cx="95" cy="117" r="65"/><circle cx="296" cy="111" r="72"/></g>
+ <path fill="#f3ff9c" stroke="none" d="M49 116Q43 75 89 71Q61 88 49 116M251 92Q266 43 313 59Q278 63 251 92"/>
+ <path fill="${c}" d="M91 153C71 84 148 44 193 69Q241 40 281 84Q333 88 326 145Q364 192 324 236Q319 267 249 272H156Q81 264 80 218Q48 183 91 153Z"/>
+ <path stroke="none" fill="${shade}" d="M83 167Q77 243 174 258L273 258Q165 281 106 249Q58 213 83 167"/>
+ <path fill="#ffda39" d="M157 80L134 26 176 47 190 7 214 45 249 19 235 77Q193 62 157 80Z"/><path fill="#ff5890" stroke-width="4" d="M182 51l10-13 11 13-10 12Z"/>
+ <path fill="none" d="M96 149Q131 145 153 104Q170 125 209 130L196 97Q241 144 290 130"/>`:
+ `<path fill="#f8fdff" d="M91 163L39 122 92 118 48 60 137 83 124 24 188 58 231 5 241 60 319 25 296 91 370 86 331 143 362 165 325 190Q338 277 210 273Q87 281 80 210L45 190Z"/>
+ <path fill="${shade}" stroke="none" d="M54 192L99 167 88 115 129 140 158 113Q95 208 174 260Q96 251 89 204Z"/>
+ <path fill="#c4e1ff" stroke="none" d="M136 38L199 74 219 33 210 93ZM252 81L303 46 278 103Z"/>
+ <path fill="${cloth}" d="M82 134Q204 88 330 132L322 153Q176 118 89 160Z"/>
+ <path fill="#ffde38" stroke-width="5" d="M201 86L175 128 197 127 185 155 236 110 211 111 228 86Z"/>`
+ const glove=`<path fill="${cloth}" d="M18 25Q-14 40 -37 11Q-54 -12 -37 -36Q-26 -56 4 -48Q30 -47 31 -21Q51 -7 33 15Z"/>
+ <path fill="none" d="M30 -20Q2 -31 3 -11Q5 2 21 1"/><path stroke="white" opacity=".7" d="M-28 -21Q-26 -32 -13 -34"/>`
+ return `
+ <path fill="${cloth}" d="${tail}"/>
+ <path fill="${ink}" d="M127 277Q155 259 265 271L278 316 245 358 201 319 147 356 107 338Z"/>
+ <path fill="${cloth}" d="M135 317Q87 326 98 355Q116 370 163 362L180 335ZM256 322L233 348Q238 364 306 358Q321 330 256 322Z"/>
+ <path stroke="white" d="M112 352L154 352M259 349L298 349"/>
+ <path fill="${c}" d="M121 234Q102 335 213 323Q308 319 273 225Z"/>
+ <path fill="${cloth}" d="M104 218Q175 263 284 221L287 262Q211 305 108 261Z"/>
+ ${head}${face(i,mode)}
+ <g transform="translate(85 278) rotate(-25)">${glove}</g><g transform="translate(325 249) scale(-1.14 1.14) rotate(14)">${glove}</g>
+ `
+}
+function steel(mode){
+ const rust=mode==='fail'
+ const arm=`<path fill="#555f77" d="M95 212Q45 180 25 230L17 290Q29 334 91 321L138 285Z"/>
+ <path fill="#ff923a" d="M39 221L102 203 118 236 42 256Z"/>
+ <path fill="#8894b0" d="M16 262Q7 231 39 224L81 219Q104 221 109 254L113 291Q114 317 84 322L41 325Q14 326 14 298Z"/>
+ <path fill="#dce4ed" d="M22 249L30 234 83 226 93 239Z" stroke="none"/>
+ <path d="M40 294L42 321M70 291L73 319" stroke-width="6"/>
+ <path fill="#5d677f" d="M86 247Q116 231 128 260Q135 286 111 290H93Q66 269 86 247Z"/>`
+ const grin=`<g class="eyes" stroke-width="12"><path d="M130 139L169 133M242 134L281 141"/>
+ <g fill="white" stroke-width="6"><ellipse cx="155" cy="168" rx="19" ry="25"/><ellipse cx="256" cy="168" rx="19" ry="25"/></g>
+ <path d="M161 163V177M262 163V177"/></g>
+ <path fill="#fffefa" d="M172 203Q204 217 244 200Q229 245 191 229Z"/><path stroke-width="4" d="M204 211L206 230"/>
+ <path stroke="#f37760" stroke-width="10" d="M116 192L132 190M280 190L296 193"/>`
+ return `<path fill="#31384e" d="M90 277L304 277 321 352 242 361 207 334 180 359 86 359Z"/>
+ <path fill="#727e97" d="M83 326L153 320 170 363H59Q54 333 83 326ZM240 323L310 318Q361 327 348 359L230 362Z"/>
+ <path stroke="#ffb344" d="M76 350H150M247 349H330"/>
+ <path fill="#505b72" d="M64 216Q87 180 202 192Q294 184 341 218L295 304Q196 349 99 303Z"/>
+ <path fill="#f79138" d="M106 234L199 265 295 230 272 268 199 295 126 273Z"/>
+ <rect fill="#626d86" x="47" y="108" width="307" height="84" rx="16"/>
+ <path fill="#b2bece" d="M71 96Q66 61 122 59H280Q327 64 328 112L323 201Q314 251 207 253Q84 258 76 199Z"/>
+ <path fill="#8895ac" stroke="none" d="M80 122L114 127Q96 212 158 241Q85 232 80 187Z"/>
+ <path fill="#424d63" d="M67 104L90 41 133 26 254 22 305 37 334 97 298 118 108 122Z"/>
+ <path fill="#73819d" d="M89 43L148 20H249L304 39 278 67 119 71Z"/>
+ <path fill="#d6e3ed" stroke="none" d="M108 44L158 26 192 26 167 58 127 61Z"/>
+ <rect fill="#ff9c36" x="57" y="86" width="288" height="31" rx="10"/>
+ <path fill="#fff9ce" d="M198 64L230 82 230 114 198 132 165 114 165 82Z"/>
+ <circle fill="#4e5970" cx="198" cy="98" r="12"/>
+ <path d="M91 101H102M291 101H302" stroke="#823d32"/>
+ ${mode==='idle'?grin:`<g transform="translate(0 -22)">${face(0,mode)}</g>`}
+ ${arm}<g transform="translate(400 0) scale(-1 1)">${arm}</g>
+ <rect fill="#f1f3ec" x="157" y="271" width="86" height="51" rx="13"/>
+ ${rust?`<g class="rust">
+ ${[[108,63,25],[262,56,31],[309,139,25],[114,205,21],[51,275,32],[333,270,35],[138,311,19],[263,335,16],[210,128,17]].map(([x,y,r],n)=>`<g class="fleck" style="animation-delay:${.14+n*.075}s" transform="translate(${x} ${y}) scale(${r/30})">
+ <path fill="#a83e21" stroke="#71301c" stroke-width="3" d="M-29 -4L-23 -20 -11 -17 -3 -30 10 -16 29 -13 24 3 30 19 13 17 6 30 -12 20 -25 22 -20 8Z"/>
+ <path fill="#e87536" stroke="none" d="M-18 -7L0 -22 10 -4 -7 7Z"/><circle cx="15" cy="11" r="6" fill="#712a1a" stroke="none"/></g>`).join('')}
+ <g class="wind" fill="none" stroke="#fff" stroke-width="9"><path d="M-19 104H70Q98 101 89 74Q81 57 62 70M-6 134H47Q82 138 55 162"/></g>
+ <g class="drops" stroke="#256dbe" stroke-width="4" fill="#7ae4ff"><path d="M55 7Q17 63 55 66Q89 65 55 7ZM335 25Q307 75 336 73Q365 69 335 25Z"/></g></g>`:''}`
+}
+function gold(mode){
+ const sleep=mode==='fail'
+ const lens=`<path fill="#262449" d="M94 158Q145 145 198 158L193 178Q176 222 120 208Q95 205 94 158ZM216 159Q275 146 321 157Q319 207 287 210Q228 220 216 159Z"/>
+ <path d="M195 164Q208 158 220 164M70 146L98 163M319 161L339 144"/>
+ <path stroke="#81deff" stroke-width="11" d="M135 161L113 188M157 162L130 196M261 162L238 191M285 161L256 198"/>
+ <path fill="none" d="M194 223Q218 238 239 216"/>`
+ const nap=`<path fill="none" stroke-width="10" d="M125 170Q148 193 171 170M243 170Q266 193 288 170"/>
+ <ellipse cx="207" cy="216" rx="16" ry="19" fill="#9c482f"/>
+ <circle class="snore" cx="242" cy="201" r="22" fill="#c8f4ff" fill-opacity=".85" stroke="#5289b5" stroke-width="4"/>`
+ return `<g transform="translate(0 -4)">
+ <path d="M58 177L167 359M278 279L108 362M211 282L332 360" stroke-width="21"/>
+ <path d="M58 177L167 359M278 279L108 362M211 282L332 360" stroke-width="9" stroke="#fff6d2"/>
+ <path fill="#fffbea" d="M19 98Q38 83 77 93L148 264 381 266 371 316 116 314Q83 305 75 261Z"/>
+ <path fill="none" stroke="#ff6e63" stroke-width="22" d="M42 104L112 292H356"/>
+ <path fill="#ffbf15" d="M103 197Q130 161 197 202Q249 251 332 242L325 294Q283 330 214 298L150 289Q91 279 103 197Z"/>
+ <path fill="#ffda44" d="M275 269Q310 228 339 238Q360 252 332 283L305 296Z"/>
+ <path fill="#fa7353" d="M327 226Q373 226 377 245L336 298 306 285Z"/>
+ <path fill="#fffced" d="M333 245L364 260 352 277 319 264Z"/>
+ <g transform="rotate(-10 182 174)"><path fill="#ffbe0b" d="M64 194L91 83Q96 47 142 43L263 45Q301 44 313 85L344 195Q358 250 282 256L130 258Q53 254 64 194Z"/>
+ <path fill="#ffe550" stroke="none" d="M100 99L138 73 269 78 308 109 330 208Q332 237 290 239H129Q69 238 84 191Z"/>
+ <path fill="#fff7a5" d="M91 89Q90 48 133 38H263Q294 38 311 80L277 110H126Z"/>
+ <path fill="white" stroke="none" d="M112 83L140 48 184 47 143 102H124ZM163 101L205 47H225L185 101Z"/>
+ <path fill="none" d="M142 129L167 133M250 133L270 126"/>
+ ${sleep?nap:mode==='idle'?lens:face(0,mode)}
+ <path stroke="#fc8850" stroke-width="10" d="M116 217L135 218M280 218L298 216"/>
+ <path fill="#fff" stroke-width="4" d="M281 10Q284 53 320 54Q285 58 281 93Q275 57 243 54Q278 50 281 10Z"/></g>
+ <path fill="#ffe251" d="M89 219Q125 195 162 262L193 265Q218 290 177 306Q94 294 89 219Z"/>
+ <path fill="#66d9c4" d="M185 261L251 263 253 313 188 314Z"/>
+ <path fill="#ff8b60" d="M14 246H83L73 324H27Z"/><path fill="white" d="M21 266H80L76 292H24Z"/>
+ <path stroke="#fff" d="M44 241L32 201 15 195"/><path fill="#66d9c4" d="M9 213Q31 180 73 212Z"/>
+ </g>`
+}
+// A fighter supplies art and speech only. Damage inputs never include a fighter.
+function poses(draw){
+ const result={}
+ ;['idle','hit','win','lose','fail'].forEach(pose=>{result[pose]=()=>draw(pose)})
+ return result
+}
+const roster=[
+ {id:'na',name:'钠小暴',element:'Na',color:'#86dfff',home:[0,2],unlock:{points:0},states:poses(m=>original(0,m)),fail:'melt',
+  prop:'<div class="prop"></div><div class="ball"></div>',noise:'嘭！',ultimate:'钠焰爆拳！',electron:'甩出',
+  lines:{attack:['我又想甩电子了！','钠劲儿上来了！','我可憋不住了！','煤油都拦不住我！','活泼，就是任性！'],
+   hit:['我这暴脾气！','发热了，发热了！','差点熔了！','我得冷静一下。','小球，还能弹！'],
+   win:['这局，钠捏了！'],lose:['换盆煤油，再来！'],fail:['别让我碰水！','谁把水盆放这儿的？','哎呀，熔成球了！','我的煤油呢？','又冒烟了！']}},
+ {id:'cl',name:'氯傲娇',element:'Cl₂',color:'#caff65',home:[0,2],unlock:{points:0},states:poses(m=>original(1,m)),fail:'bleach',
+  prop:'<div class="prop"></div>',noise:'哼！',ultimate:'氯气旋风！',electron:'吸走',
+  lines:{attack:['本氯最爱抢电子。','哼，我出招了。','抢电子，我在行。','才没用全力呢。','旋风，起！'],
+   hit:['本氯要飘走啦！','绿都吓黄了！','让我缓口气。','还好没散！','有点上头。'],
+   win:['哼，轻轻松松。'],lose:['哼，下局电子全归我！'],fail:['谁拿的湿布？','哼，褪色了。','我绿呢？','才没生气呢！','透明也是一种美。']}},
+ {id:'fe',name:'铁憨憨',element:'Fe',color:'#bcc9e5',home:[1],unlock:{points:0},states:poses(steel),fail:'rust',
+  noise:'',ultimate:'铁锈重拳！',tagX:200,tagY:308,
+  lines:{attack:['我只是憨，不是锈了！','这拳，实心的！','胳膊刚上了油！','活动活动铁疙瘩。','趁热打铁！'],
+   hit:['咣！还挺响。','螺丝松了一颗。','我的铁头啊！','还好底盘稳。','这声儿真脆。'],
+   win:['铁打的我，稳！'],lose:['拧紧螺丝再来！'],fail:['别给我泼水……','嘎吱，膝盖卡了！','空气和水，我的克星！','这身锈可真沉。','我得刷层漆了。']}},
+ {id:'au',name:'金躺平',element:'Au',color:'#ffda58',home:[1],unlock:{points:0},states:poses(gold),fail:'nap',
+  noise:'',ultimate:'惰性金光！',tagX:218,tagY:296,
+  lines:{attack:['反应？不存在的。','王水来了我再起来。','躺着也能出拳。','我就抬一根手指。','这招不费腰。'],
+   hit:['躺椅晃了一下。','饮料差点洒了！','我翻个身。','墨镜歪了……','这椅子该修了。'],
+   win:['躺赢，真舒服。'],lose:['睡醒再战。'],fail:['再睡五分钟……','闭眼，省电。','先做个黄金梦。','我的枕头呢？','梦里也在躺。']}},
+ {id:'al',name:'铝盾盾',element:'Al',home:[],preview:true,unlock:{chapter:3},hint:'第三章开放',
+  shadow:'<path d="M31 35L80 10 129 35 141 91 112 144 49 144 19 91Z"/><circle cx="42" cy="35" r="23"/><path d="M80 57L154 78Q150 142 112 155Q78 127 80 57Z"/>'},
+ {id:'h',name:'氢气球',element:'H₂',home:[],preview:true,unlock:{points:7},hint:'全班击破全部 7 个考点',
+  shadow:'<ellipse cx="81" cy="63" rx="53" ry="58"/><circle cx="36" cy="107" r="20"/><circle cx="126" cy="106" r="20"/><path d="M80 104L97 137H67Z"/><path d="M82 131q18 14 0 26" fill="none"/>'}
+]
+function fighter(id){return roster.find(r=>r.id===id)}
+function canSelect(r,points,chapter){
+ const rule=r.unlock
+ const met=rule.chapter?chapter===rule.chapter:points>=rule.points
+ return met&&!r.preview
+}
+function homePair(ch,current,owner){
+ const pair=roster.filter(r=>!r.preview&&r.home.indexOf(ch)>=0).slice(0,2).map(r=>r.id)
+ if(owner===0||owner===1){
+  const id=current[owner]
+  if(pair[1-owner]===id)pair[1-owner]=pair[owner]
+  pair[owner]=id
+ }
+ return pair
+}
+function selectRole(pair,i,id,owner,points,ch){
+ const target=fighter(id)
+ if(i===owner||!target||!canSelect(target,points,ch)||id===pair[1-i])return pair
+ const next=pair.slice();next[i]=id
+ return next
+}
+function drawType(pair){
+ const key=pair.slice().sort().join('/')
+ return key==='cl/na'?'salt':key==='au/fe'?'alloy':'peace'
+}
+// ROSTER END
+function role(i){return fighter(team[i])}
+function setTeam(ids){
+ team=ids;names=ids.map(id=>fighter(id).name)
+ game.style.setProperty('--left',role(0).color)
+ game.style.setProperty('--right',role(1).color)
+}
+function art(r,i,mode){
+ const flip=i?'translate(400 0) scale(-1 1)':'translate(0 0)'
+ const x=r.tagX||200
+ return svg(`<g class="body"><g transform="${flip}">${r.states[mode]()}</g>
+ <text x="${i?400-x:x}" y="${r.tagY||311}" font-size="34" font-family="Arial" font-weight="900" stroke="none" text-anchor="middle" fill="${ink}">${r.element}</text></g>`)
+}
+function actor(i,mode='idle',extra='',label=false){
+ const r=role(i),failure=mode==='fail'
+ return `<div class="actor ${side(i)} ${mode} ${extra} ${failure?r.fail:''}" data-role="${r.id}" style="--accent:${r.color}">${art(r,i,mode)}
+ ${failure?(r.prop||''):''}${label?`<div class="name"><i>${r.element}</i>${r.name}</div>`:''}</div>`
+}
+function missile(q,i,dual,ultra){
+ const color={'BaSO₄':'#fff','Fe(OH)₃':'#b14b2f','Cu(OH)₂':'#2499ff'}[q.product]||(q.topic==='离子反应·沉淀'?'#fff':'')
+ const shots=[
+ '<g transform="rotate(15 110 90)"><rect x="37" y="22" width="149" height="145" rx="20" fill="#fff"/><path stroke="#f05650" stroke-width="13" d="M75 57H151M75 90H151M75 123H123"/></g>',
+ `<path fill="${color}" d="M25 63L55 27H174L202 60V157H25Z"/><path fill="none" d="M27 65H201M58 67V154"/><text x="128" y="121" font-size="32" text-anchor="middle" fill="${color==='#fff'?ink:'white'}" stroke="none" transform="${i?'translate(256 0) scale(-1 1)':''}">${q.product||'沉淀'}</text>`,
+ '<g fill="#99ecff"><circle cx="17" cy="112" r="20"/><circle cx="49" cy="55" r="13"/><circle cx="33" cy="151" r="10"/></g><path fill="#ff5e42" d="M59 94L45 32 132 64V126L45 161Z"/><path fill="#fffdf2" d="M63 62Q171 35 222 95Q171 155 63 130Z"/><circle cx="143" cy="95" r="24" fill="#55caff"/>',
+ '<path fill="#30bcff" d="M4 65Q88 79 146 43C242 1 244 190 141 143L8 130 57 99Z"/><path fill="none" stroke="white" stroke-width="14" d="M74 95Q179 38 192 85"/>',
+ `<path fill="#ffeb3b" d="M1 95L111 22 91 79 228 56 106 161 119 102Z"/><circle cx="178" cy="94" r="48" fill="#fff"/><text x="178" y="110" font-size="56" stroke="none" fill="${ink}" text-anchor="middle" transform="${i?'translate(356 0) scale(-1 1)':''}">e⁻</text>`,
+ '<path fill="#ff7834" d="M13 17L118 51 80 8Q224 24 214 110T36 164L68 128 3 102 56 91Z"/><path fill="#fff760" d="M59 70Q174 83 140 48Q260 168 99 146L112 119Z"/>',
+ '<path fill="#aff63c" d="M157 90Q179 18 28 63Q126 -17 205 57Q245 129 146 158Q59 188 13 132Q134 167 157 90Z"/><path fill="#d4ff89" d="M6 99Q120 39 136 83Q144 139 47 122Q107 106 101 95Z"/>'
+ ]
+ const index=topics.indexOf(q.topic)
+ // Only the visual direction varies. The question always selects the projectile.
+ const reverse=index===4&&role(i).electron==='吸走'&&!dual
+ return `<div class="fx ${i?'r':''} ${dual?'duel':''} ${color?'drop':''} ${ultra?'big':''}" ${reverse?'style="animation-name:pull"':''}>${svg(shots[index]||'<path fill="#ffdc41" d="M5 50H86V24Q106 8 124 32Q151 12 164 39Q191 28 198 56Q224 55 219 94L209 135Q192 164 143 164H93L75 143H5Z"/><path fill="none" d="M124 32V76M164 39V80M198 56V91M82 81H145Q171 105 133 120H106"/>','0 0 230 190')}</div>`
+}
+let chapter=0,matchChapter=0,state=fresh(),before,phase='home',picks=[],q,remaining=0,started=0,overlay='',mute=false
+let preferred=[],excluded=[],used=[],offers=[],chooser=0,said=[],seen=[],sound,tones=[],pausedAt=0
+const both=fn=>[0,1].map(fn).join('')
+const side=i=>i?'r':''
+const chapterNames=['两章混合','第一章','第二章']
+let cards=[null,null],arena=null,lesson=newLesson(),persisted=true
+const lessonKey='subject-pk-v21-lesson'
+try{
+ const data=JSON.parse(localStorage.getItem(lessonKey))
+ if(data&&data.byTopic&&Number.isInteger(data.games))lesson=data
+}catch(e){persisted=false}
+function storeLesson(){
+ try{localStorage.setItem(lessonKey,JSON.stringify(lesson));persisted=true}catch(e){persisted=false}
+}
+const key='subject-pk-v2-topics'
+try{const v=JSON.parse(localStorage.getItem(key));if(Array.isArray(v))seen=topics.filter(t=>v.indexOf(t)>=0)}catch(e){}
+function save(){
+ state.history.forEach(r=>{if(r.ok.some(Boolean)&&topics.includes(r.q.topic)&&seen.indexOf(r.q.topic)<0)seen.push(r.q.topic)})
+ try{localStorage.setItem(key,JSON.stringify(seen))}catch(e){}
+}
+function unlock(){
+ try{if(!sound)sound=new (window.AudioContext||window.webkitAudioContext)()
+ if(sound.state==='suspended')sound.resume().catch(()=>{})}catch(e){}
+}
+function sfx(kind,at=0){
+ if(mute||!sound)return
+ const rust=kind==='rust',nap=kind==='nap'
+ const tune={rust:[780,430,870,340],nap:[91,105],tick:[580],start:[440,660,880],hit:[166,85],shot:[392,784,1046],oops:[321,207,134],special:[330,494,659,988,1318],win:[523,659,784,1047,784,1047]}[kind]
+ tune.forEach((f,i)=>{
+  const osc=sound.createOscillator(),gain=sound.createGain(),t=sound.currentTime+at+(nap?.46:rust?.135:.092)*i,duration=nap?.49:rust?.11:.16
+  osc.type=rust?'sawtooth':nap?'triangle':['oops','hit'].indexOf(kind)>=0?'square':'triangle'
+  osc.frequency.setValueAtTime(f,t);osc.frequency.exponentialRampToValueAtTime(rust?f*.5:nap?(i?48:151):kind==='hit'?41:f*1.03,t+duration*.8)
+  gain.gain.setValueAtTime(.001,t);gain.gain.exponentialRampToValueAtTime(rust?.045:nap?.13:.083,t+(nap?.22:.012));gain.gain.exponentialRampToValueAtTime(.001,t+duration)
+  osc.connect(gain);gain.connect(sound.destination);osc.start(t);osc.stop(t+duration+.01);tones.push(osc)
+  osc.onended=()=>{tones=tones.filter(x=>x!==osc)}
+ })
+}
+function hush(){tones.forEach(x=>{try{x.stop()}catch(e){}});tones=[]}
+function button(act,text,cls='',attrs=''){return `<button class="${cls}" data-act="${act}" ${attrs}>${text}</button>`}
+// 题包只持久化题目字段。文件中的编号、招式和 HTML 均不作为可信配置。
+const packKey='subject-pk-v23-packs'
+let packs=[],activeId='',mixed=false,matchPack=null,matchMixed=false,storageProblem=''
+function cleanPack(data){
+ if(!data||data.version!==1||typeof data.name!=='string'||!data.name.trim()||!Array.isArray(data.questions)||!data.questions.length)throw Error('题包格式无效')
+ const questions=data.questions.map(x=>{
+  if(!x||typeof x.stem!=='string'||typeof x.explanation!=='string'||!topicList.includes(x.topic)||typeof x.answer!=='string'||!x.options||Array.isArray(x.options)||typeof x.options!=='object')throw Error('题目格式无效')
+  const options={}
+  for(const k of Object.keys(x.options)){
+   if(!letters.includes(k)||typeof x.options[k]!=='string'||!x.options[k].trim())throw Error('选项格式无效')
+   options[k]=x.options[k].trim()
+  }
+  return {stem:x.stem.trim(),options,answer:x.answer,explanation:x.explanation.trim(),topic:x.topic}
+ })
+ const invalid=validateRows(questions.map(x=>({...x,selected:true}))).findIndex(x=>x.errors.length)
+ if(invalid>=0)throw Error('请检查第 '+(invalid+1)+' 题的题干、选项和答案。')
+ return {version:1,name:data.name.trim(),questions}
+}
+try{
+ const saved=JSON.parse(localStorage.getItem(packKey)||'[]')
+ packs=saved.map(p=>{
+  if(!/^P[0-9a-z]+$/.test(p.id))throw Error()
+  return {...cleanPack(p),id:p.id}
+ })
+}catch(e){storageProblem='浏览器无法读取题包，请检查本地存储权限或更换浏览器。'}
+function writePacks(next){
+ if(storageProblem){$('packError').textContent=storageProblem;return false}
+ try{localStorage.setItem(packKey,JSON.stringify(next));packs=next;return true}
+ catch(e){$('packError').textContent='保存失败，请检查浏览器存储权限或剩余空间。原题包未改动。';return false}
+}
+function packQuestions(pack){
+ return pack.questions.map((item,i)=>{
+  const ref=bank.find(x=>x.topic===item.topic)
+  return {...item,id:pack.id+'-'+i,move:ref?ref.move:'知识冲拳'}
+ })
+}
+function findQuestion(id){
+ const ref=bank.find(x=>x.id===id)
+ if(ref)return ref
+ const pack=packs.find(p=>id.startsWith(p.id+'-'))
+ return pack&&packQuestions(pack).find(x=>x.id===id)
+}
+function currentPack(){return packs.find(p=>p.id===activeId)}
+function sourceName(pack=currentPack(),mix=mixed,ch=chapter){
+ return pack?(mix?chapterNames[ch]+' ＋ ':'')+'我的题包 · '+escapeText(Array.from(pack.name).slice(0,12).join('')):chapterNames[ch]
+}
+function refreshSource(){
+ if(phase==='home')home()
+ if(phase==='select')picker()
+}
+function usePack(id,withChapter){
+ activeId=id;mixed=withChapter
+ if(!mixed)chapter=0
+ resume();refreshSource()
+}
+function addPack(data){
+ const id='P'+Date.now().toString(36)+Math.random().toString(36).slice(2,9)
+ const pack={...cleanPack(data),id}
+ if(writePacks([pack,...packs])){activeId=id;mixed=false;chapter=0;refreshSource();library('已保存并选中「'+pack.name+'」'+(live()?'，下局生效。':'。'))}
+}
+function tool(act,label,cls='',index=''){
+ return `<button type="button" data-tool="${act}" data-index="${index}" class="${cls}">${label}</button>`
+}
+function fileButton(){
+ return tool('read','导入题包文件')+'<input id="packFile" type="file" accept=".json,application/json" hidden>'
+}
+function bindFile(){
+ const input=$('packFile')
+ input.onchange=async()=>{
+  const file=input.files[0]
+  if(!file)return
+  try{
+   const data=JSON.parse(await file.text())
+   if(input.isConnected)addPack(data)
+  }catch(e){
+   if(input.isConnected)$('packError').textContent='导入失败，请选择本游戏导出的完整 JSON 题包。'+(e instanceof SyntaxError?'':e.message)
+  }finally{input.value=''}
+ }
+}
+function library(note='',edit=-1,remove=-1){
+ modal('library',`<div class="workbar"><h2>我的题包</h2>${fileButton()}${tool('import','导入我的题目','primary')}${tool('close','关闭')}</div>
+ <div>${escapeText(note)||'单独用题包，或选择要混入的章节。少于 5 题时用完循环。'}${live()?' 当前对战已暂停，选题下局生效。':''}</div>
+ <div id="packList">${packs.map((p,i)=>{
+  const name=escapeText(p.name),label=`<div>${name}<small>${p.questions.length} 题${p.id===activeId?'　已选 · '+(mixed?chapterNames[chapter]+'混用':'单独使用'):''}</small></div>`
+  let body=label+tool('solo','单独使用','primary',i)+`<select aria-label="混入章节">${[1,2,0].map(c=>`<option value="${c}" ${c===chapter?'selected':''}>${chapterNames[c]}</option>`).join('')}</select>`+tool('mix','混合出题','',i)+tool('rename','改名','',i)+tool('export','导出题包','',i)+tool('delete','删除','danger',i)
+  if(i===edit)body=`<input id="newName" aria-label="新题包名" class="grow">`+tool('saveName','保存名称','primary',i)+tool('library','取消')
+  if(i===remove)body=label+'删除后无法恢复，确定删除？'+tool('library','取消','primary')+tool('confirmDelete','确认删除','danger',i)
+  return `<div class="packRow ${p.id===activeId?'active':''}">${body}</div>`
+ }).join('')}</div><div class="problemText" id="packError">${storageProblem}</div>`)
+ bindFile()
+ if(edit>=0){$('newName').value=packs[edit].name;$('newName').select()}
+ if(remove>=0)$('packList').children[remove].scrollIntoView({block:'nearest'})
+}
+const exampleGrid=`<svg viewBox="0 0 580 80" role="img" aria-label="表格示例，水的化学式，A 为 H2O，B 为 CO2，答案 A">
+ <rect x="2" y="2" width="576" height="76" rx="10" fill="#fff" stroke="#507895" stroke-width="3"/>
+ <path d="M4 39H576M230 2V78M344 2V78M458 2V78" stroke="#507895" stroke-width="2"/>
+ <g text-anchor="middle" font-size="23" fill="#174d73">${['题干','A','B','答案','水的化学式？','H2O','CO2','A'].map((s,i)=>`<text x="${[116,287,401,518][i%4]}" y="${i<4?29:67}">${s}</text>`).join('')}</g></svg>`
+let drafts=[]
+function importPage(){
+ drafts=[]
+ modal('import',`<div class="workbar"><h2>导入我的题目</h2>${fileButton()}${tool('library','我的题包')}${tool('close','关闭')}</div>
+ <div class="pasteHelp"><div>直接从 Excel、WPS 表格或 Word 试卷复制，粘贴到下方即可。
+ <small>表格可带表头，试卷可在题后或卷末写答案。仅在本机处理。</small></div>${exampleGrid}</div>
+ <textarea id="paste" aria-label="粘贴题目" spellcheck="false" placeholder="在这里粘贴题目（Ctrl + V）&#10;1. 水的化学式是（  ）    A. H2O    B. CO2    答案：A"></textarea>
+ <div class="previewHead"><span id="previewCount">题目预览</span><label><input type="checkbox" id="format" checked>化学式自动排版</label></div>
+ <div class="problemText" id="notice"></div><div id="preview"></div>
+ <div class="problemText" id="packError">${storageProblem}</div>
+ <div class="importFoot"><span id="checkedCount">已选 0 题</span><label>题包名称　<input id="packName" placeholder="例如：第一章随堂练习"></label>${tool('save','保存为我的题包','primary')}</div>`)
+ bindFile()
+ $('paste').oninput=()=>{
+  const result=parsePaste($('paste').value)
+  drafts=result.rows
+  $('notice').textContent=result.warnings.join('　')
+  $('packError').textContent=storageProblem
+  drawPreview();$('preview').scrollTop=0
+ }
+ $('format').onchange=drawPreview
+ $('preview').oninput=e=>{
+  const el=e.target,key=el.dataset.field
+  if(!key)return
+  const row=drafts[+el.closest('article').dataset.row]
+  if(key==='selected')row.selected=el.checked
+  else if(letters.includes(key)){
+   if(el.value.trim())row.options[key]=el.value
+   else delete row.options[key]
+  }else row[key]=el.value
+  $('packError').textContent=storageProblem
+  checkPreview()
+ }
+ $('preview').addEventListener('focusout',e=>{
+  if(e.target.type==='text')e.target.value=formatted(e.target.value)
+ })
+ $('paste').focus()
+}
+function formatted(s){return $('format').checked?chemistry(s):s}
+function formattedRow(r){
+ const options={}
+ for(const k of letters)if(r.options[k])options[k]=formatted(r.options[k].trim())
+ return {...r,stem:formatted(r.stem.trim()),explanation:formatted(r.explanation.trim()),options}
+}
+function drawPreview(){
+ const scroll=$('preview').scrollTop
+ $('preview').innerHTML=drafts.map((r,i)=>{
+  const field=(k,value,label)=>`<input type="text" data-field="${k}" aria-label="${label}" value="${escapeText(formatted(value)).replace(/"/g,'&quot;').replace(/\n/g,'&#32;')}">`
+  const list=(k,values)=>`<select data-field="${k}">${values.map(v=>`<option value="${v}" ${v===r[k]?'selected':''}>${v||'待选'}</option>`).join('')}</select>`
+  return `<article class="previewCard" data-row="${i}"><div class="previewLine">
+   <label class="questionNo"><input data-field="selected" type="checkbox" ${r.selected?'checked':''} ${r.unsupported?'disabled':''}>第 ${i+1} 题</label>
+   <label class="grow">题干 ${field('stem',r.stem,'题干')}</label>
+   <label>答案 ${list('answer',['',...letters])}</label><label>考点 ${list('topic',topicList)}</label></div>
+   <div class="previewLine">${letters.map(k=>`<label class="option">${k} ${field(k,r.options[k]||'','选项'+k)}</label>`).join('')}</div>
+   <div class="previewLine"><label class="grow">解析 ${field('explanation',r.explanation,'解析')}</label><span class="why"></span></div></article>`
+ }).join('')
+ checkPreview();$('preview').scrollTop=scroll
+}
+function checkPreview(){
+ const cards=$('preview').children,rows=drafts.map(formattedRow),issues=validateRows(rows)
+ let invalid=0
+ issues.forEach(({errors,warnings},i)=>{
+  const reasons=errors.concat(warnings)
+  cards[i].classList.toggle('problem',!!reasons.length)
+  cards[i].querySelector('.why').textContent=reasons.join(' · ')
+  if(rows[i].selected&&errors.length)invalid++
+ })
+ $('previewCount').textContent='题目预览 · 共 '+rows.length+' 题'+(invalid?'　请修改或取消勾选 '+invalid+' 题':'')
+ $('checkedCount').textContent='已选 '+rows.filter(r=>r.selected).length+' 题'
+ return {rows,issues}
+}
+function saveDrafts(){
+ const {rows,issues}=checkPreview(),questions=rows.filter(r=>r.selected),name=$('packName').value.trim()
+ const bad=issues.findIndex((x,i)=>rows[i].selected&&x.errors.length)
+ if(bad>=0){
+  $('preview').children[bad].scrollIntoView({block:'nearest'})
+  $('packError').textContent='请修改或取消勾选第 '+(bad+1)+' 题。';return
+ }
+ if(!questions.length){$('packError').textContent='请至少选一道单选题。';return}
+ if(!name){$('packError').textContent='请填写题包名称。';$('packName').focus();return}
+ addPack({name,version:1,questions})
+}
+veil.addEventListener('click',e=>{
+ const btn=e.target.closest('[data-tool]')
+ if(!btn)return
+ const i=Number(btn.dataset.index),pack=packs[i]
+ switch(btn.dataset.tool){
+ case 'import':importPage();break
+ case 'read':$('packFile').click();break
+ case 'library':library();break
+ case 'close':resume();break
+ case 'save':saveDrafts();break
+ case 'solo':usePack(pack.id,false);break
+ case 'mix':chapter=+btn.parentElement.querySelector('select').value;usePack(pack.id,true);break
+ case 'rename':library('',i);break
+ case 'saveName':{
+  const name=$('newName').value.trim()
+  if(!name){$('packError').textContent='请填写题包名称。';return}
+  if(writePacks(packs.map(p=>p===pack?{...p,name}:p))){refreshSource();library('已改名。')}
+  break
+ }
+ case 'delete':library('',-1,i);break
+ case 'confirmDelete':
+  if(writePacks(packs.filter(p=>p!==pack))){
+   if(activeId===pack.id){activeId='';mixed=false}
+   refreshSource();library('已删除题包。')
+  }
+  break
+ case 'export':{
+  const link=document.createElement('a'),url=URL.createObjectURL(new Blob([JSON.stringify(cleanPack(pack),null,2)],{type:'application/json'}))
+  link.download=pack.name.replace(/[\\/:*?"<>|]/g,'_')+'.json';link.href=url;link.click()
+  setTimeout(()=>URL.revokeObjectURL(url),30000);break
+ }
+ }
+})
+function chapters(){return '<div class="chapters">'+[1,2,0].map(n=>button('chapter',chapterNames[n],(!activeId||mixed)&&chapter===n?'selected':'',`data-n="${n}"`)).join('')+button('library','我的题包',activeId?'selected':'')+'</div>'}
+function stats(){return `<div class="stat">本班击破考点数　<b>${seen.length} / 7</b></div>`}
+function stage(name,ms,html){
+ phase=name;remaining=ms;scene.innerHTML=html;started=performance.now();scene.dataset.phase=name
+}
+function owner(){return arena?arena.owner:null}
+function defaults(){return homePair(chapter,team,owner())}
+function picker(reset=true){
+ hush()
+ if(reset)setTeam(defaults())
+ const title=owner()===null?'选择角色':'挑战者选角'
+ const locked=roster.filter(r=>!canSelect(r,seen.length,chapter))
+ stage('select',0,`${stats()}<div class="selectHead"><div class="chip">${sourceName()}　·　${arena?'擂台赛':'单局对战'}</div>
+ <h1>${title}</h1><div>点头像换人，所有角色数值相同</div></div>
+ ${both(i=>pickSide(i))}
+ <div class="pickMiddle"><div class="vs">${svg(star,'0 0 300 250')}<strong>VS</strong></div>
+ <div class="coming">${locked.map(r=>`<div class="future">${svg(`<g fill="#656877" stroke="#656877">${r.shadow}</g>`,'0 0 160 160')}<div><b>${r.name}</b>${r.unlock.points?`<small>${seen.length} / ${r.unlock.points}</small>`:''}<br>${r.id==='h'&&seen.length===7?'条件已达成 · 敬请期待':r.hint}</div></div>`).join('')}</div></div>
+ <div class="pickFoot">${arena&&owner()!==null?button('retire','结束擂台'):button('home','回首页')}
+ ${button('default','就用主场')}${button('ready','开始对战　▶','primary')}</div>`)
+}
+function pickSide(i){
+ const fixed=i===owner(),list=roster.filter(r=>canSelect(r,seen.length,chapter))
+ const tiles=list.map(r=>{
+  const chosen=team[i]===r.id,taken=team[1-i]===r.id
+  return button('role',`${art(r,i,'idle')}<span>${taken?'对方已选':r.name}</span>`,'tile'+(chosen?' chosen':''),`data-i="${i}" data-k="${r.id}" style="--accent:${r.color}" ${fixed||taken?'disabled':''}`)
+ }).join('')
+ return `<section class="picks ${side(i)}"><div class="player">${fixed?'擂主 · '+arena.wins+' 连胜　已锁定':(i?'右方':'左方')+'　'+(owner()!==null?'挑战者':'选手')}</div>
+ ${button('cycle',actor(i,'idle','',true),'cycle',`data-i="${i}" aria-label="${names[i]}，切换角色" ${fixed?'disabled':''}`)}
+ <div class="tiles">${tiles}</div></section>`
+}
+function changeRole(i,id){
+ if(phase!=='select'||owner()===i)return
+ if(!id||id===team[i]){
+  const choices=roster.filter(r=>canSelect(r,seen.length,chapter)&&r.id!==team[1-i])
+  id=choices[(choices.indexOf(role(i))+1)%choices.length].id
+ }
+ const next=selectRole(team,i,id,owner(),seen.length,chapter)
+ if(next===team)return
+ setTeam(next);picker(false);sfx('tick')
+}
+function home(){
+ arena=null;hush();setTeam(defaults())
+ stage('home',0,`${stats()}<div class="hero"><div class="eyebrow">高中化学　/　必修第一册</div><div class="title">化学<span>对决</span></div></div>
+ ${both(i=>actor(i,'idle','large',true))}
+ <div class="vs">${svg(star,'0 0 300 250')}<strong>VS</strong></div>
+ <div class="intro">同屏双人　·　每题 12 秒　·　<b>第 5 题伤害 ×2</b></div>
+ ${button('import','导入我的题目','importLink')}${activeId?`<div class="sourceLabel">${sourceName()}</div>`:''}
+ <div class="homefoot">${chapters()}<div>${button('start','单局对战','start primary')}${button('arena','擂台赛','start tour')}</div></div>`)
+}
+function live(){return ['home','end','select'].indexOf(phase)<0}
+function start(retry){
+ hush()
+ excluded=retry?state.history.map(r=>r.q.id):[]
+ preferred=retry?state.history.filter(r=>!r.ok.some(Boolean)).map(r=>r.q.topic):[]
+ matchPack=currentPack();matchMixed=mixed
+ used=[];said=[];matchChapter=chapter;state=fresh();count(3)
+}
+function count(n){
+ stage('count',1000,both(i=>actor(i,'idle','large',true))+`<div class="center"><div class="chip">${sourceName(matchPack,matchMixed,matchChapter)}　·　${arena?'挑战者就位':'5 题定胜负'}</div><div class="huge" id="count">${n}</div><h2>${arena?arenaHint():'答对出招，双对各扣 5 血'}</h2></div>`)
+ sfx('tick')
+}
+function pool(){
+ const built=bank.filter(x=>!matchChapter||x.chapter===matchChapter)
+ const custom=matchPack?packQuestions(matchPack):[]
+ const all=matchPack&&!matchMixed?custom:built.concat(custom)
+ const fresh=all.filter(x=>!used.includes(x.id))
+ const unseen=fresh.filter(x=>!excluded.includes(x.id))
+ return unseen.length?unseen:fresh
+}
+const random=a=>a[Math.floor(Math.random()*a.length)]
+function ask(topic){
+ let choices=pool()
+ // Only recycle voided questions after the teacher has exhausted all fresh ones.
+ if(!choices.length){used=state.history.map(r=>r.q.id).concat(q?[q.id]:[]);choices=pool()}
+ if(!choices.length){used=[];choices=pool();if(choices.length>1&&q)choices=choices.filter(x=>x.id!==q.id)}
+ const prior=preferred.find(t=>choices.some(x=>x.topic===t))
+ const filtered=choices.filter(x=>x.topic===(topic||prior))
+ q=random(filtered.length?filtered:choices)
+ if(preferred.indexOf(q.topic)>=0)preferred.splice(preferred.indexOf(q.topic),1)
+ used.push(q.id);picks=[null,null];cards=[null,null];before=state
+ const last=state.history.length===4
+ stage('ask',12000,hud()+both(i=>actor(i)+dock(i)+badge(i))+`<div class="question card" id="stem"><span class="chip">${q.topic}　<b>${q.move}</b></span><span style="font-size:${q.stem.length>88?26:q.stem.length>60?31:q.stem.length>40?37:q.stem.length>26?47:56}px">${escapeText(q.stem)}</span><div class="line"><div id="line"></div></div></div>
+ <div class="status">${last?'<span class="chip"><b>最后一题伤害 ×2</b></span>':'先出卡，再锁答 · 也可以不出卡'}</div>`+both(i=>answers(i,false)))
+ if(matchPack)fitQuestion()
+ if(!state.history.length)sfx('start')
+}
+function fitQuestion(){
+ const stem=$('stem')?.children[1]
+ if(stem)while(stem.scrollHeight>stem.clientHeight+1&&parseFloat(stem.style.fontSize)>21)stem.style.fontSize=(parseFloat(stem.style.fontSize)-2)+'px'
+ for(const span of scene.querySelectorAll('.answers button span')){
+  const btn=span.parentElement
+  while((btn.scrollHeight>btn.clientHeight+1||btn.scrollWidth>btn.clientWidth+1)&&parseFloat(span.style.fontSize)>17)
+   span.style.fontSize=(parseFloat(span.style.fontSize)-2)+'px'
+ }
+}
+function hud(revealed=false){
+ const turn=state.history.length+(revealed?0:1)
+ return both(i=>`<div class="hud ${side(i)}">${names[i]} <strong>${state.hp[i]} HP</strong><small>${state.combo[i]} 连对${state.spent[i]?' · 已必杀':''}</small><div class="bar"><div style="width:${state.hp[i]}%"></div></div></div>`)+`<div class="timer">第 ${turn} / 5 题<b id="seconds" ${revealed?'style="font-size:42px"':''}>${revealed?'揭晓':'12'}</b></div>`
+}
+function answers(i,show){
+ return `<div id="pad${i}" class="answers ${side(i)} ${['','','two','three',''][Object.keys(q.options).length]}">${letters.filter(k=>q.options[k]).map(k=>{
+  const correct=show&&k===q.answer,wrong=show&&!correct&&k===picks[i],txt=q.options[k]
+  const size=txt.length>6?34:txt.length>4?39:47
+  return button('answer',`<b>${correct?'✓':wrong?'×':k}</b><span style="font-size:${size}px">${escapeText(txt)}</span>`,correct?'correct':wrong?'wrong':'',`data-i="${i}" data-k="${k}" ${show?'disabled style="opacity:1;box-shadow:0 7px #171934"':''}`)
+ }).join('')}</div>`
+}
+function arenaHint(){
+ return arena.owner===null?'首胜成为擂主':names[arena.owner]+'守擂 · '+(arena.owner?'左':'右')+'侧换人'
+}
+function badge(i){
+ return arena&&arena.owner===i?`<div class="badge ${side(i)}">${names[i]} · 擂主 ${arena.wins} 连胜</div>`:''
+}
+function dock(i){
+ const tools=['guard','power'].map(k=>{
+  const guard=k==='guard',played=cards[i]===k,used=!availableCard(state,i,k)
+  const desc=used?'已用':played?'已亮卡':guard?'本题免伤':'双倍 · 错扣10'
+  const icon=guard?'<path fill="#62e8ff" d="M32 3L58 13Q60 48 32 60Q4 48 6 13Z"/><path fill="none" d="M18 28L28 38 46 19"/>':'<path fill="#ffdc32" d="M29 4H54L37 26H57L16 62 24 38H7Z"/>'
+  return button('play',svg(icon,'0 0 64 64')+`<span>${guard?'护盾':'狠招'}<small>${desc}</small></span>`,k+(played?' played':''),`data-i="${i}" data-k="${k}" ${mayPlay(state,picks,cards,i,k)?'':'disabled'}`)
+ }).join('')
+ return `<div id="dock${i}" class="dock ${side(i)}">${tools}</div>`
+}
+function play(i,k){
+ if(phase!=='ask'||!mayPlay(state,picks,cards,i,k))return
+ cards[i]=k
+ $('dock'+i).outerHTML=dock(i)
+ scene.insertAdjacentHTML('beforeend',`<div class="showcard ${side(i)} ${k}">${names[i]}亮卡<br><b>${k==='guard'?'护盾！':'狠招！'}</b></div>`)
+ sfx('shot')
+}
+function lock(i,k){
+ if(phase!=='ask'||picks[i])return
+ picks[i]=k
+ $('dock'+i).outerHTML=dock(i)
+ const pad=$('pad'+i)
+ pad.classList.add('locked')
+ pad.innerHTML=svg('<rect x="9" y="23" width="46" height="35" rx="8" fill="#ffda39"/><path stroke="#ffda39" fill="none" d="M18 21V17a14 14 0 0 1 28 0V21"/><path d="M32 38v6"/>','0 0 64 64')+'已锁定'
+ if(picks.every(Boolean))reveal()
+}
+function say(i,kind){
+ const line=role(i).lines[kind].find(t=>said.indexOf(t)<0)
+ if(!line)return ''
+ said.push(line);return `<div class="bubble ${side(i)}">${line}</div>`
+}
+function cardEffect(r,i){
+ const k=r.cards[i]
+ if(!k)return ''
+ if(k==='guard')return r.blocked[i]?'护盾挡下 '+r.blocked[i]:'护盾 · 未受击'
+ if(!r.ok[i])return '狠招翻车 −10'
+ return r.blocked[1-i]?'狠招被挡下':'狠招命中 −'+r.incoming[1-i]
+}
+function cutin(i){
+ return `<div class="portrait ${side(i)}" style="--accent:${role(i).color}">${actor(i,'idle')}<strong>${role(i).ultimate}</strong></div>`
+}
+function reveal(){
+ state=judge(before,q,picks,cards)
+ const r=state.history[state.history.length-1]
+ const cut=r.ultra.map((u,i)=>u||(state.history.length===5&&r.incoming[1-i]>r.blocked[1-i]))
+ if(cut.some(Boolean)&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+  stage('cut',800,`<div class="cinema ${cut.every(Boolean)?'double':''}">${both(i=>cut[i]?cutin(i):'')}<div class="ribbon">${r.ultra.some(Boolean)?'三连必杀':'终局一击'}</div></div>`)
+  sfx('special')
+ }else strike()
+}
+function strike(){
+ const r=state.history[state.history.length-1],dual=r.ok.every(Boolean),miss=!r.ok.some(Boolean),ult=r.ultra.some(Boolean)
+ const impact=r.damage.some(Boolean),loser=state.hp[0]<state.hp[1]?0:1
+ const ko=outcome(state)==='end'&&r.damage[loser]>0
+ let title=dual?'对招！':miss?'一起翻车！':names[r.ok.indexOf(true)]+'出招！'
+ if(q.move==='电子闪电'&&!miss&&!dual){
+  const caster=role(r.ok.indexOf(true))
+  if(caster.electron)title=caster.name+caster.electron+'电子！'
+ }
+ const caption=miss?(impact?'狠招反噬':'双方不扣血'):q.move+(q.product?' · '+q.product:'')
+ const summary=impact?both(i=>r.damage[i]?`<span>${names[i]} <b>−${r.damage[i]}</b> </span>`:''):miss?'没有命中':'护盾抵挡！'
+ const html=`<div class="fight ${impact?'impact':''} ${ko?'decisive':''}">`+
+ hud(true)+both(i=>actor(i,!r.ok[i]?'fail':r.damage[i]?'hit':'win',(r.ok[i]?'cast ':'')+(r.damage[i]?'hit':''))+say(i,!r.ok[i]?'fail':r.damage[i]?'hit':'attack'))+
+ `<div class="callout"><span>${title} <b>${caption}</b></span></div>`+
+ both(i=>r.ok[i]?missile(q,i,dual,r.ultra[i]):!role(i).noise?'':`<div class="spark bad ${i?'right':'left'}">${burst(role(i).noise)}</div>`)+
+ (miss?'':`<div class="spark ${dual?'':r.ok[0]?'right':'left'}">${burst(dual?'碰！':r.blocked.some(Boolean)?'挡！':'砰！')}</div>`)+
+ both(i=>`${r.damage[i]?`<div class="damage ${side(i)}">−${r.damage[i]}</div>`:''}
+ ${r.blocked[i]?`<div class="barrier ${side(i)}">${svg('<path fill="#74eafa" fill-opacity=".6" stroke="#fff" d="M100 6L194 42Q190 166 100 198Q10 166 6 42Z"/><path stroke="#fff" stroke-width="16" fill="none" d="M55 98L88 130 145 65"/>','0 0 200 205')}</div>`:''}
+ ${state.combo[i]>=2?`<div class="combo ${side(i)}" style="font-size:${54+state.combo[i]*10}px">${state.combo[i]} 连！</div>`:''}
+ ${r.cards[i]?`<div class="effect ${side(i)} ${r.cards[i]}">${cardEffect(r,i)}</div>`:''}`)+
+ `<div class="summary">${summary}</div>${ko?'<div class="ko">K.O.!</div>':''}
+ <div class="verdict"><strong class="${q.options[q.answer].length>17?'longAnswer':''}">正确答案　<b>${q.answer}　${escapeText(q.options[q.answer])}</b></strong>
+ ${ult?`<div class="note">${r.ultra.every(Boolean)?'双方':names[r.ultra.indexOf(true)]}三连必杀 · 回血 +5（上限 100）</div>`:''}</div>
+ <div class="status" style="top:616px">${state.history.length===4?'最后一题伤害 ×2':''}</div>`+both(i=>answers(i,true))+'</div>'+
+ both(i=>r.ok[i]?'':button('explain','看解析','review primary '+side(i)))
+ stage('reveal',dual?2500:3000,html)
+ if(matchPack)fitQuestion()
+ r.ok.forEach((ok,i)=>{if(!ok&&['rust','nap'].includes(role(i).fail))sfx(role(i).fail,.1)})
+ if(r.ok.some((ok,i)=>!ok&&!['rust','nap'].includes(role(i).fail)))sfx('oops')
+ if(!miss)sfx(ult?'special':'shot',.3)
+ if(impact||r.blocked.some(Boolean))sfx('hit',1)
+}
+function peace(type){
+ const hands=svg(`<g stroke-width="6">
+ <path fill="${role(0).color}" d="M4 102L65 68 119 149 50 195Z"/>
+ <path fill="${role(1).color}" d="M396 102L335 68 281 149 350 195Z"/>
+ <path fill="#ffd09a" d="M85 99L139 67Q174 51 196 72L263 66 321 105 284 151 233 188Q207 205 186 185L119 154Z"/>
+ <path fill="#ffdfb5" d="M90 107L144 70Q166 64 197 82L284 147Q300 165 276 175L229 146 263 171Q272 188 250 191L208 163 238 187Q240 204 219 203L191 182 206 197Q211 215 185 209L114 157Z"/>
+ <path fill="#ffd09a" d="M308 97L252 62Q236 53 207 64L151 93Q134 113 166 119L206 101 280 151"/>
+ <path fill="#fffaaa" d="M175 46L165 8 192 27 206 4 216 45M128 52L95 27 109 65M267 45L301 21 286 61"/>
+ </g>`,'0 0 400 226')
+ return both(i=>actor(i,'win','peaceActor',true))+`<div class="center truce">${hands}${type==='alloy'?'<p>想炼成合金……失败了，</p>':''}<h1>握手言和</h1></div>`
+}
+function advance(){
+ switch(outcome(state)){
+ case 'salt':
+  const type=drawType(team)
+  stage('salt',3100,type!=='salt'?peace(type):both(i=>actor(i,'idle','fuse'))+`<div class="center salt">${svg('<path fill="#fff" d="M50 108L200 30 350 108V276L200 350 50 276Z"/><path fill="#83ceff" d="M200 181L350 108V276L200 350Z"/><path fill="#cbf6ff" d="M50 108L200 30 350 108 200 181Z"/><text fill="#171934" stroke="none" font-size="70" text-anchor="middle" x="200" y="255">NaCl</text>')}<h1>相爱相杀，结为食盐</h1></div>`)
+  sfx('special',.76);return
+ case 'end':end();return
+ }
+ if(state.history.length===3){
+  const matchTopics=topics.concat('其他')
+  let available=matchTopics.filter(t=>pool().some(x=>x.topic===t))
+  if(available.length<2){
+   used=state.history.map(r=>r.q.id)
+   available=matchTopics.filter(t=>pool().some(x=>x.topic===t))
+  }
+  if(state.hp[0]===state.hp[1]||available.length<2)return ask(available[0])
+  chooser=state.hp[0]<state.hp[1]?0:1
+  const first=random(available);offers=[first,random(available.filter(t=>t!==first))]
+  stage('pick',8000,both(i=>actor(i))+`<div class="center pick"><h1>翻盘机会</h1><h2>${names[chooser]}选择第 4 题考点</h2>${offers.map((t,i)=>button('choose',t,i?'':'primary',`data-n="${i}"`)).join('')}<p><span id="seconds">8</span> 秒后默认第一项</p></div>`)
+ }else ask()
+}
+function settle(){
+ const previous=arena&&arena.owner
+ if(arena&&state.history.length)arena=defend(arena,state.hp)
+ if(arena&&arena.wins>lesson.best)lesson.bestRole=team[arena.owner]
+ lesson=tally(lesson,state.history,arena?arena.wins:0)
+ storeLesson();save()
+ return arena&&previous!==null&&previous!==arena.owner
+}
+function end(){
+ hush()
+ const fallen=settle(),diff=state.hp[0]-state.hp[1],loser=diff<0?0:1
+ const controls=arena?button('challenge','下一位挑战者','primary')+button('retire','结束擂台'):
+  button('again','再战','primary')+button('switch','换人')+button('home','回首页')
+ stage('end',0,stats()+both(i=>actor(i,!diff?'idle':i===loser?'lose':'win','',true)+badge(i))+
+ `<div class="result"><span class="chip">本局结束　·　已答 ${state.history.length} 题${arena?'　·　本节课最高连胜 '+lesson.best:''}</span><h1>${diff?names[1-loser]+'获胜！':arena&&arena.owner!==null?'平局 · 守擂成功':'平局！'}</h1>
+ <div class="score">${state.hp[0]}　∶　${state.hp[1]}</div>
+ ${button('misses','本局错题　'+errors().length+'　▾')}　${button('log','道具记录　▾')}
+ <div class="actions">${controls}</div>
+ ${arena?'<div>'+arenaHint()+'</div>':''}
+ ${diff?both(i=>say(i,i===loser?'lose':'win')):''}</div>
+ ${fallen?`<div class="fallen"><span>擂主陨落</span><b>新擂主 · ${names[arena.owner]}</b></div>`:''}`)
+ sfx('win')
+}
+function logCards(){
+ const rows=state.history.map((r,n)=>both(i=>r.cards[i]?`<article>第 ${n+1} 题　${names[i]}　${cardEffect(r,i)}</article>`:'')).join('')
+ modal('log',`<h2>本局道具记录</h2><div class="misses">${rows||'本局没有亮卡'}</div>${button('back','收起','primary')}`)
+}
+function retire(){
+ resume();if(live())settle()
+ home();report()
+}
+function report(){
+ const data=live()?tally(lesson,state.history,0,false):lesson
+ const ratio=(a,b)=>b?Math.round(a*100/b)+'%':'—'
+ const bars=(data.byTopic['其他']?topics.concat('其他'):topics).map(t=>{
+  const row=data.byTopic[t]||{hits:0,tries:0},pct=ratio(row.hits,row.tries)
+  return `<div class="row"><span>${t}</span><div><i style="width:${row.tries?pct:'0%'}"></i></div><b>${pct}</b><small>${row.hits}/${row.tries}</small></div>`
+ }).join('')
+ const examples=hardest(data).map((t,n)=>{
+  const item=findQuestion(data.byTopic[t].example)
+  if(!item)return ''
+  const row=data.byTopic[t]
+  return button('example',`<b>${n+1}　${t} · ${ratio(row.hits,row.tries)} 正确</b><span>${escapeText(item.stem)}</span>`,'example',`data-k="${item.id}"`)
+ }).join('')
+ modal('report',`<div class="report"><h2>本节课报告</h2>
+ <div class="totals">${[['已打局数',data.games],['共答题数',data.questions],['全班正确率',ratio(data.hits,2*data.questions)],['本节课最高连胜'+(fighter(data.bestRole)?' · '+fighter(data.bestRole).name:''),data.best]].map(x=>`<div>${x[0]}<b>${x[1]}</b></div>`).join('')}</div>
+ <div class="columns"><div><h3>考点正确率　<small>答对人次 / 作答人次</small></h3>${bars}</div>
+ <div><h3>最易错的考点　<small>点题目看解析</small></h3>${examples||'<p>还没有错题</p>'}</div></div>
+ <div class="note">${persisted?'每题计两人次，未作答按错计。'+(live()?'含当前已揭晓题，结束后计局。':'数据保存在此浏览器。'):'浏览器无法保存数据，关闭页面后记录可能丢失。'}</div>
+ <div class="actions">${button('clear','清空本节课数据')}${button('back',live()?'返回对战':'关闭报告','primary')}</div></div>`)
+}
+function errors(){return state.history.filter(r=>!r.ok.every(Boolean))}
+function modal(type,html){
+ if(!overlay){pausedAt=performance.now();game.classList.add('paused');hush()}
+ overlay=type;veil.dataset.type=type;veil.innerHTML=`<section class="card dialog">${html}</section>`
+}
+function resume(){
+ if(!overlay)return
+ started+=performance.now()-pausedAt;overlay='';veil.innerHTML='';game.classList.remove('paused')
+}
+function menu(){
+ modal('menu',`<h2>老师菜单${live()?' · 已暂停':''}</h2>${chapters()}
+ <div class="note">${activeId?sourceName():['人教版必修第一册 · 第一章与第二章','第一章　物质及其变化','第二章　海水中的重要元素——钠和氯'][chapter]}${live()?'（换章下局生效）':''}</div>
+ <div class="controls">${button('import','导入我的题目')}${button('void','作废此题','',['ask','cut','reveal'].indexOf(phase)<0?'disabled':'')}${button('pause','暂停','',live()?'':'disabled')}${button('mute',mute?'恢复声音':'静音')}${button('full',document.fullscreenElement||document.webkitFullscreenElement?'退出全屏':'全屏')}${button('report','本节课报告')}${arena?button('retire','结束擂台'):''}${button('finish','结束本局','',live()?'':'disabled')}${button('back',live()?'继续对战':'关闭','primary')}</div><div id="hint"></div>`)
+}
+function full(){
+ const d=document,el=d.documentElement
+ const problem=()=>{if($('hint'))$('hint').textContent='浏览器未允许全屏，请使用系统全屏功能。'}
+ try{
+ const p=(d.fullscreenElement||d.webkitFullscreenElement)?(d.exitFullscreen||d.webkitExitFullscreen).call(d):(el.requestFullscreen||el.webkitRequestFullscreen).call(el)
+ if(p&&p.catch)p.catch(problem)
+ }catch(e){problem()}
+}
+function fullLabel(){
+ const item=veil.querySelector('[data-act="full"]')
+ if(item)item.textContent=document.fullscreenElement||document.webkitFullscreenElement?'退出全屏':'全屏'
+}
+document.addEventListener('fullscreenchange',fullLabel)
+document.addEventListener('webkitfullscreenchange',fullLabel)
+function dispatch(btn){
+ const {act,n,i,k}=btn.dataset
+ switch(act){
+ case 'menu':menu();break
+ case 'import':importPage();break
+ case 'library':library();break
+ case 'play':play(Number(i),k);break
+ case 'arena':arena=vacant();picker();break
+ case 'challenge':picker();break
+ case 'cycle':case 'role':changeRole(Number(i),k);break
+ case 'default':setTeam(defaults());start(false);break
+ case 'retire':retire();break
+ case 'log':logCards();break
+ case 'report':report();break
+ case 'example':{
+  const item=findQuestion(k)
+  modal('example',`<h2>${item.topic}</h2><p>${escapeText(item.stem)}</p><strong>${item.answer}　${escapeText(item.options[item.answer])}</strong><p>${escapeText(item.explanation)}</p>${button('report','返回报告','primary')}`);break
+ }
+ case 'clear':
+  modal('clear',`<h2>确认清空本节课数据？</h2><p>将清除已结算的课堂统计和最高连胜，无法恢复。${arena?'当前擂主也会重置。':''}${live()?'当前对局会保留。':''}</p><div class="actions">${button('report','取消','primary')}${button('confirm','确认清空')}</div>`);break
+ case 'confirm':
+  lesson=newLesson();storeLesson()
+  if(arena){
+   arena=vacant()
+   scene.querySelectorAll('.badge').forEach(el=>el.remove())
+   if(phase==='end')home()
+   if(phase==='select')picker()
+  }
+  report();break
+ case 'back':resume();break
+ case 'chapter':
+  activeId='';mixed=false;chapter=Number(n)
+  if(phase==='home')home()
+  if(phase==='select')picker()
+  if(overlay)menu()
+  break
+ case 'pause':modal('pause','<h1>已暂停</h1><div class="actions">'+button('menu','老师菜单')+button('back','继续对战','primary')+'</div>');break
+ case 'void':resume();hush();state=undo(before);ask();break
+ case 'finish':resume();end();break
+ case 'mute':mute=!mute;menu();break
+ case 'full':full();break
+ case 'start':case 'switch':picker();break
+ case 'ready':start(false);break
+ case 'again':start(true);break
+ case 'home':home();break
+ case 'choose':ask(offers[Number(n)]);break
+ case 'answer':lock(Number(i),k);break
+ case 'explain':
+ modal('explain',`<h2>${q.topic}</h2><p>${escapeText(q.stem)}</p><strong>${q.answer}　${escapeText(q.options[q.answer])}</strong><p>${escapeText(q.explanation)}</p>${button('back','继续对战','primary')}`);break
+ case 'misses':
+ modal('misses',`<h2>本局错题</h2><div class="misses">${errors().map(r=>`<article>${escapeText(r.q.stem)}　<small>${r.ok.some(Boolean)?names[r.ok.indexOf(false)]:'双方'}</small><br><b>${r.q.answer}　${escapeText(r.q.options[r.q.answer])}</b>　${escapeText(r.q.explanation)}</article>`).join('')||'本局没有错题'}</div>${button('back','收起','primary')}`)
+ }
+}
+const fingers=new Set()
+document.addEventListener('pointerdown',e=>{
+ if(e.button!==0||fingers.has(e.pointerId))return
+ fingers.add(e.pointerId)
+ const btn=e.target.closest('button')
+ if(!btn||btn.dataset.tool||btn.disabled||overlay&&!veil.contains(btn))return
+ e.preventDefault();unlock()
+ if(btn.dataset.act==='full'&&e.pointerType!=='mouse')return
+ if(!overlay&&remaining&&performance.now()-started>=remaining){tick();return}
+ dispatch(btn)
+},true)
+function release(e){
+ if(e.type==='pointerup'&&e.pointerType!=='mouse'&&fingers.has(e.pointerId)&&overlay==='menu'&&e.target.closest&&e.target.closest('[data-act="full"]'))full()
+ fingers.delete(e.pointerId)
+}
+document.addEventListener('pointerup',release,true)
+document.addEventListener('pointercancel',release,true)
+addEventListener('blur',()=>{fingers.clear();if(live()&&!overlay)menu()})
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&live()&&!overlay)menu()})
+document.addEventListener('contextmenu',e=>{if(!e.target.closest('input,textarea'))e.preventDefault()})
+document.addEventListener('wheel',e=>{if(e.ctrlKey)e.preventDefault()},{passive:false})
+document.addEventListener('touchstart',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false})
+document.addEventListener('keydown',e=>{
+ if(e.ctrlKey&&['+','-','=','0'].indexOf(e.key)>=0)e.preventDefault()
+ if(e.key==='Escape'&&overlay)resume()
+})
+function tick(){
+ if(!remaining||overlay)return
+ const left=remaining-(performance.now()-started)
+ if(left<=0){
+  switch(phase){
+  case 'count':{const n=Number($('count').textContent);if(n>1)count(n-1);else ask();break}
+  case 'ask':reveal();break
+  case 'cut':strike();break
+  case 'reveal':advance();break
+  case 'pick':ask(offers[0]);break
+  case 'salt':end();break
+  }
+ }else if(phase==='ask'||phase==='pick'){
+  const n=Math.ceil(left/1000),sec=$('seconds')
+  if(+sec.textContent!==n){
+   sec.textContent=n
+   if(n<=3){sfx('tick');sec.parentElement.classList.add('hot')}
+  }
+  if($('line'))$('line').style.transform='scaleX('+left/12000+')'
+ }
+}
+home();setInterval(tick,40)
+</script>
+</html>

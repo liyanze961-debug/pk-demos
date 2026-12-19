@@ -1,0 +1,5483 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>口袋实验考场 · 伏安法测电阻</title>
+  <style>
+/* 口袋实验考场 · 伏安法测电阻 样式表（移动横屏优先 + 桌面兼容） */
+*, *::before, *::after {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  background: #141820;
+  color: #f1f5f9;
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: manipulation;
+}
+
+/* 竖屏提示遮罩 */
+.portrait-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: rgba(15, 23, 42, 0.96);
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 24px;
+  gap: 14px;
+}
+.portrait-overlay .phone-icon {
+  width: 68px;
+  height: 44px;
+  border: 3px solid #38bdf8;
+  border-radius: 10px;
+  position: relative;
+  animation: rotatePhone 2.2s ease-in-out infinite;
+}
+.portrait-overlay .phone-icon::after {
+  content: '';
+  position: absolute;
+  right: 5px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #38bdf8;
+}
+@keyframes rotatePhone {
+  0%, 15% { transform: rotate(-90deg); }
+  50%, 75% { transform: rotate(0deg); }
+  100% { transform: rotate(-90deg); }
+}
+.portrait-overlay h2 {
+  margin: 0;
+  font-size: 20px;
+  color: #f8fafc;
+}
+.portrait-overlay p {
+  margin: 0;
+  font-size: 13px;
+  color: #94a3b8;
+  max-width: 280px;
+  line-height: 1.5;
+}
+@media (orientation: portrait) {
+  .portrait-overlay {
+    display: flex;
+  }
+}
+
+/* 主应用壳体 */
+.app-shell {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+}
+
+/* 顶部操作栏 */
+.topbar {
+  height: 44px;
+  min-height: 44px;
+  background: #1b212c;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 10px;
+  gap: 8px;
+  z-index: 20;
+}
+
+.topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.app-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: #f8fafc;
+  white-space: nowrap;
+}
+.calib-tag {
+  font-size: 10px;
+  color: #94a3b8;
+  background: rgba(148, 163, 184, 0.12);
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  padding: 2px 6px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.mode-switch {
+  display: inline-flex;
+  background: #0f172a;
+  border-radius: 8px;
+  padding: 2px;
+  border: 1px solid rgba(148, 163, 184, 0.2);
+}
+.mode-btn {
+  border: none;
+  background: transparent;
+  color: #94a3b8;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.mode-btn.active {
+  background: #0284c7;
+  color: #ffffff;
+}
+
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.exam-timer {
+  display: none;
+  align-items: center;
+  gap: 4px;
+  background: #0f172a;
+  border: 1px solid #334155;
+  color: #38bdf8;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  font-size: 14px;
+  padding: 4px 9px;
+  border-radius: 8px;
+}
+.exam-timer.visible { display: inline-flex; }
+.exam-timer.warn { color: #fbbf24; border-color: #d97706; }
+.exam-timer.danger { color: #f87171; border-color: #dc2626; animation: pulseRed 1s infinite; }
+
+@keyframes pulseRed {
+  0%, 100% { background: #0f172a; }
+  50% { background: rgba(220, 38, 38, 0.28); }
+}
+
+.btn {
+  border: 1px solid rgba(148, 163, 184, 0.26);
+  background: #283141;
+  color: #f1f5f9;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 5px 10px;
+  border-radius: 7px;
+  cursor: pointer;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  transition: transform 0.08s ease, background 0.12s ease;
+}
+.btn:active { transform: scale(0.96); }
+.btn:hover { background: #334155; }
+.btn-primary {
+  background: #0284c7;
+  border-color: #38bdf8;
+  color: #fff;
+}
+.btn-primary:hover { background: #0369a1; }
+.btn-danger {
+  background: #dc2626;
+  border-color: #f87171;
+  color: #fff;
+}
+.btn-danger:hover { background: #b91c1c; }
+.btn-success {
+  background: #16a34a;
+  border-color: #4ade80;
+  color: #fff;
+}
+.btn-icon {
+  padding: 5px 8px;
+}
+.badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: rgba(56, 189, 248, 0.22);
+  color: #7dd3fc;
+  font-size: 11px;
+}
+
+/* 中央工作区：左抽屉 + 中实验台 + 右可折叠数据表 */
+.workspace {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  position: relative;
+  overflow: hidden;
+}
+
+/* 左侧器材抽屉 */
+.drawer {
+  width: 126px;
+  min-width: 126px;
+  background: #171c26;
+  border-right: 1px solid rgba(148, 163, 184, 0.16);
+  display: flex;
+  flex-direction: column;
+  z-index: 10;
+}
+.drawer-header {
+  font-size: 11px;
+  font-weight: 700;
+  color: #94a3b8;
+  padding: 6px 8px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.drawer-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  -webkit-overflow-scrolling: touch;
+}
+.drawer-item {
+  background: #232b38;
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  border-radius: 8px;
+  padding: 6px 7px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  cursor: grab;
+  touch-action: none;
+  position: relative;
+  transition: border-color 0.12s, background 0.12s;
+}
+.drawer-item:active { cursor: grabbing; }
+.drawer-item.placed {
+  opacity: 0.52;
+  background: #1b212b;
+  cursor: default;
+}
+.drawer-item.burned {
+  opacity: 1;
+  border-color: #ef4444;
+  background: rgba(127, 29, 29, 0.45);
+  cursor: pointer;
+}
+.drawer-item.wire-tool {
+  border-style: dashed;
+  border-color: #38bdf8;
+  background: rgba(2, 132, 199, 0.14);
+  cursor: pointer;
+}
+.drawer-item.wire-tool.active {
+  background: rgba(2, 132, 199, 0.32);
+  border-style: solid;
+}
+.drawer-item-title {
+  font-size: 12px;
+  font-weight: 700;
+  color: #f8fafc;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.drawer-item-sub {
+  font-size: 10px;
+  color: #94a3b8;
+}
+.drawer-item-status {
+  font-size: 10px;
+  font-weight: 600;
+  color: #4ade80;
+}
+.drawer-item.burned .drawer-item-status {
+  color: #fca5a5;
+  background: #dc2626;
+  color: #fff;
+  text-align: center;
+  padding: 2px 4px;
+  border-radius: 4px;
+  margin-top: 2px;
+}
+
+/* 中央实验台画布容器 */
+.bench-wrap {
+  flex: 1;
+  min-width: 0;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background: #1e232b;
+}
+#benchCanvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+}
+
+/* 底部简洁状态条（不说教，只报真实状态） */
+.status-bar {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 8px;
+  pointer-events: none;
+  display: flex;
+  justify-content: center;
+}
+.status-pill {
+  background: rgba(15, 23, 42, 0.86);
+  border: 1px solid rgba(148, 163, 184, 0.26);
+  color: #e2e8f0;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 4px 12px;
+  border-radius: 999px;
+  backdrop-filter: blur(4px);
+  max-width: 92%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.status-pill.alert {
+  background: rgba(153, 27, 27, 0.92);
+  border-color: #f87171;
+  color: #fef2f2;
+}
+.status-pill.warn {
+  background: rgba(146, 64, 14, 0.92);
+  border-color: #fbbf24;
+  color: #fef3c7;
+}
+.status-pill.info {
+  background: rgba(7, 89, 133, 0.92);
+  border-color: #38bdf8;
+  color: #e0f2fe;
+}
+
+/* 拖出器材时的悬浮幽灵卡片 */
+.drag-ghost {
+  position: fixed;
+  z-index: 500;
+  pointer-events: none;
+  background: rgba(15, 23, 42, 0.9);
+  border: 2px solid #38bdf8;
+  border-radius: 10px;
+  padding: 8px 12px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #e0f2fe;
+  transform: translate(-50%, -50%);
+  display: none;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+}
+
+/* 右侧可折叠数据记录表 */
+.data-panel {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 320px;
+  max-width: 86vw;
+  background: #171c26;
+  border-left: 1px solid rgba(148, 163, 184, 0.24);
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  transform: translateX(100%);
+  transition: transform 0.22s ease;
+  box-shadow: -8px 0 28px rgba(0, 0, 0, 0.48);
+}
+.data-panel.open {
+  transform: translateX(0);
+}
+.data-panel-header {
+  padding: 8px 10px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.data-panel-header h3 {
+  margin: 0;
+  font-size: 13px;
+  color: #f8fafc;
+}
+.data-panel-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.record-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+.record-table th, .record-table td {
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  padding: 5px 4px;
+  text-align: center;
+}
+.record-table th {
+  background: #232b38;
+  color: #cbd5e1;
+  font-weight: 600;
+  font-size: 11px;
+}
+.record-input {
+  width: 100%;
+  min-width: 48px;
+  background: #0f172a;
+  border: 1px solid #334155;
+  border-radius: 5px;
+  color: #f8fafc;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: center;
+  padding: 4px 3px;
+  outline: none;
+  font-variant-numeric: tabular-nums;
+}
+.record-input:focus, .record-input.active-cell {
+  border-color: #38bdf8;
+  background: #0c2339;
+}
+.calc-r-cell {
+  font-variant-numeric: tabular-nums;
+  color: #7dd3fc;
+  font-weight: 600;
+}
+
+.avg-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: #232b38;
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  border-radius: 8px;
+  padding: 7px 9px;
+  font-size: 12px;
+  font-weight: 700;
+}
+.avg-row .record-input {
+  width: 96px;
+}
+
+/* 内置数字键盘（避免手机系统键盘遮挡，同时支持实体键盘） */
+.numpad {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 5px;
+  padding: 6px;
+  background: #0f172a;
+  border-top: 1px solid rgba(148, 163, 184, 0.18);
+}
+.numpad-key {
+  border: 1px solid #334155;
+  background: #1e293b;
+  color: #f8fafc;
+  font-size: 15px;
+  font-weight: 700;
+  padding: 7px 0;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.numpad-key:active { background: #334155; }
+.numpad-key.key-ok {
+  background: #0284c7;
+  border-color: #38bdf8;
+  grid-row: span 2;
+}
+.numpad-key.key-del {
+  background: #374151;
+}
+
+/* 通用模态遮罩 */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(2, 6, 23, 0.76);
+  z-index: 100;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+  backdrop-filter: blur(3px);
+}
+.modal-backdrop.open {
+  display: flex;
+}
+
+/* 电表读数 & 调零大表盘弹窗 */
+.meter-modal {
+  background: #171c26;
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  border-radius: 14px;
+  width: min(460px, 92vw);
+  max-height: 94vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.65);
+}
+.meter-modal-header {
+  padding: 8px 12px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.meter-modal-header h3 {
+  margin: 0;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.range-pill {
+  font-size: 11px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(56, 189, 248, 0.16);
+  color: #7dd3fc;
+  border: 1px solid rgba(56, 189, 248, 0.35);
+}
+.meter-modal-body {
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+#meterCanvas {
+  width: 100%;
+  height: 245px;
+  display: block;
+  touch-action: none;
+  cursor: ew-resize;
+}
+
+/* 扣分体检单弹窗 */
+.report-modal {
+  background: #171c26;
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  border-radius: 14px;
+  width: min(680px, 95vw);
+  max-height: 92vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.7);
+}
+.report-header {
+  padding: 10px 14px;
+  background: #1e2636;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+.report-score-box {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.report-score-num {
+  font-size: 34px;
+  font-weight: 800;
+  line-height: 1;
+  color: #4ade80;
+}
+.report-score-num.mid { color: #fbbf24; }
+.report-score-num.low { color: #f87171; }
+.report-score-max {
+  font-size: 14px;
+  color: #94a3b8;
+  font-weight: 600;
+}
+.report-meta {
+  text-align: right;
+  font-size: 11px;
+  color: #94a3b8;
+  line-height: 1.4;
+}
+.report-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 10px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.report-item {
+  background: #212936;
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  border-left: 4px solid #22c55e;
+  border-radius: 8px;
+  padding: 8px 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  transition: background 0.12s;
+}
+.report-item:hover { background: #293344; }
+.report-item.deducted {
+  border-left-color: #f59e0b;
+}
+.report-item.safety {
+  border-left-color: #ef4444;
+  background: rgba(127, 29, 29, 0.28);
+  border-color: rgba(239, 68, 68, 0.45);
+}
+.report-item-main {
+  min-width: 0;
+  flex: 1;
+}
+.report-item-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: #f8fafc;
+}
+.report-item.safety .report-item-title {
+  color: #fca5a5;
+}
+.report-item-reason {
+  font-size: 11px;
+  color: #cbd5e1;
+  margin-top: 2px;
+  line-height: 1.35;
+}
+.report-item.safety .report-item-reason {
+  color: #fecaca;
+}
+.report-item-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.report-pts {
+  font-size: 13px;
+  font-weight: 800;
+  color: #4ade80;
+}
+.report-item.deducted .report-pts { color: #fbbf24; }
+.report-item.safety .report-pts { color: #f87171; }
+.replay-chip {
+  font-size: 10px;
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: rgba(56, 189, 248, 0.16);
+  color: #7dd3fc;
+  border: 1px solid rgba(56, 189, 248, 0.3);
+}
+.report-footer {
+  padding: 9px 14px;
+  border-top: 1px solid rgba(148, 163, 184, 0.16);
+  background: #1b212c;
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+/* 快照回放弹窗 */
+.replay-modal {
+  background: #171c26;
+  border: 1px solid #38bdf8;
+  border-radius: 14px;
+  width: min(640px, 94vw);
+  max-height: 92vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.replay-header {
+  padding: 8px 12px;
+  background: #1e293b;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.replay-caption {
+  font-size: 12px;
+  color: #fde68a;
+  font-weight: 600;
+}
+#replayCanvas {
+  width: 100%;
+  height: min(320px, 66vh);
+  display: block;
+}
+
+/* 小屏手机紧凑微调 (height <= 420px) */
+@media (max-height: 430px) {
+  .topbar { height: 38px; min-height: 38px; padding: 0 7px; }
+  .app-title { font-size: 13px; }
+  .calib-tag { font-size: 9px; padding: 1px 5px; }
+  .drawer { width: 108px; min-width: 108px; }
+  .drawer-item { padding: 4px 6px; }
+  .drawer-item-title { font-size: 11px; }
+  .drawer-item-sub { font-size: 9px; }
+  .btn { padding: 4px 7px; font-size: 11px; }
+  .mode-btn { padding: 3px 7px; font-size: 11px; }
+  #meterCanvas { height: 210px; }
+  .meter-modal { width: min(410px, 90vw); }
+  .numpad-key { padding: 5px 0; font-size: 13px; }
+}
+
+  </style>
+</head>
+<body>
+  <!-- 手机竖屏提示 -->
+  <div class="portrait-overlay" id="portraitOverlay">
+    <div class="phone-icon"></div>
+    <h2>请将手机横过来</h2>
+    <p>「口袋实验考场 · 伏安法测电阻」专为横屏实验台设计，横屏后接线、调滑片与读表更顺手。</p>
+  </div>
+
+  <div class="app-shell">
+    <!-- 顶部栏 -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <span class="app-title">伏安法测电阻</span>
+        <span class="calib-tag">通用评分，待宁夏老师校准</span>
+        <div class="mode-switch" role="tablist" aria-label="练习与考试模式">
+          <button class="mode-btn active" id="btnModePractice" type="button">自由练</button>
+          <button class="mode-btn" id="btnModeExam" type="button">模拟考场</button>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <div class="exam-timer" id="examTimer" aria-live="off">10:00</div>
+        <button class="btn" id="btnDataToggle" type="button">
+          记录表 <span class="badge" id="dataCountBadge">0/3</span>
+        </button>
+        <button class="btn" id="btnTidyUp" type="button">整理器材</button>
+        <button class="btn btn-primary" id="btnCheckOrSubmit" type="button">检查一下</button>
+        <button class="btn btn-icon" id="btnMute" type="button" title="音效开关" aria-label="音效开关">🔊</button>
+      </div>
+    </header>
+
+    <!-- 主工作区 -->
+    <main class="workspace">
+      <!-- 左侧器材抽屉 -->
+      <aside class="drawer" aria-label="实验器材抽屉">
+        <div class="drawer-header">
+          <span>器材抽屉</span>
+          <span id="wireCountText" style="color:#38bdf8;">导线 0</span>
+        </div>
+        <div class="drawer-list" id="drawerList"></div>
+      </aside>
+
+      <!-- 中央实验台 -->
+      <section class="bench-wrap">
+        <canvas id="benchCanvas"></canvas>
+        <div class="status-bar">
+          <div class="status-pill" id="statusPill">从左侧抽屉拖出或点击器材放到实验台</div>
+        </div>
+      </section>
+
+      <!-- 右侧可收起的数据记录表 -->
+      <aside class="data-panel" id="dataPanel" aria-label="实验数据记录表">
+        <div class="data-panel-header">
+          <h3>实验数据记录表</h3>
+          <div style="display:flex;gap:6px;align-items:center;">
+            <button class="btn" id="btnAddRow" type="button">+ 加一行</button>
+            <button class="btn" id="btnCloseData" type="button">收起</button>
+          </div>
+        </div>
+        <div class="data-panel-body">
+          <div style="font-size:10px;color:#94a3b8;display:flex;justify-content:space-between;">
+            <span>点击 U / I 格用下方数字键盘输入</span>
+            <span>通用评分，待校准</span>
+          </div>
+          <table class="record-table">
+            <thead>
+              <tr>
+                <th style="width:36px;">次数</th>
+                <th>电压 U / V</th>
+                <th>电流 I / A</th>
+                <th style="width:68px;">电阻 R / Ω</th>
+              </tr>
+            </thead>
+            <tbody id="recordTableBody"></tbody>
+          </table>
+          <div class="avg-row">
+            <span>平均值 Rx (Ω)</span>
+            <input type="text" inputmode="decimal" class="record-input" id="avgInput" placeholder="填入平均值" autocomplete="off" />
+          </div>
+        </div>
+        <!-- 内置数字键盘 -->
+        <div class="numpad" id="numpad">
+          <button class="numpad-key" data-key="7" type="button">7</button>
+          <button class="numpad-key" data-key="8" type="button">8</button>
+          <button class="numpad-key" data-key="9" type="button">9</button>
+          <button class="numpad-key key-del" data-key="BACK" type="button">⌫</button>
+          <button class="numpad-key" data-key="4" type="button">4</button>
+          <button class="numpad-key" data-key="5" type="button">5</button>
+          <button class="numpad-key" data-key="6" type="button">6</button>
+          <button class="numpad-key key-del" data-key="CLEAR" type="button">清空</button>
+          <button class="numpad-key" data-key="1" type="button">1</button>
+          <button class="numpad-key" data-key="2" type="button">2</button>
+          <button class="numpad-key" data-key="3" type="button">3</button>
+          <button class="numpad-key key-ok" data-key="OK" type="button">确定</button>
+          <button class="numpad-key" data-key="0" type="button" style="grid-column:span 2;">0</button>
+          <button class="numpad-key" data-key="." type="button">.</button>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- 拖出器材幽灵预览 -->
+  <div class="drag-ghost" id="dragGhost"></div>
+
+  <!-- 电表读数与调零大表盘弹窗 -->
+  <div class="modal-backdrop" id="meterModalBackdrop">
+    <div class="meter-modal" role="dialog" aria-modal="true">
+      <div class="meter-modal-header">
+        <h3>
+          <span id="meterModalTitle">电流表</span>
+          <span class="range-pill" id="meterModalRange">量程：0~0.6A</span>
+        </h3>
+        <button class="btn" id="btnCloseMeterModal" type="button">返回台面</button>
+      </div>
+      <div class="meter-modal-body">
+        <canvas id="meterCanvas"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- 扣分体检单弹窗 -->
+  <div class="modal-backdrop" id="reportModalBackdrop">
+    <div class="report-modal" role="dialog" aria-modal="true">
+      <div class="report-header">
+        <div class="report-score-box">
+          <span class="report-score-num" id="reportScoreNum">0</span>
+          <span class="report-score-max">/ 10 分</span>
+        </div>
+        <div class="report-meta">
+          <div id="reportModeLabel" style="font-weight:700;color:#f8fafc;">实验操作体检单</div>
+          <div style="color:#fbbf24;">通用评分，待宁夏老师校准</div>
+          <div id="reportRxReveal">本次待测电阻 Rx 真实值：-- Ω</div>
+        </div>
+      </div>
+      <div class="report-body" id="reportList"></div>
+      <div class="report-footer" id="reportFooter">
+        <button class="btn" id="btnContinuePractice" type="button" style="display:none;">继续当前练习</button>
+        <button class="btn" id="btnBackToPractice" type="button">回到自由练</button>
+        <button class="btn btn-primary" id="btnRetryExam" type="button">再考一次</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 快照回放弹窗 -->
+  <div class="modal-backdrop" id="replayModalBackdrop" style="z-index:150;">
+    <div class="replay-modal" role="dialog" aria-modal="true">
+      <div class="replay-header">
+        <span class="replay-caption" id="replayCaption">台面快照回放</span>
+        <button class="btn" id="btnCloseReplay" type="button">关闭回放</button>
+      </div>
+      <canvas id="replayCanvas"></canvas>
+    </div>
+  </div>
+
+  <script>
+/* ===== circuit-solver.js ===== */
+/**
+ * 口袋实验考场 · 精简 MNA 直流电路求解器
+ * 严格遵循 docs/demo1-spec.md 第 1、2 节参数与物理模型。
+ * 可复用于后续电学实验（测小灯泡电功率、探究 I-U-R 关系、串并联特点等）。
+ */
+(function (root, factory) {
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = factory();
+  } else {
+    root.PhysicsLab = root.PhysicsLab || {};
+    root.PhysicsLab.Solver = factory();
+  }
+})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+  'use strict';
+
+  // 规格固定常量（第 1、2 节）
+  const CONSTANTS = {
+    BATTERY_EMF: 3.0,          // 2节干电池串联，3.0V
+    BATTERY_R_INT: 0.5,        // 内阻 0.5Ω
+    SWITCH_R_CLOSED: 0.02,     // 闸刀闭合内阻 0.02Ω
+    RHEOSTAT_MAX_R: 20.0,      // 20Ω 1A
+    RHEOSTAT_BAR_HALF_R: 0.001,// 金属杆每半段极小电阻（同接 C、D 时 ≈ 0.002Ω ≈ 0Ω）
+    RHEOSTAT_MIN_SEG_R: 1e-4,  // 滑片到端点最小保护电阻
+    AMMETER_R_06: 0.125,       // 0~0.6A 量程内阻 0.125Ω
+    AMMETER_R_3: 0.025,        // 0~3A 量程内阻 0.025Ω
+    AMMETER_FS_V: 0.075,       // 满偏表头电压 0.6A*0.125Ω = 3A*0.025Ω = 0.075V
+    VOLTMETER_R_3: 3000.0,     // 0~3V 量程内阻 3kΩ
+    VOLTMETER_R_15: 15000.0,   // 0~15V 量程内阻 15kΩ
+    VOLTMETER_FS_V: 3.0,       // 3V档满偏电压（15V档通过12kΩ+3kΩ分压后同样为3.0V）
+    WIRE_R: 0.0005,            // 单根导线极小电阻（便于精确求每根导线电流以渲染发红）
+    SHORT_CIRCUIT_I: 3.0,      // 电源短路阈值 > 3A
+    BURN_OVERLOAD_RATIO: 1.5,  // 超过 1.5 倍满偏持续 >1s 烧表
+    BURN_DURATION_MS: 1000,
+    REVERSE_THRESHOLD: -0.005, // 反偏判定阈值（电学偏转比例）
+    OVERRANGE_THRESHOLD: 1.02, // 超量程判定阈值
+    NOISE_HALF_RANGE: 0.005,   // 读数 ±0.5% 满偏随机波动
+    RX_CHOICES: [5, 10, 15],
+    RX_TOLERANCE: 0.03         // ±3% 随机偏差
+  };
+
+  /**
+   * 生成开局待测电阻 Rx 实际值
+   * @param {function} [rng=Math.random]
+   * @param {number} [forcedNominal] 可选，用于单测指定标称值
+   * @param {number} [forcedExact] 可选，用于单测指定精确值
+   */
+  function generateRx(rng, forcedNominal, forcedExact) {
+    if (typeof forcedExact === 'number' && forcedExact > 0) {
+      return { nominal: forcedNominal || forcedExact, actual: forcedExact };
+    }
+    const rand = typeof rng === 'function' ? rng : Math.random;
+    const nominal = typeof forcedNominal === 'number'
+      ? forcedNominal
+      : CONSTANTS.RX_CHOICES[Math.floor(rand() * CONSTANTS.RX_CHOICES.length)];
+    const delta = (rand() * 2 - 1) * CONSTANTS.RX_TOLERANCE;
+    const actual = Number((nominal * (1 + delta)).toFixed(4));
+    return { nominal, actual };
+  }
+
+  /**
+   * 线性方程组求解：列主元高斯消元法 (A * x = b)
+   * 电路节点数通常 <= 20，float64 下耗时 < 0.05ms，精度极高。
+   */
+  function solveLinearSystem(A, b) {
+    const n = b.length;
+    if (n === 0) return [];
+    // 复制增广矩阵
+    const M = new Array(n);
+    for (let i = 0; i < n; i++) {
+      const row = new Float64Array(n + 1);
+      for (let j = 0; j < n; j++) row[j] = A[i][j];
+      row[n] = b[i];
+      M[i] = row;
+    }
+
+    for (let col = 0; col < n; col++) {
+      // 选列主元
+      let pivotRow = col;
+      let maxVal = Math.abs(M[col][col]);
+      for (let r = col + 1; r < n; r++) {
+        const v = Math.abs(M[r][col]);
+        if (v > maxVal) {
+          maxVal = v;
+          pivotRow = r;
+        }
+      }
+      if (maxVal < 1e-15) {
+        // 奇异/退化方程，置 0 避免 NaN
+        continue;
+      }
+      if (pivotRow !== col) {
+        const tmp = M[col];
+        M[col] = M[pivotRow];
+        M[pivotRow] = tmp;
+      }
+      const piv = M[col][col];
+      for (let r = col + 1; r < n; r++) {
+        const factor = M[r][col] / piv;
+        if (factor === 0) continue;
+        M[r][col] = 0;
+        for (let c = col + 1; c <= n; c++) {
+          M[r][c] -= factor * M[col][c];
+        }
+      }
+    }
+
+    // 回代
+    const x = new Float64Array(n);
+    for (let i = n - 1; i >= 0; i--) {
+      let sum = M[i][n];
+      for (let j = i + 1; j < n; j++) {
+        sum -= M[i][j] * x[j];
+      }
+      const diag = M[i][i];
+      x[i] = Math.abs(diag) > 1e-15 ? sum / diag : 0;
+    }
+    return x;
+  }
+
+  /**
+   * 判定某台电表当前接入的有效量程（根据所连导线接线柱）
+   */
+  function detectMeterRange(meterId, wires, lowTerminal, highTerminal, lowRange, highRange) {
+    let hasNeg = false;
+    let hasLow = false;
+    let hasHigh = false;
+    for (let i = 0; i < wires.length; i++) {
+      const w = wires[i];
+      const ends = [w.from, w.to];
+      for (let k = 0; k < 2; k++) {
+        const e = ends[k];
+        if (e.compId === meterId) {
+          if (e.termId === '-') hasNeg = true;
+          else if (e.termId === lowTerminal) hasLow = true;
+          else if (e.termId === highTerminal) hasHigh = true;
+        }
+      }
+    }
+    if (hasNeg && hasLow && !hasHigh) return { range: lowRange, terminal: lowTerminal, validWiring: true };
+    if (hasNeg && hasHigh && !hasLow) return { range: highRange, terminal: highTerminal, validWiring: true };
+    if (hasNeg && hasLow && hasHigh) return { range: highRange, terminal: highTerminal, validWiring: false, bothPos: true };
+    if (!hasNeg && hasLow && hasHigh) return { range: highRange, terminal: null, validWiring: false };
+    return { range: lowRange, terminal: null, validWiring: false };
+  }
+
+  /**
+   * 判定滑动变阻器当前接法是否有效及接入阻值（用于评分与诊断）
+   * 接法：A/B 为下（线圈两端），C/D 为上（金属杆两端）
+   * @param {string} rheoId
+   * @param {Array} wires
+   * @param {number} sliderPos 0..1 (0 靠近 A/C，1 靠近 B/D)
+   */
+  function analyzeRheostatConnection(rheoId, wires, sliderPos) {
+    const connected = new Set();
+    for (let i = 0; i < wires.length; i++) {
+      const w = wires[i];
+      if (w.from.compId === rheoId) connected.add(w.from.termId);
+      if (w.to.compId === rheoId) connected.add(w.to.termId);
+    }
+    const p = Math.max(0, Math.min(1, sliderPos));
+    const hasA = connected.has('A');
+    const hasB = connected.has('B');
+    const hasC = connected.has('C');
+    const hasD = connected.has('D');
+    const topCount = (hasC ? 1 : 0) + (hasD ? 1 : 0);
+    const botCount = (hasA ? 1 : 0) + (hasB ? 1 : 0);
+
+    if (connected.size < 2) {
+      return {
+        mode: 'unconnected',
+        valid: false,
+        connectedResistance: 0,
+        maxResistance: CONSTANTS.RHEOSTAT_MAX_R,
+        terminals: Array.from(connected)
+      };
+    }
+    // 同接上端 C、D
+    if (topCount === 2 && botCount === 0) {
+      return {
+        mode: 'both_top',
+        valid: false,
+        connectedResistance: CONSTANTS.RHEOSTAT_BAR_HALF_R * 2,
+        maxResistance: CONSTANTS.RHEOSTAT_MAX_R,
+        terminals: Array.from(connected)
+      };
+    }
+    // 同接下端 A、B
+    if (botCount === 2 && topCount === 0) {
+      return {
+        mode: 'both_bottom',
+        valid: false,
+        connectedResistance: CONSTANTS.RHEOSTAT_MAX_R,
+        maxResistance: CONSTANTS.RHEOSTAT_MAX_R,
+        terminals: Array.from(connected)
+      };
+    }
+    // 标准一上一下（或接入单下端+一/双上端）
+    if (botCount === 1 && topCount >= 1) {
+      const r = hasA ? p * CONSTANTS.RHEOSTAT_MAX_R : (1 - p) * CONSTANTS.RHEOSTAT_MAX_R;
+      return {
+        mode: hasA ? 'one_top_one_bottom_A' : 'one_top_one_bottom_B',
+        valid: true,
+        connectedResistance: r,
+        maxResistance: CONSTANTS.RHEOSTAT_MAX_R,
+        terminals: Array.from(connected)
+      };
+    }
+    // 三个或四个柱全接（如分压接法）：视为非标准限流接法，计算下端到滑片较小侧
+    return {
+      mode: 'multi_terminal',
+      valid: false,
+      connectedResistance: Math.min(p, 1 - p) * CONSTANTS.RHEOSTAT_MAX_R,
+      maxResistance: CONSTANTS.RHEOSTAT_MAX_R,
+      terminals: Array.from(connected)
+    };
+  }
+
+  /**
+   * 求解直流电路
+   * @param {Object} circuitState
+   *   components: {
+   *     battery: { id:'battery', emf?:3.0, rInt?:0.5 },
+   *     switch:  { id:'switch', closed: boolean },
+   *     rheostat:{ id:'rheostat', sliderPos: 0..1 }, // 0=A端, 1=B端
+   *     rx:      { id:'rx', resistance: number },
+   *     ammeter: { id:'ammeter', burned?: boolean, zeroOffsetDivs?: number },
+   *     voltmeter:{ id:'voltmeter', burned?: boolean, zeroOffsetDivs?: number }
+   *   }
+   *   wires: [{ id, from:{compId, termId}, to:{compId, termId} }]
+   * @param {Object} [options]
+   *   noise?: { ammeter?: number, voltmeter?: number } // 手动指定噪声（单测设为 0）
+   *   enableNoise?: boolean // 默认 false（由 UI/状态变更时采样一次并传入，避免每帧抖动）
+   */
+  function solveCircuit(circuitState, options) {
+    const opts = options || {};
+    const comps = circuitState.components || {};
+    const wires = circuitState.wires || [];
+
+    const bat = comps.battery || { id: 'battery', emf: CONSTANTS.BATTERY_EMF, rInt: CONSTANTS.BATTERY_R_INT };
+    const sw = comps.switch || { id: 'switch', closed: false };
+    const rheo = comps.rheostat || { id: 'rheostat', sliderPos: 0 };
+    const rx = comps.rx || { id: 'rx', resistance: 10 };
+    const amm = comps.ammeter || { id: 'ammeter', burned: false, zeroOffsetDivs: 0 };
+    const volt = comps.voltmeter || { id: 'voltmeter', burned: false, zeroOffsetDivs: 0 };
+
+    const emf = typeof bat.emf === 'number' ? bat.emf : CONSTANTS.BATTERY_EMF;
+    const rInt = typeof bat.rInt === 'number' ? bat.rInt : CONSTANTS.BATTERY_R_INT;
+
+    // 节点注册表：key = "compId:termId" 或内部节点
+    const nodeIndexMap = new Map();
+    const nodeNames = [];
+    function getNode(key) {
+      let idx = nodeIndexMap.get(key);
+      if (idx === undefined) {
+        idx = nodeNames.length;
+        nodeIndexMap.set(key, idx);
+        nodeNames.push(key);
+      }
+      return idx;
+    }
+
+    // 所有支路列表
+    const resistors = []; // { u, v, r, tag }
+    const vSources = [];  // { p, n, v, tag }
+
+    function addResistor(keyA, keyB, r, tag) {
+      const u = getNode(keyA);
+      const v = getNode(keyB);
+      resistors.push({ u, v, r: Math.max(r, 1e-6), tag: tag || '' });
+    }
+
+    function addVSource(keyP, keyN, v, tag) {
+      const p = getNode(keyP);
+      const n = getNode(keyN);
+      vSources.push({ p, n, v, tag: tag || '' });
+    }
+
+    // 1. 电源：理想电动势 (bat_int - battery:-) = E，内阻 rInt 连接 bat_int 与 battery:+
+    const batNegKey = `${bat.id || 'battery'}:-`;
+    const batPosKey = `${bat.id || 'battery'}:+`;
+    const batIntKey = `${bat.id || 'battery'}:__int`;
+    addVSource(batIntKey, batNegKey, emf, 'battery_emf');
+    addResistor(batIntKey, batPosKey, rInt, 'battery_rint');
+
+    // 2. 开关：闭合时 0.02Ω，断开时开路（仅注册端点）
+    const swId = sw.id || 'switch';
+    const swA = `${swId}:a`;
+    const swB = `${swId}:b`;
+    getNode(swA);
+    getNode(swB);
+    if (sw.closed) {
+      addResistor(swA, swB, CONSTANTS.SWITCH_R_CLOSED, 'switch');
+    }
+
+    // 3. 滑动变阻器：真实 5 节点网络（A - W - B 为 20Ω 线圈，C - W - D 为金属杆）
+    const rheoId = rheo.id || 'rheostat';
+    const p = Math.max(0, Math.min(1, typeof rheo.sliderPos === 'number' ? rheo.sliderPos : 0));
+    const rAW = Math.max(CONSTANTS.RHEOSTAT_MIN_SEG_R, p * CONSTANTS.RHEOSTAT_MAX_R);
+    const rWB = Math.max(CONSTANTS.RHEOSTAT_MIN_SEG_R, (1 - p) * CONSTANTS.RHEOSTAT_MAX_R);
+    const rheoW = `${rheoId}:__wiper`;
+    addResistor(`${rheoId}:A`, rheoW, rAW, 'rheo_AW');
+    addResistor(rheoW, `${rheoId}:B`, rWB, 'rheo_WB');
+    addResistor(`${rheoId}:C`, rheoW, CONSTANTS.RHEOSTAT_BAR_HALF_R, 'rheo_CW');
+    addResistor(`${rheoId}:D`, rheoW, CONSTANTS.RHEOSTAT_BAR_HALF_R, 'rheo_DW');
+
+    // 4. 定值电阻 Rx
+    const rxId = rx.id || 'rx';
+    addResistor(`${rxId}:a`, `${rxId}:b`, rx.resistance, 'rx');
+
+    // 5. 电流表：真实环形分流器（− 到 3 为 0.025Ω，3 到 0.6 为 0.100Ω）
+    // 满偏表头电压 V(0.6) - V(−) = 0.075V（对 0.6A 和 3A 两档完全一致！）
+    const ammId = amm.id || 'ammeter';
+    addResistor(`${ammId}:-`, `${ammId}:3`, CONSTANTS.AMMETER_R_3, 'amm_shunt_low');
+    addResistor(`${ammId}:3`, `${ammId}:0.6`, CONSTANTS.AMMETER_R_06 - CONSTANTS.AMMETER_R_3, 'amm_shunt_high');
+
+    // 6. 电压表：真实分压串联内阻（− 到 3 为 3kΩ，3 到 15 为 12kΩ）
+    // 满偏表头电压 V(3) - V(−) = 3.0V（对 3V 和 15V 两档完全一致！）
+    const voltId = volt.id || 'voltmeter';
+    addResistor(`${voltId}:-`, `${voltId}:3`, CONSTANTS.VOLTMETER_R_3, 'volt_r_3');
+    addResistor(`${voltId}:3`, `${voltId}:15`, CONSTANTS.VOLTMETER_R_15 - CONSTANTS.VOLTMETER_R_3, 'volt_r_15');
+
+    // 7. 导线（每根 WIRE_R = 0.0005Ω）
+    const wireBranchIdx = [];
+    for (let i = 0; i < wires.length; i++) {
+      const w = wires[i];
+      const k1 = `${w.from.compId}:${w.from.termId}`;
+      const k2 = `${w.to.compId}:${w.to.termId}`;
+      wireBranchIdx.push(resistors.length);
+      addResistor(k1, k2, CONSTANTS.WIRE_R, `wire:${w.id}`);
+    }
+
+    // 8. 找出与电源负极连通的分量，非连通节点电位直接为 0（彻底避免浮空奇异矩阵）
+    const totalNodes = nodeNames.length;
+    const adj = Array.from({ length: totalNodes }, () => []);
+    for (let i = 0; i < resistors.length; i++) {
+      const { u, v } = resistors[i];
+      adj[u].push(v);
+      adj[v].push(u);
+    }
+    for (let i = 0; i < vSources.length; i++) {
+      const { p: u, n: v } = vSources[i];
+      adj[u].push(v);
+      adj[v].push(u);
+    }
+
+    const groundNode = getNode(batNegKey);
+    const reachable = new Uint8Array(totalNodes);
+    const queue = [groundNode];
+    reachable[groundNode] = 1;
+    for (let head = 0; head < queue.length; head++) {
+      const cur = queue[head];
+      const nbrs = adj[cur];
+      for (let j = 0; j < nbrs.length; j++) {
+        const nxt = nbrs[j];
+        if (!reachable[nxt]) {
+          reachable[nxt] = 1;
+          queue.push(nxt);
+        }
+      }
+    }
+
+    // 为连通且非地节点分配未知数索引 0..numVarNodes-1
+    const nodeToVar = new Int32Array(totalNodes).fill(-1);
+    let numVarNodes = 0;
+    for (let i = 0; i < totalNodes; i++) {
+      if (reachable[i] && i !== groundNode) {
+        nodeToVar[i] = numVarNodes++;
+      }
+    }
+
+    // 仅纳入连通分量的电压源
+    const activeVSources = [];
+    for (let i = 0; i < vSources.length; i++) {
+      const vs = vSources[i];
+      if (reachable[vs.p] && reachable[vs.n]) {
+        activeVSources.push(vs);
+      }
+    }
+
+    const dim = numVarNodes + activeVSources.length;
+    const A = Array.from({ length: dim }, () => new Float64Array(dim));
+    const b = new Float64Array(dim);
+
+    // 填充电阻电导矩阵 G
+    for (let i = 0; i < resistors.length; i++) {
+      const { u, v, r } = resistors[i];
+      if (!reachable[u] || !reachable[v]) continue;
+      const g = 1.0 / r;
+      const iu = nodeToVar[u];
+      const iv = nodeToVar[v];
+      if (iu >= 0) A[iu][iu] += g;
+      if (iv >= 0) A[iv][iv] += g;
+      if (iu >= 0 && iv >= 0) {
+        A[iu][iv] -= g;
+        A[iv][iu] -= g;
+      }
+    }
+
+    // 填充电压源约束行与电流列
+    for (let k = 0; k < activeVSources.length; k++) {
+      const vs = activeVSources[k];
+      const row = numVarNodes + k;
+      const ip = nodeToVar[vs.p];
+      const ineg = nodeToVar[vs.n];
+      if (ip >= 0) {
+        A[ip][row] += 1;
+        A[row][ip] += 1;
+      }
+      if (ineg >= 0) {
+        A[ineg][row] -= 1;
+        A[row][ineg] -= 1;
+      }
+      b[row] = vs.v;
+    }
+
+    // 求解 MNA 矩阵
+    const sol = solveLinearSystem(A, b);
+
+    // 提取所有节点电位
+    const V = new Float64Array(totalNodes);
+    for (let i = 0; i < totalNodes; i++) {
+      const iv = nodeToVar[i];
+      V[i] = iv >= 0 ? sol[iv] : 0;
+    }
+
+    // 计算电源输出电流（正方向为从 + 极流出进入外电路）
+    // V(bat_int) - V(bat_+) = I_bat * rInt
+    const vBatInt = V[getNode(batIntKey)];
+    const vBatPos = V[getNode(batPosKey)];
+    const batteryCurrent = (vBatInt - vBatPos) / rInt;
+    const batteryTerminalVoltage = vBatPos - V[groundNode];
+    const isShortCircuit = Math.abs(batteryCurrent) > CONSTANTS.SHORT_CIRCUIT_I;
+
+    // 计算每根导线的电流（用于短路时让过流导线发红）
+    const wireCurrents = {};
+    const overheatedWireIds = [];
+    for (let i = 0; i < wires.length; i++) {
+      const br = resistors[wireBranchIdx[i]];
+      const iw = (V[br.u] - V[br.v]) / br.r;
+      wireCurrents[wires[i].id] = iw;
+      if (Math.abs(iw) > CONSTANTS.SHORT_CIRCUIT_I) {
+        overheatedWireIds.push(wires[i].id);
+      }
+    }
+
+    // 计算 Rx 电流与电压
+    const vRxA = V[getNode(`${rxId}:a`)];
+    const vRxB = V[getNode(`${rxId}:b`)];
+    const rxVoltage = Math.abs(vRxA - vRxB);
+    const rxCurrent = rxVoltage / rx.resistance;
+
+    // 电流表状态
+    const ammRangeInfo = detectMeterRange(ammId, wires, '0.6', '3', 0.6, 3.0);
+    const vAmm06 = V[getNode(`${ammId}:0.6`)];
+    const vAmm3 = V[getNode(`${ammId}:3`)];
+    const vAmmNeg = V[getNode(`${ammId}:-`)];
+    const rawAmmDeflection = (vAmm06 - vAmmNeg) / CONSTANTS.AMMETER_FS_V;
+    // 流经电流表的真实电流（按当前接线柱对应量程或总电流计算）
+    const ammCurrentIn06 = (vAmm06 - vAmm3) / (CONSTANTS.AMMETER_R_06 - CONSTANTS.AMMETER_R_3);
+    const ammCurrentOutNeg = (vAmm3 - vAmmNeg) / CONSTANTS.AMMETER_R_3;
+    const ammElectricalDeflection = amm.burned ? 0 : rawAmmDeflection;
+    const ammNoise = (opts.noise && typeof opts.noise.ammeter === 'number')
+      ? opts.noise.ammeter
+      : (opts.enableNoise && Math.abs(ammElectricalDeflection) > 1e-5
+          ? (Math.random() * 2 - 1) * CONSTANTS.NOISE_HALF_RANGE
+          : 0);
+    const ammZeroRatio = (amm.zeroOffsetDivs || 0) / 30;
+    const ammDisplayedDeflection = amm.burned
+      ? 0
+      : ammElectricalDeflection + (Math.abs(ammElectricalDeflection) > 1e-5 ? ammNoise : 0) + ammZeroRatio;
+
+    const ammReading = amm.burned ? 0 : ammElectricalDeflection * ammRangeInfo.range;
+    const ammDisplayedReading = amm.burned ? 0 : ammDisplayedDeflection * ammRangeInfo.range;
+
+    // 电压表状态
+    const voltRangeInfo = detectMeterRange(voltId, wires, '3', '15', 3.0, 15.0);
+    const vVolt3 = V[getNode(`${voltId}:3`)];
+    const vVoltNeg = V[getNode(`${voltId}:-`)];
+    const rawVoltDeflection = (vVolt3 - vVoltNeg) / CONSTANTS.VOLTMETER_FS_V;
+    const voltElectricalDeflection = volt.burned ? 0 : rawVoltDeflection;
+    const voltNoise = (opts.noise && typeof opts.noise.voltmeter === 'number')
+      ? opts.noise.voltmeter
+      : (opts.enableNoise && Math.abs(voltElectricalDeflection) > 1e-5
+          ? (Math.random() * 2 - 1) * CONSTANTS.NOISE_HALF_RANGE
+          : 0);
+    const voltZeroRatio = (volt.zeroOffsetDivs || 0) / 30;
+    const voltDisplayedDeflection = volt.burned
+      ? 0
+      : voltElectricalDeflection + (Math.abs(voltElectricalDeflection) > 1e-5 ? voltNoise : 0) + voltZeroRatio;
+
+    const voltReading = volt.burned ? 0 : voltElectricalDeflection * voltRangeInfo.range;
+    const voltDisplayedReading = volt.burned ? 0 : voltDisplayedDeflection * voltRangeInfo.range;
+
+    // 滑动变阻器分析
+    const rheoInfo = analyzeRheostatConnection(rheoId, wires, p);
+    const vRheoA = V[getNode(`${rheoId}:A`)];
+    const vRheoB = V[getNode(`${rheoId}:B`)];
+    const vRheoW = V[getNode(rheoW)];
+    const rheoCurrentA = (vRheoA - vRheoW) / rAW;
+    const rheoCurrentB = (vRheoB - vRheoW) / rWB;
+
+    return {
+      battery: {
+        emf,
+        rInt,
+        current: batteryCurrent,
+        terminalVoltage: batteryTerminalVoltage,
+        isShortCircuit
+      },
+      switch: {
+        closed: !!sw.closed,
+        current: sw.closed ? (V[getNode(swA)] - V[getNode(swB)]) / CONSTANTS.SWITCH_R_CLOSED : 0
+      },
+      rx: {
+        resistance: rx.resistance,
+        voltage: rxVoltage,
+        current: rxCurrent
+      },
+      rheostat: {
+        sliderPos: p,
+        ...rheoInfo,
+        currentA: rheoCurrentA,
+        currentB: rheoCurrentB
+      },
+      ammeter: {
+        range: ammRangeInfo.range,
+        terminal: ammRangeInfo.terminal,
+        validWiring: ammRangeInfo.validWiring,
+        minDivision: ammRangeInfo.range === 0.6 ? 0.02 : 0.1,
+        electricalDeflection: ammElectricalDeflection,
+        displayedDeflection: ammDisplayedDeflection,
+        trueValue: ammReading,
+        displayedValue: ammDisplayedReading,
+        currentIn06: ammCurrentIn06,
+        currentOutNeg: ammCurrentOutNeg,
+        isReversed: !amm.burned && ammElectricalDeflection < CONSTANTS.REVERSE_THRESHOLD,
+        isOverRange: !amm.burned && ammElectricalDeflection > CONSTANTS.OVERRANGE_THRESHOLD,
+        isBurnHazard: !amm.burned && ammElectricalDeflection > CONSTANTS.BURN_OVERLOAD_RATIO,
+        burned: !!amm.burned
+      },
+      voltmeter: {
+        range: voltRangeInfo.range,
+        terminal: voltRangeInfo.terminal,
+        validWiring: voltRangeInfo.validWiring,
+        minDivision: voltRangeInfo.range === 3.0 ? 0.1 : 0.5,
+        electricalDeflection: voltElectricalDeflection,
+        displayedDeflection: voltDisplayedDeflection,
+        trueValue: voltReading,
+        displayedValue: voltDisplayedReading,
+        isReversed: !volt.burned && voltElectricalDeflection < CONSTANTS.REVERSE_THRESHOLD,
+        isOverRange: !volt.burned && voltElectricalDeflection > CONSTANTS.OVERRANGE_THRESHOLD,
+        isBurnHazard: !volt.burned && voltElectricalDeflection > CONSTANTS.BURN_OVERLOAD_RATIO,
+        burned: !!volt.burned
+      },
+      wires: {
+        currents: wireCurrents,
+        overheatedIds: overheatedWireIds
+      },
+      isEnergized: Math.abs(batteryCurrent) > 1e-4 && !!sw.closed
+    };
+  }
+
+  return {
+    CONSTANTS,
+    generateRx,
+    solveLinearSystem,
+    detectMeterRange,
+    analyzeRheostatConnection,
+    solveCircuit
+  };
+});
+
+
+/* ===== scorer.js ===== */
+/**
+ * 口袋实验考场 · 伏安法测电阻评分引擎
+ * 严格按 docs/demo1-spec.md 第 5 节（通用 10 分框架）实现。
+ * 界面和体检单均标明：“通用评分，待宁夏老师校准”。
+ */
+(function (root, factory) {
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = factory();
+  } else {
+    root.PhysicsLab = root.PhysicsLab || {};
+    root.PhysicsLab.Scorer = factory();
+  }
+})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+  'use strict';
+
+  const ZERO_TOLERANCE_DIVS = 0.25; // 调零允许误差：±0.25 小格（肉眼对准零刻度线）
+  const RHEO_MAX_RATIO = 0.9;       // 闭合前滑片接入阻值 >= 最大接入阻值的 90%
+  const CURRENT_DIFF_MIN = 0.02;    // 3 组电流两两相差 >= 0.02A
+  const AVG_ERROR_MAX = 0.05;       // 平均值与真实 Rx 误差 <= 5%
+
+  /**
+   * 创建一次实验/考试的评分会话
+   */
+  function createScoringSession(config) {
+    const cfg = config || {};
+    const trueRx = typeof cfg.trueRx === 'number' ? cfg.trueRx : 10;
+
+    let seq = 0;
+    const state = {
+      trueRx,
+      startedAt: Date.now(),
+      events: [],
+      wireConnectCount: 0,
+      wireRemoveCount: 0,
+      closeCount: 0,
+      firstCloseInfo: null, // { isTrialTouch, ammZeroed, voltZeroed, ammPlaced, voltPlaced, snapshot }
+      item1ZeroViolation: null,
+      item2ConnectViolations: [], // 开关合着时连接导线
+      closedRemovals: [],         // 开关合着时拆线记录（评估时区分“实验中改动”与“拆线整理阶段”）
+      openTeardownRemovals: [],   // 开关断开时的拆线记录
+      item3Violations: [],        // 每次闭合时滑片阻值/接法违规
+      polarityViolations: [],     // 任何一次反接
+      hasEnergizedValidCircuit: false,
+      lastNonTeardownSeq: -1,
+      safetyIncidents: [],        // { type: 'short_circuit'|'burn_ammeter'|'burn_voltmeter', label, detail, snapshot, timeMs }
+      activeShortEpisode: false,
+      rows: [],                   // 绑定了真实电路快照的数据行
+      avgR: null,
+      latestSnapshot: null
+    };
+
+    function cloneSnapshot(snap) {
+      if (!snap) return null;
+      try {
+        return JSON.parse(JSON.stringify(snap));
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function elapsedMs() {
+      return Date.now() - state.startedAt;
+    }
+
+    /**
+     * 记录连接导线事件
+     */
+    function recordWireConnect(switchClosed, snapshot) {
+      seq++;
+      state.wireConnectCount++;
+      state.lastNonTeardownSeq = seq;
+      const snap = cloneSnapshot(snapshot);
+      state.latestSnapshot = snap;
+      state.events.push({ seq, type: 'wire_connect', switchClosed: !!switchClosed, timeMs: elapsedMs() });
+      if (switchClosed) {
+        state.item2ConnectViolations.push({
+          seq,
+          reason: '开关处于闭合状态时连接了导线',
+          snapshot: snap
+        });
+      }
+    }
+
+    /**
+     * 记录拆线事件
+     * @param {boolean} switchClosed 拆线瞬间开关是否处于闭合状态
+     * @param {Object} snapshot
+     * @param {Object} [opts] { isTidyUp?: boolean }
+     */
+    function recordWireRemove(switchClosed, snapshot, opts) {
+      seq++;
+      state.wireRemoveCount++;
+      const snap = cloneSnapshot(snapshot);
+      state.latestSnapshot = snap;
+      const isTidyUp = !!(opts && opts.isTidyUp);
+      state.events.push({ seq, type: 'wire_remove', switchClosed: !!switchClosed, isTidyUp, timeMs: elapsedMs() });
+      if (switchClosed) {
+        state.closedRemovals.push({
+          seq,
+          isTidyUp,
+          snapshot: snap
+        });
+      } else {
+        state.openTeardownRemovals.push({
+          seq,
+          isTidyUp,
+          snapshot: snap
+        });
+      }
+    }
+
+    /**
+     * 记录滑片移动事件（用于区分实验操作与最终拆线整理）
+     */
+    function recordSliderMove(sliderPos, snapshot) {
+      seq++;
+      state.lastNonTeardownSeq = seq;
+      state.latestSnapshot = cloneSnapshot(snapshot);
+      state.events.push({ seq, type: 'slider_move', sliderPos, timeMs: elapsedMs() });
+    }
+
+    /**
+     * 记录开关由断开 -> 闭合事件（包含普通闭合与按住试触）
+     * @param {Object} info
+     *   isTrialTouch: boolean
+     *   ammeterZeroOffsetDivs: number
+     *   voltmeterZeroOffsetDivs: number
+     *   ammeterPlaced: boolean
+     *   voltmeterPlaced: boolean
+     *   rheostatInfo: { mode, valid, connectedResistance, maxResistance }
+     *   snapshot: Object
+     */
+    function recordSwitchClose(info) {
+      seq++;
+      state.closeCount++;
+      state.lastNonTeardownSeq = seq;
+      const snap = cloneSnapshot(info.snapshot);
+      state.latestSnapshot = snap;
+
+      const ammZeroed = Math.abs(info.ammeterZeroOffsetDivs || 0) <= ZERO_TOLERANCE_DIVS;
+      const voltZeroed = Math.abs(info.voltmeterZeroOffsetDivs || 0) <= ZERO_TOLERANCE_DIVS;
+      const ammPlaced = info.ammeterPlaced !== false;
+      const voltPlaced = info.voltmeterPlaced !== false;
+
+      if (state.closeCount === 1) {
+        state.firstCloseInfo = {
+          isTrialTouch: !!info.isTrialTouch,
+          ammZeroed,
+          voltZeroed,
+          ammPlaced,
+          voltPlaced,
+          snapshot: snap
+        };
+        if (!ammPlaced || !voltPlaced) {
+          state.item1ZeroViolation = {
+            reason: '第一次闭合开关前未将电流表和电压表全部放到实验台检查调零',
+            snapshot: snap
+          };
+        } else if (!ammZeroed || !voltZeroed) {
+          const which = (!ammZeroed && !voltZeroed)
+            ? '电流表和电压表均未调零'
+            : (!ammZeroed ? '电流表未调零' : '电压表未调零');
+          state.item1ZeroViolation = {
+            reason: `第一次闭合开关前${which}`,
+            snapshot: snap
+          };
+        }
+      }
+
+      // 第 ③ 项：每一次从断开到闭合（包括试触）时，变阻器接入阻值 >= 最大接入阻值的 90%，且接法有效
+      const rInfo = info.rheostatInfo || { mode: 'unconnected', valid: false, connectedResistance: 0, maxResistance: 20 };
+      const closeIndex = state.closeCount;
+      const actionName = info.isTrialTouch ? '试触闭合' : '闭合开关';
+      if (rInfo.mode === 'both_top') {
+        state.item3Violations.push({
+          closeIndex,
+          reason: `第 ${closeIndex} 次${actionName}时，滑动变阻器接成了“同上”（C、D），接入阻值约 0Ω，接法无效`,
+          snapshot: snap
+        });
+      } else if (rInfo.mode === 'both_bottom') {
+        state.item3Violations.push({
+          closeIndex,
+          reason: `第 ${closeIndex} 次${actionName}时，滑动变阻器接成了“同下”（A、B），滑片不起作用，接法无效`,
+          snapshot: snap
+        });
+      } else if (!rInfo.valid) {
+        state.item3Violations.push({
+          closeIndex,
+          reason: `第 ${closeIndex} 次${actionName}时，滑动变阻器未按“一上一下”有效接入电路`,
+          snapshot: snap
+        });
+      } else if (rInfo.connectedResistance < rInfo.maxResistance * RHEO_MAX_RATIO - 1e-6) {
+        state.item3Violations.push({
+          closeIndex,
+          reason: `第 ${closeIndex} 次${actionName}时，滑片不在最大阻值处（当前接入约 ${rInfo.connectedResistance.toFixed(1)}Ω，应 ≥ ${(rInfo.maxResistance * RHEO_MAX_RATIO).toFixed(0)}Ω）`,
+          snapshot: snap
+        });
+      }
+
+      state.events.push({
+        seq,
+        type: 'switch_close',
+        isTrialTouch: !!info.isTrialTouch,
+        closeIndex,
+        timeMs: elapsedMs()
+      });
+    }
+
+    /**
+     * 每次电路重新求解后调用，检测反接、电源短路等真实电学事件
+     */
+    function observeCircuitResult(solveResult, snapshot) {
+      if (!solveResult) return;
+      const snap = cloneSnapshot(snapshot);
+      if (snap) state.latestSnapshot = snap;
+
+      if (solveResult.isEnergized && (solveResult.ammeter.validWiring || solveResult.voltmeter.validWiring)) {
+        state.hasEnergizedValidCircuit = true;
+      }
+
+      // 反接判定：任何一次反接即扣第 ④ 项的极性分（1分）
+      if (solveResult.ammeter && solveResult.ammeter.isReversed) {
+        const alreadySame = state.polarityViolations.some((v) => v.meter === 'ammeter');
+        if (!alreadySame) {
+          state.polarityViolations.push({
+            meter: 'ammeter',
+            reason: '电流表正负接线柱反接（指针向左反偏）',
+            snapshot: snap
+          });
+        }
+      }
+      if (solveResult.voltmeter && solveResult.voltmeter.isReversed) {
+        const alreadySame = state.polarityViolations.some((v) => v.meter === 'voltmeter');
+        if (!alreadySame) {
+          state.polarityViolations.push({
+            meter: 'voltmeter',
+            reason: '电压表正负接线柱反接（指针向左反偏）',
+            snapshot: snap
+          });
+        }
+      }
+
+      // 电源短路判定（单次连续短路记 1 次安全事故，解除后若再次短路再记 1 次）
+      const isShort = !!(solveResult.battery && solveResult.battery.isShortCircuit);
+      if (isShort && !state.activeShortEpisode) {
+        state.activeShortEpisode = true;
+        state.safetyIncidents.push({
+          type: 'short_circuit',
+          label: '电源短路',
+          detail: `电源输出电流达 ${Math.abs(solveResult.battery.current).toFixed(2)}A（超过 3A），导线过热、电池冒烟`,
+          snapshot: snap,
+          timeMs: elapsedMs()
+        });
+      } else if (!isShort) {
+        state.activeShortEpisode = false;
+      }
+    }
+
+    /**
+     * 记录烧表安全事故（超 1.5 倍满偏持续 > 1s 时触发）
+     */
+    function recordMeterBurn(meterType, snapshot) {
+      seq++;
+      const snap = cloneSnapshot(snapshot);
+      state.latestSnapshot = snap;
+      const isAmm = meterType === 'ammeter';
+      state.safetyIncidents.push({
+        type: isAmm ? 'burn_ammeter' : 'burn_voltmeter',
+        label: isAmm ? '烧毁电流表' : '烧毁电压表',
+        detail: isAmm
+          ? '电流表超 1.5 倍满偏持续超过 1 秒，表头烧毁冒烟'
+          : '电压表超 1.5 倍满偏持续超过 1 秒，表头烧毁冒烟',
+        snapshot: snap,
+        timeMs: elapsedMs()
+      });
+    }
+
+    /**
+     * 记录或更新实验数据表某一行
+     * @param {number} rowIndex 0-based
+     * @param {Object} data { u, i, trueU, trueI, vRange, aRange, vMinDiv, aMinDiv, snapshot }
+     */
+    function recordDataRow(rowIndex, data) {
+      seq++;
+      state.lastNonTeardownSeq = seq;
+      const snap = cloneSnapshot(data.snapshot);
+      if (snap) state.latestSnapshot = snap;
+      state.rows[rowIndex] = {
+        rowIndex,
+        u: typeof data.u === 'number' && !Number.isNaN(data.u) ? data.u : null,
+        i: typeof data.i === 'number' && !Number.isNaN(data.i) ? data.i : null,
+        trueU: typeof data.trueU === 'number' ? data.trueU : 0,
+        trueI: typeof data.trueI === 'number' ? data.trueI : 0,
+        vRange: data.vRange || null,
+        aRange: data.aRange || null,
+        vMinDiv: data.vMinDiv || 0.1,
+        aMinDiv: data.aMinDiv || 0.02,
+        snapshot: snap
+      };
+    }
+
+    /**
+     * 记录学生填写的电阻平均值
+     */
+    function recordAverage(avgVal) {
+      state.avgR = typeof avgVal === 'number' && !Number.isNaN(avgVal) ? avgVal : null;
+    }
+
+    /**
+     * 计算电流值两两相差 >= 0.02A 的最大有效组数（一维贪心最优）
+     */
+    function countDistinctCurrentGroups(validRows) {
+      if (validRows.length === 0) return 0;
+      const sorted = validRows.map((r) => r.i).sort((a, b) => a - b);
+      let count = 1;
+      let last = sorted[0];
+      for (let idx = 1; idx < sorted.length; idx++) {
+        if (sorted[idx] - last >= CURRENT_DIFF_MIN - 1e-6) {
+          count++;
+          last = sorted[idx];
+        }
+      }
+      return count;
+    }
+
+    /**
+     * 生成完整体检单评分结果
+     * @param {Object} endState
+     *   remainingWireCount: number
+     *   remainingBenchCompCount: number
+     *   snapshot: Object
+     */
+    function evaluate(endState) {
+      const end = endState || {};
+      const remWires = typeof end.remainingWireCount === 'number' ? end.remainingWireCount : 0;
+      const remComps = typeof end.remainingBenchCompCount === 'number' ? end.remainingBenchCompCount : 0;
+      const endSnap = cloneSnapshot(end.snapshot) || state.latestSnapshot;
+
+      const items = [];
+
+      // ===== ① 检查器材并调零 (1分) =====
+      let s1 = 0;
+      let r1 = '';
+      let snap1 = state.firstCloseInfo ? state.firstCloseInfo.snapshot : endSnap;
+      if (state.closeCount === 0) {
+        s1 = 0;
+        r1 = '未闭合开关开展实验，无法确认调零后闭合';
+      } else if (state.item1ZeroViolation) {
+        s1 = 0;
+        r1 = state.item1ZeroViolation.reason;
+        snap1 = state.item1ZeroViolation.snapshot;
+      } else {
+        s1 = 1;
+        r1 = '两只电表均在第一次闭合开关前完成调零';
+      }
+      items.push({
+        id: 'zero',
+        code: '①',
+        title: '检查器材并调零',
+        score: s1,
+        maxScore: 1,
+        passed: s1 === 1,
+        reason: r1,
+        snapshot: snap1
+      });
+
+      // 区分“电路连接/调整阶段的带电拆线”与“最终拆线整理阶段的带电拆线”
+      // 最终拆线阶段起点：最后一次非拆线实验操作（连线、闭合开关、调滑片、记数据）之后的所有拆线，或通过“整理器材”触发的拆线。
+      const setupClosedRemovals = [];
+      const teardownEvents = [];
+      for (let i = 0; i < state.events.length; i++) {
+        const ev = state.events[i];
+        if (ev.type === 'wire_remove') {
+          const isTeardownPhase = ev.isTidyUp || ev.seq > state.lastNonTeardownSeq;
+          if (isTeardownPhase) {
+            teardownEvents.push(ev);
+          } else if (ev.switchClosed) {
+            const rec = state.closedRemovals.find((c) => c.seq === ev.seq);
+            setupClosedRemovals.push({
+              seq: ev.seq,
+              reason: '连接与调试电路过程中，开关处于闭合状态时拆除了导线',
+              snapshot: rec ? rec.snapshot : endSnap
+            });
+          }
+        }
+      }
+
+      // ===== ② 连接电路时开关断开 (1分) =====
+      let s2 = 0;
+      let r2 = '';
+      let snap2 = endSnap;
+      if (state.wireConnectCount === 0) {
+        s2 = 0;
+        r2 = '未连接实验电路';
+      } else if (state.item2ConnectViolations.length > 0) {
+        s2 = 0;
+        r2 = state.item2ConnectViolations[0].reason;
+        snap2 = state.item2ConnectViolations[0].snapshot;
+      } else if (setupClosedRemovals.length > 0) {
+        s2 = 0;
+        r2 = setupClosedRemovals[0].reason;
+        snap2 = setupClosedRemovals[0].snapshot;
+      } else {
+        s2 = 1;
+        r2 = '连接与调整电路全程保持开关断开';
+      }
+      items.push({
+        id: 'switch_open_wiring',
+        code: '②',
+        title: '连接电路时开关断开',
+        score: s2,
+        maxScore: 1,
+        passed: s2 === 1,
+        reason: r2,
+        snapshot: snap2
+      });
+
+      // ===== ③ 闭合前滑片在最大阻值处 (1分) =====
+      let s3 = 0;
+      let r3 = '';
+      let snap3 = endSnap;
+      if (state.closeCount === 0) {
+        s3 = 0;
+        r3 = '未闭合开关进行实验';
+      } else if (state.item3Violations.length > 0) {
+        s3 = 0;
+        r3 = state.item3Violations[0].reason;
+        snap3 = state.item3Violations[0].snapshot;
+      } else {
+        s3 = 1;
+        r3 = `共闭合开关 ${state.closeCount} 次，每次滑片均处于最大阻值端（≥90%）`;
+      }
+      items.push({
+        id: 'rheostat_max',
+        code: '③',
+        title: '闭合前滑片在最大阻值处',
+        score: s3,
+        maxScore: 1,
+        passed: s3 === 1,
+        reason: r3,
+        snapshot: snap3
+      });
+
+      // 有效数据行（同时填写了 U > 0 和 I > 0）
+      const validRows = state.rows.filter(
+        (r) => r && typeof r.u === 'number' && r.u > 0 && typeof r.i === 'number' && r.i > 0
+      );
+
+      // ===== ④ 电表接法和量程 (2分：极性 1分 + 量程 1分) =====
+      let s4Polarity = 0;
+      let s4Range = 0;
+      const r4Parts = [];
+      let snap4 = endSnap;
+
+      if (state.polarityViolations.length > 0) {
+        s4Polarity = 0;
+        r4Parts.push(state.polarityViolations[0].reason);
+        snap4 = state.polarityViolations[0].snapshot;
+      } else if (!state.hasEnergizedValidCircuit && validRows.length === 0) {
+        s4Polarity = 0;
+        r4Parts.push('未正确接入电表并通电测量');
+      } else {
+        s4Polarity = 1;
+      }
+
+      if (validRows.length === 0) {
+        s4Range = 0;
+        r4Parts.push('未记录测量数据，无法判定电表量程选择');
+      } else {
+        let rangeErr = null;
+        for (let idx = 0; idx < validRows.length; idx++) {
+          const row = validRows[idx];
+          const num = row.rowIndex + 1;
+          if (row.vRange !== 3.0) {
+            rangeErr = {
+              reason: `记录第 ${num} 组数据时电压表量程不合理（当前为 ${row.vRange ? `0~${row.vRange}V` : '未接通'}，应选 0~3V 档）`,
+              snapshot: row.snapshot
+            };
+            break;
+          }
+          if (row.aRange !== 0.6) {
+            rangeErr = {
+              reason: `记录第 ${num} 组数据时电流表量程不合理（当前为 ${row.aRange ? `0~${row.aRange}A` : '未接通'}，应选 0~0.6A 档）`,
+              snapshot: row.snapshot
+            };
+            break;
+          }
+        }
+        if (rangeErr) {
+          s4Range = 0;
+          r4Parts.push(rangeErr.reason);
+          if (s4Polarity === 1 && rangeErr.snapshot) snap4 = rangeErr.snapshot;
+        } else {
+          s4Range = 1;
+        }
+      }
+
+      const s4 = s4Polarity + s4Range;
+      items.push({
+        id: 'meters',
+        code: '④',
+        title: '电表接法和量程',
+        score: s4,
+        maxScore: 2,
+        passed: s4 === 2,
+        reason: s4 === 2
+          ? '正负接线柱全程无反接，记录数据时均选用 0~3V 与 0~0.6A 合理量程'
+          : r4Parts.join('；'),
+        snapshot: snap4
+      });
+
+      // ===== ⑤ 试触 (1分) =====
+      let s5 = 0;
+      let r5 = '';
+      let snap5 = state.firstCloseInfo ? state.firstCloseInfo.snapshot : endSnap;
+      if (state.closeCount === 0 || !state.firstCloseInfo) {
+        s5 = 0;
+        r5 = '未闭合开关进行试触';
+      } else if (!state.firstCloseInfo.isTrialTouch) {
+        s5 = 0;
+        r5 = '第一次闭合电路直接合上了开关，未采用按住闸刀的“试触”方式';
+      } else {
+        s5 = 1;
+        r5 = '第一次闭合电路规范采用了按住试触方式';
+      }
+      items.push({
+        id: 'trial_touch',
+        code: '⑤',
+        title: '试触',
+        score: s5,
+        maxScore: 1,
+        passed: s5 === 1,
+        reason: r5,
+        snapshot: snap5
+      });
+
+      // ===== ⑥ 改变滑片测 3 组数据 (2分) =====
+      const distinctGroups = countDistinctCurrentGroups(validRows);
+      let s6 = 0;
+      let r6 = '';
+      const snap6 = validRows.length > 0 ? validRows[validRows.length - 1].snapshot : endSnap;
+      if (distinctGroups >= 3) {
+        s6 = 2;
+        r6 = `已测得 ${distinctGroups} 组电流间隔 ≥ 0.02A 的有效数据`;
+      } else if (distinctGroups === 2) {
+        s6 = 1;
+        r6 = '仅测得 2 组电流间隔 ≥ 0.02A 的有效数据（需至少 3 组）';
+      } else {
+        s6 = 0;
+        r6 = validRows.length === 0
+          ? '未在记录表中填写有效测量数据'
+          : `电流两两相差 ≥ 0.02A 的有效数据仅 ${distinctGroups} 组（需至少 3 组）`;
+      }
+      items.push({
+        id: 'three_groups',
+        code: '⑥',
+        title: '改变滑片测 3 组数据',
+        score: s6,
+        maxScore: 2,
+        passed: s6 === 2,
+        reason: r6,
+        snapshot: snap6
+      });
+
+      // ===== ⑦ 读数和计算 (1分) =====
+      let s7 = 0;
+      let r7 = '';
+      let snap7 = endSnap;
+      if (validRows.length === 0) {
+        s7 = 0;
+        r7 = '未记录读数与平均值';
+      } else {
+        let readingErr = null;
+        for (let idx = 0; idx < validRows.length; idx++) {
+          const row = validRows[idx];
+          const num = row.rowIndex + 1;
+          const uDiff = Math.abs(row.u - row.trueU);
+          const iDiff = Math.abs(row.i - row.trueI);
+          if (uDiff > row.vMinDiv + 1e-6) {
+            readingErr = {
+              reason: `第 ${num} 组电压读数（${row.u}V）与真实值（${row.trueU.toFixed(2)}V）偏差超过 1 个最小分度（${row.vMinDiv}V）`,
+              snapshot: row.snapshot
+            };
+            break;
+          }
+          if (iDiff > row.aMinDiv + 1e-6) {
+            readingErr = {
+              reason: `第 ${num} 组电流读数（${row.i}A）与真实值（${row.trueI.toFixed(3)}A）偏差超过 1 个最小分度（${row.aMinDiv}A）`,
+              snapshot: row.snapshot
+            };
+            break;
+          }
+        }
+        if (readingErr) {
+          s7 = 0;
+          r7 = readingErr.reason;
+          snap7 = readingErr.snapshot || endSnap;
+        } else if (typeof state.avgR !== 'number' || state.avgR <= 0) {
+          s7 = 0;
+          r7 = '未填写待测电阻 Rx 的平均值';
+        } else {
+          const relErr = Math.abs(state.avgR - state.trueRx) / state.trueRx;
+          if (relErr > AVG_ERROR_MAX + 1e-6) {
+            s7 = 0;
+            r7 = `所填平均值（${state.avgR.toFixed(2)}Ω）与真实 Rx（${state.trueRx.toFixed(2)}Ω）相差 ${(relErr * 100).toFixed(1)}%，超过 5%`;
+          } else {
+            s7 = 1;
+            r7 = `各组读数均在 1 个最小分度内，平均值 ${state.avgR.toFixed(2)}Ω 与真实值（${state.trueRx.toFixed(2)}Ω）误差 ${(relErr * 100).toFixed(1)}%`;
+          }
+        }
+      }
+      items.push({
+        id: 'reading_calc',
+        code: '⑦',
+        title: '读数和计算',
+        score: s7,
+        maxScore: 1,
+        passed: s7 === 1,
+        reason: r7,
+        snapshot: snap7
+      });
+
+      // ===== ⑧ 先断开开关再拆线、整理器材 (1分) =====
+      let s8 = 0;
+      let r8 = '';
+      let snap8 = endSnap;
+      if (state.wireConnectCount === 0) {
+        s8 = 0;
+        r8 = '未连接电路，无拆线与整理记录';
+      } else if (teardownEvents.length === 0) {
+        s8 = 0;
+        r8 = '交卷前未拆除导线并整理器材';
+      } else {
+        const firstTd = teardownEvents[0];
+        if (firstTd.switchClosed) {
+          const rec = state.closedRemovals.find((c) => c.seq === firstTd.seq);
+          s8 = 0;
+          r8 = '拆第一根导线前未先断开开关';
+          snap8 = rec ? rec.snapshot : endSnap;
+        } else if (remWires > 0 || remComps > 0) {
+          s8 = 0;
+          r8 = remWires > 0
+            ? `尚有 ${remWires} 根导线未拆完，器材未全部收回抽屉`
+            : `尚有 ${remComps} 件器材留在台面，未全部收回抽屉`;
+          snap8 = endSnap;
+        } else {
+          s8 = 1;
+          r8 = '已先断开开关再拆线，并将全部器材整理收回抽屉';
+        }
+      }
+      items.push({
+        id: 'teardown',
+        code: '⑧',
+        title: '先断开开关再拆线、整理器材',
+        score: s8,
+        maxScore: 1,
+        passed: s8 === 1,
+        reason: r8,
+        snapshot: snap8
+      });
+
+      // 汇总总分与安全事故扣分
+      const rawScore = items.reduce((acc, it) => acc + it.score, 0);
+      const safetyPenalty = state.safetyIncidents.length;
+      const totalScore = Math.max(0, rawScore - safetyPenalty);
+
+      return {
+        notice: '通用评分，待宁夏老师校准',
+        totalScore,
+        maxScore: 10,
+        rawScore,
+        safetyPenalty,
+        trueRx: state.trueRx,
+        items,
+        safetyIncidents: state.safetyIncidents.map((inc, idx) => ({
+          index: idx + 1,
+          type: inc.type,
+          label: inc.label,
+          deduct: -1,
+          reason: inc.detail,
+          snapshot: inc.snapshot
+        }))
+      };
+    }
+
+    return {
+      recordWireConnect,
+      recordWireRemove,
+      recordSliderMove,
+      recordSwitchClose,
+      observeCircuitResult,
+      recordMeterBurn,
+      recordDataRow,
+      recordAverage,
+      evaluate,
+      getTrueRx: () => state.trueRx,
+      getDebugState: () => state
+    };
+  }
+
+  return {
+    ZERO_TOLERANCE_DIVS,
+    RHEO_MAX_RATIO,
+    CURRENT_DIFF_MIN,
+    AVG_ERROR_MAX,
+    createScoringSession
+  };
+});
+
+
+/* ===== audio.js ===== */
+/**
+ * 口袋实验考场 · WebAudio 现场合成音效模块
+ * 零外部音频资源，兼容 iOS Safari / 微信 / Android Chrome / 桌面浏览器。
+ */
+(function (root, factory) {
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = factory();
+  } else {
+    root.PhysicsLab = root.PhysicsLab || {};
+    root.PhysicsLab.Audio = factory();
+  }
+})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+  'use strict';
+
+  let ctx = null;
+  let muted = false;
+  let noiseBuf = null;
+
+  function ensureContext() {
+    if (muted) return null;
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      if (!ctx) {
+        ctx = new AC();
+      }
+      if (ctx.state === 'suspended') {
+        ctx.resume().catch(function () {});
+      }
+      return ctx;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function getNoiseBuffer(ac) {
+    if (noiseBuf && noiseBuf.sampleRate === ac.sampleRate) return noiseBuf;
+    const len = Math.floor(ac.sampleRate * 0.5);
+    const buf = ac.createBuffer(1, len, ac.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) {
+      data[i] = Math.random() * 2 - 1;
+    }
+    noiseBuf = buf;
+    return buf;
+  }
+
+  // 接线柱“咔哒”连接声
+  function playWireSnap() {
+    const ac = ensureContext();
+    if (!ac) return;
+    const now = ac.currentTime;
+    const osc = ac.createOscillator();
+    const gain = ac.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(1150, now);
+    osc.frequency.exponentialRampToValueAtTime(340, now + 0.045);
+    gain.gain.setValueAtTime(0.22, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+    osc.connect(gain);
+    gain.connect(ac.destination);
+    osc.start(now);
+    osc.stop(now + 0.055);
+  }
+
+  // 拆线清脆弹开声
+  function playWireDetach() {
+    const ac = ensureContext();
+    if (!ac) return;
+    const now = ac.currentTime;
+    const osc = ac.createOscillator();
+    const gain = ac.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(520, now);
+    osc.frequency.exponentialRampToValueAtTime(180, now + 0.06);
+    gain.gain.setValueAtTime(0.16, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.065);
+    osc.connect(gain);
+    gain.connect(ac.destination);
+    osc.start(now);
+    osc.stop(now + 0.07);
+  }
+
+  // 闸刀开关合上/断开金属机械声
+  function playSwitch(closed, isTrial) {
+    const ac = ensureContext();
+    if (!ac) return;
+    const now = ac.currentTime;
+
+    // 金属撞击瞬态噪声
+    const src = ac.createBufferSource();
+    src.buffer = getNoiseBuffer(ac);
+    const bp = ac.createBiquadFilter();
+    bp.type = 'bandpass';
+    bp.frequency.setValueAtTime(closed ? 2200 : 1500, now);
+    bp.Q.setValueAtTime(2.5, now);
+    const ng = ac.createGain();
+    ng.gain.setValueAtTime(isTrial ? 0.14 : 0.22, now);
+    ng.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
+    src.connect(bp);
+    bp.connect(ng);
+    ng.connect(ac.destination);
+    src.start(now);
+    src.stop(now + 0.045);
+
+    // 底座共振低频
+    const osc = ac.createOscillator();
+    const gain = ac.createGain();
+    osc.type = 'square';
+    osc.frequency.setValueAtTime(closed ? 260 : 190, now);
+    osc.frequency.exponentialRampToValueAtTime(90, now + 0.04);
+    gain.gain.setValueAtTime(0.12, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
+    osc.connect(gain);
+    gain.connect(ac.destination);
+    osc.start(now);
+    osc.stop(now + 0.05);
+  }
+
+  // 指针撞击限位柱的“咔哒”声（反偏 / 超量程）
+  function playNeedleSlam() {
+    const ac = ensureContext();
+    if (!ac) return;
+    const now = ac.currentTime;
+    const osc = ac.createOscillator();
+    const gain = ac.createGain();
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(1650, now);
+    osc.frequency.exponentialRampToValueAtTime(420, now + 0.032);
+    gain.gain.setValueAtTime(0.24, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.036);
+    osc.connect(gain);
+    gain.connect(ac.destination);
+    osc.start(now);
+    osc.stop(now + 0.04);
+  }
+
+  // 烧表 / 短路滋滋冒烟声
+  function playSmokeSizzle(isBurn) {
+    const ac = ensureContext();
+    if (!ac) return;
+    const now = ac.currentTime;
+    const dur = isBurn ? 0.45 : 0.35;
+
+    const src = ac.createBufferSource();
+    src.buffer = getNoiseBuffer(ac);
+    const hp = ac.createBiquadFilter();
+    hp.type = 'highpass';
+    hp.frequency.setValueAtTime(isBurn ? 1800 : 1200, now);
+    const gain = ac.createGain();
+    gain.gain.setValueAtTime(0.22, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+    src.connect(hp);
+    hp.connect(gain);
+    gain.connect(ac.destination);
+    src.start(now);
+    src.stop(now + dur + 0.02);
+
+    if (isBurn) {
+      // 烧断“啪”的一声
+      const pop = ac.createOscillator();
+      const pg = ac.createGain();
+      pop.type = 'sawtooth';
+      pop.frequency.setValueAtTime(320, now);
+      pop.frequency.exponentialRampToValueAtTime(55, now + 0.12);
+      pg.gain.setValueAtTime(0.28, now);
+      pg.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+      pop.connect(pg);
+      pg.connect(ac.destination);
+      pop.start(now);
+      pop.stop(now + 0.15);
+    }
+  }
+
+  // 调零螺丝细微阻尼刻度声
+  function playScrewTick() {
+    const ac = ensureContext();
+    if (!ac) return;
+    const now = ac.currentTime;
+    const osc = ac.createOscillator();
+    const gain = ac.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(860, now);
+    gain.gain.setValueAtTime(0.05, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.018);
+    osc.connect(gain);
+    gain.connect(ac.destination);
+    osc.start(now);
+    osc.stop(now + 0.02);
+  }
+
+  // 器材放到台面轻放声
+  function playPlaceComp() {
+    const ac = ensureContext();
+    if (!ac) return;
+    const now = ac.currentTime;
+    const osc = ac.createOscillator();
+    const gain = ac.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(220, now);
+    osc.frequency.exponentialRampToValueAtTime(110, now + 0.05);
+    gain.gain.setValueAtTime(0.14, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.055);
+    osc.connect(gain);
+    gain.connect(ac.destination);
+    osc.start(now);
+    osc.stop(now + 0.06);
+  }
+
+  function unlock() {
+    ensureContext();
+  }
+
+  function setMuted(m) {
+    muted = !!m;
+  }
+
+  function isMuted() {
+    return muted;
+  }
+
+  return {
+    unlock,
+    setMuted,
+    isMuted,
+    playWireSnap,
+    playWireDetach,
+    playSwitch,
+    playNeedleSlam,
+    playSmokeSizzle,
+    playScrewTick,
+    playPlaceComp
+  };
+});
+
+
+/* ===== renderer.js ===== */
+/**
+ * 口袋实验考场 · Canvas 2D 写实器材、表盘、导线、放大镜与烟雾渲染器
+ * 逻辑坐标系：960 × 480（自适应横屏手机与桌面，高清 DPR 渲染）
+ */
+(function (root, factory) {
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = factory();
+  } else {
+    root.PhysicsLab = root.PhysicsLab || {};
+    root.PhysicsLab.Renderer = factory();
+  }
+})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+  'use strict';
+
+  const WORLD_W = 960;
+  const WORLD_H = 480;
+
+  // 器材元信息（尺寸、接线柱相对坐标、默认台面落点）
+  const COMP_DEFS = {
+    battery: {
+      id: 'battery',
+      name: '电源',
+      subtitle: '3.0V (2节干电池)',
+      w: 158,
+      h: 108,
+      defaultPos: { x: 165, y: 348 },
+      terminals: [
+        { id: '+', label: '+', x: -46, y: -42, color: 'red' },
+        { id: '-', label: '−', x: 46, y: -42, color: 'black' }
+      ]
+    },
+    switch: {
+      id: 'switch',
+      name: '开关',
+      subtitle: '单刀单掷闸刀',
+      w: 138,
+      h: 92,
+      defaultPos: { x: 448, y: 358 },
+      terminals: [
+        { id: 'a', label: '', x: -50, y: 24, color: 'brass' },
+        { id: 'b', label: '', x: 50, y: 24, color: 'brass' }
+      ]
+    },
+    rheostat: {
+      id: 'rheostat',
+      name: '滑动变阻器',
+      subtitle: '20Ω 1A',
+      w: 232,
+      h: 112,
+      defaultPos: { x: 758, y: 348 },
+      terminals: [
+        { id: 'C', label: 'C', x: -94, y: -36, color: 'black' },
+        { id: 'D', label: 'D', x: 94, y: -36, color: 'black' },
+        { id: 'A', label: 'A', x: -94, y: 38, color: 'red' },
+        { id: 'B', label: 'B', x: 94, y: 38, color: 'red' }
+      ]
+    },
+    rx: {
+      id: 'rx',
+      name: '待测电阻',
+      subtitle: 'Rx',
+      w: 134,
+      h: 82,
+      defaultPos: { x: 480, y: 112 },
+      terminals: [
+        { id: 'a', label: '', x: -48, y: 2, color: 'brass' },
+        { id: 'b', label: '', x: 48, y: 2, color: 'brass' }
+      ]
+    },
+    ammeter: {
+      id: 'ammeter',
+      name: '电流表',
+      subtitle: '0~0.6A / 0~3A',
+      w: 164,
+      h: 148,
+      defaultPos: { x: 785, y: 120 },
+      terminals: [
+        { id: '-', label: '−', x: -52, y: 50, color: 'black' },
+        { id: '0.6', label: '0.6', x: 0, y: 50, color: 'red' },
+        { id: '3', label: '3', x: 52, y: 50, color: 'red' }
+      ]
+    },
+    voltmeter: {
+      id: 'voltmeter',
+      name: '电压表',
+      subtitle: '0~3V / 0~15V',
+      w: 164,
+      h: 148,
+      defaultPos: { x: 175, y: 120 },
+      terminals: [
+        { id: '-', label: '−', x: -52, y: 50, color: 'black' },
+        { id: '3', label: '3', x: 0, y: 50, color: 'red' },
+        { id: '15', label: '15', x: 52, y: 50, color: 'red' }
+      ]
+    }
+  };
+
+  // 多色绝缘导线色板（红/蓝/绿/黄/橙/紫，视觉清晰易追踪）
+  const WIRE_COLORS = ['#ef4444', '#3b82f6', '#22c55e', '#f59e0b', '#a855f7', '#06b6d4', '#ec4899'];
+
+  function getFitTransform(cssW, cssH) {
+    const padX = 12;
+    const padY = 10;
+    const availW = Math.max(100, cssW - padX * 2);
+    const availH = Math.max(100, cssH - padY * 2);
+    const scale = Math.min(availW / WORLD_W, availH / WORLD_H);
+    const offsetX = (cssW - WORLD_W * scale) * 0.5;
+    const offsetY = (cssH - WORLD_H * scale) * 0.5;
+    return { scale, offsetX, offsetY };
+  }
+
+  function screenToWorld(sx, sy, tf) {
+    return {
+      x: (sx - tf.offsetX) / tf.scale,
+      y: (sy - tf.offsetY) / tf.scale
+    };
+  }
+
+  function worldToScreen(wx, wy, tf) {
+    return {
+      x: wx * tf.scale + tf.offsetX,
+      y: wy * tf.scale + tf.offsetY
+    };
+  }
+
+  function getTerminalWorldPos(comp, termId) {
+    const def = COMP_DEFS[comp.id];
+    if (!def) return null;
+    const t = def.terminals.find((item) => item.id === termId);
+    if (!t) return null;
+    return { x: comp.x + t.x, y: comp.y + t.y, def: t };
+  }
+
+  function roundRectPath(ctx, x, y, w, h, r) {
+    const rad = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + rad, y);
+    ctx.arcTo(x + w, y, x + w, y + h, rad);
+    ctx.arcTo(x + w, y + h, x, y + h, rad);
+    ctx.arcTo(x, y + h, x, y, rad);
+    ctx.arcTo(x, y, x + w, y, rad);
+    ctx.closePath();
+  }
+
+  // ==================== 桌面背景 ====================
+  function drawBenchBackground(ctx, cssW, cssH, tf) {
+    // 深灰磨砂物理实验台面
+    const bgGrad = ctx.createLinearGradient(0, 0, 0, cssH);
+    bgGrad.addColorStop(0, '#2a2f38');
+    bgGrad.addColorStop(1, '#1e232b');
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, cssW, cssH);
+
+    // 细微实验台防静电网格
+    ctx.save();
+    ctx.translate(tf.offsetX, tf.offsetY);
+    ctx.scale(tf.scale, tf.scale);
+
+    // 桌面微弱边框区域
+    roundRectPath(ctx, 8, 8, WORLD_W - 16, WORLD_H - 16, 14);
+    ctx.fillStyle = '#252a33';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,0.06)';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    ctx.strokeStyle = 'rgba(255,255,255,0.032)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (let x = 40; x < WORLD_W - 16; x += 40) {
+      ctx.moveTo(x, 12);
+      ctx.lineTo(x, WORLD_H - 12);
+    }
+    for (let y = 40; y < WORLD_H - 16; y += 40) {
+      ctx.moveTo(12, y);
+      ctx.lineTo(WORLD_W - 12, y);
+    }
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // ==================== 接线柱 ====================
+  function drawTerminalPost(ctx, x, y, termDef, highlightState) {
+    ctx.save();
+    ctx.translate(x, y);
+
+    // 吸附/选中高亮光环
+    if (highlightState === 'snap') {
+      ctx.beginPath();
+      ctx.arc(0, 0, 22, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.28)';
+      ctx.fill();
+      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = '#38bdf8';
+      ctx.stroke();
+    } else if (highlightState === 'selected') {
+      ctx.beginPath();
+      ctx.arc(0, 0, 20, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(250, 204, 21, 0.28)';
+      ctx.fill();
+      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = '#facc15';
+      ctx.stroke();
+    } else if (highlightState === 'candidate') {
+      ctx.beginPath();
+      ctx.arc(0, 0, 17, 0, Math.PI * 2);
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.55)';
+      ctx.lineWidth = 1.6;
+      ctx.setLineDash([4, 3]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    // 底座阴影
+    ctx.beginPath();
+    ctx.arc(1.5, 2, 11.5, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(0,0,0,0.45)';
+    ctx.fill();
+
+    // 绝缘螺母外圈
+    const outerColor = termDef.color === 'red' ? '#dc2626'
+      : termDef.color === 'black' ? '#1f2937'
+        : '#b45309';
+    const rimColor = termDef.color === 'red' ? '#f87171'
+      : termDef.color === 'black' ? '#6b7280'
+        : '#fbbf24';
+
+    ctx.beginPath();
+    ctx.arc(0, 0, 10.5, 0, Math.PI * 2);
+    ctx.fillStyle = outerColor;
+    ctx.fill();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = rimColor;
+    ctx.stroke();
+
+    // 中心金属铜芯
+    const brassGrad = ctx.createRadialGradient(-2, -2, 1, 0, 0, 5.5);
+    brassGrad.addColorStop(0, '#fef08a');
+    brassGrad.addColorStop(0.6, '#d97706');
+    brassGrad.addColorStop(1, '#78350f');
+    ctx.beginPath();
+    ctx.arc(0, 0, 5.2, 0, Math.PI * 2);
+    ctx.fillStyle = brassGrad;
+    ctx.fill();
+
+    // 柱旁清晰文字标识
+    if (termDef.label) {
+      ctx.font = 'bold 11.5px "PingFang SC", "Microsoft YaHei", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#f8fafc';
+      ctx.strokeStyle = 'rgba(15,23,42,0.88)';
+      ctx.lineWidth = 3;
+      const ly = termDef.y < 0 ? -17 : 17;
+      ctx.strokeText(termDef.label, 0, ly);
+      ctx.fillText(termDef.label, 0, ly);
+    }
+
+    ctx.restore();
+  }
+
+  // ==================== 电源（2节干电池串联） ====================
+  function drawBattery(ctx, comp, isShort) {
+    const def = COMP_DEFS.battery;
+    const hw = def.w / 2;
+    const hh = def.h / 2;
+    ctx.save();
+    ctx.translate(comp.x, comp.y);
+
+    // 投影
+    roundRectPath(ctx, -hw + 4, -hh + 6, def.w, def.h, 12);
+    ctx.fillStyle = 'rgba(0,0,0,0.42)';
+    ctx.fill();
+
+    // 黑色电池盒底座
+    roundRectPath(ctx, -hw, -hh, def.w, def.h, 12);
+    const boxGrad = ctx.createLinearGradient(0, -hh, 0, hh);
+    boxGrad.addColorStop(0, '#374151');
+    boxGrad.addColorStop(1, '#111827');
+    ctx.fillStyle = boxGrad;
+    ctx.fill();
+    ctx.strokeStyle = isShort ? '#ef4444' : '#4b5563';
+    ctx.lineWidth = isShort ? 3 : 1.8;
+    ctx.stroke();
+
+    // 内凹电池槽
+    roundRectPath(ctx, -hw + 10, -hh + 20, def.w - 20, def.h - 32, 6);
+    ctx.fillStyle = '#0f172a';
+    ctx.fill();
+
+    // 2 节串联干电池（上下并排）
+    const cellYs = [-12, 22];
+    for (let i = 0; i < 2; i++) {
+      const cy = cellYs[i];
+      // 左侧负极弹簧
+      ctx.strokeStyle = '#9ca3af';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(-62, cy - 8);
+      ctx.lineTo(-56, cy - 4);
+      ctx.lineTo(-62, cy);
+      ctx.lineTo(-56, cy + 4);
+      ctx.lineTo(-62, cy + 8);
+      ctx.stroke();
+
+      // 电池主体（铜金+深青经典干电池配色）
+      const cellGrad = ctx.createLinearGradient(0, cy - 12, 0, cy + 12);
+      cellGrad.addColorStop(0, '#334155');
+      cellGrad.addColorStop(0.35, '#1e293b');
+      cellGrad.addColorStop(0.75, '#0f172a');
+      cellGrad.addColorStop(1, '#1e293b');
+      roundRectPath(ctx, -54, cy - 12, 102, 24, 4);
+      ctx.fillStyle = cellGrad;
+      ctx.fill();
+
+      // 电池正极金色端环
+      const goldGrad = ctx.createLinearGradient(0, cy - 12, 0, cy + 12);
+      goldGrad.addColorStop(0, '#fde047');
+      goldGrad.addColorStop(0.5, '#d97706');
+      goldGrad.addColorStop(1, '#92400e');
+      roundRectPath(ctx, 18, cy - 12, 30, 24, 3);
+      ctx.fillStyle = goldGrad;
+      ctx.fill();
+
+      // 正极帽
+      roundRectPath(ctx, 48, cy - 5, 6, 10, 2);
+      ctx.fillStyle = '#e5e7eb';
+      ctx.fill();
+
+      // 电池印字
+      ctx.fillStyle = '#e2e8f0';
+      ctx.font = 'bold 10px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('1.5V', -16, cy + 0.5);
+      ctx.fillStyle = '#111827';
+      ctx.fillText('+', 33, cy + 0.5);
+    }
+
+    // 底部铭牌
+    ctx.fillStyle = isShort ? '#fca5a5' : '#94a3b8';
+    ctx.font = 'bold 11px "PingFang SC", "Microsoft YaHei", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(isShort ? '电源短路！' : '电源 3.0V', 0, hh - 6);
+
+    ctx.restore();
+  }
+
+  // ==================== 闸刀开关 ====================
+  function drawSwitch(ctx, comp, isHoldingTrial) {
+    const def = COMP_DEFS.switch;
+    const hw = def.w / 2;
+    const hh = def.h / 2;
+    ctx.save();
+    ctx.translate(comp.x, comp.y);
+
+    // 投影
+    roundRectPath(ctx, -hw + 4, -hh + 6, def.w, def.h, 10);
+    ctx.fillStyle = 'rgba(0,0,0,0.42)';
+    ctx.fill();
+
+    // 电木底座
+    roundRectPath(ctx, -hw, -hh + 12, def.w, def.h - 12, 10);
+    const baseGrad = ctx.createLinearGradient(0, -hh + 12, 0, hh);
+    baseGrad.addColorStop(0, '#334155');
+    baseGrad.addColorStop(1, '#1e293b');
+    ctx.fillStyle = baseGrad;
+    ctx.fill();
+    ctx.strokeStyle = '#64748b';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    // 金属导片连接接线柱到夹座与铰链
+    ctx.strokeStyle = '#d97706';
+    ctx.lineWidth = 5;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(-50, 24);
+    ctx.lineTo(-34, 4);
+    ctx.moveTo(50, 24);
+    ctx.lineTo(36, 4);
+    ctx.stroke();
+
+    // 左侧铜夹口（刀闸闭合位）
+    roundRectPath(ctx, -42, -8, 16, 20, 3);
+    ctx.fillStyle = comp.closed ? '#fbbf24' : '#b45309';
+    ctx.fill();
+    ctx.strokeStyle = '#fde68a';
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+
+    // 右侧铰链铜座
+    ctx.beginPath();
+    ctx.arc(36, 4, 8, 0, Math.PI * 2);
+    ctx.fillStyle = '#d97706';
+    ctx.fill();
+    ctx.strokeStyle = '#fef08a';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    // 闸刀本体（绕右侧铰链 (36, 4) 旋转）
+    const bladeAngle = comp.closed ? 0 : 0.62; // 断开时向上翘起约 35°
+    ctx.save();
+    ctx.translate(36, 4);
+    ctx.rotate(bladeAngle);
+
+    // 铜刀片
+    const bladeGrad = ctx.createLinearGradient(-72, -5, -72, 5);
+    bladeGrad.addColorStop(0, '#fef08a');
+    bladeGrad.addColorStop(0.5, '#f59e0b');
+    bladeGrad.addColorStop(1, '#b45309');
+    roundRectPath(ctx, -74, -4.5, 74, 9, 3);
+    ctx.fillStyle = bladeGrad;
+    ctx.fill();
+
+    // 黑色绝缘拉柄
+    roundRectPath(ctx, -92, -8, 22, 16, 6);
+    ctx.fillStyle = isHoldingTrial ? '#0284c7' : '#111827';
+    ctx.fill();
+    ctx.strokeStyle = isHoldingTrial ? '#7dd3fc' : '#64748b';
+    ctx.lineWidth = 1.8;
+    ctx.stroke();
+
+    // 试触按住光环
+    if (isHoldingTrial) {
+      ctx.beginPath();
+      ctx.arc(-81, 0, 16, 0, Math.PI * 2);
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.85)';
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // 底部状态标签
+    ctx.fillStyle = comp.closed ? '#4ade80' : '#cbd5e1';
+    ctx.font = 'bold 11px "PingFang SC", "Microsoft YaHei", sans-serif';
+    ctx.textAlign = 'center';
+    const swText = isHoldingTrial ? '试触中' : (comp.closed ? '开关 · 闭合' : '开关 · 断开');
+    ctx.fillText(swText, 0, hh - 7);
+
+    ctx.restore();
+  }
+
+  // ==================== 滑动变阻器（20Ω 1A） ====================
+  function drawRheostat(ctx, comp, isDraggingSlider) {
+    const def = COMP_DEFS.rheostat;
+    const hw = def.w / 2;
+    const hh = def.h / 2;
+    ctx.save();
+    ctx.translate(comp.x, comp.y);
+
+    // 阴影
+    roundRectPath(ctx, -hw + 4, -hh + 6, def.w, def.h, 10);
+    ctx.fillStyle = 'rgba(0,0,0,0.42)';
+    ctx.fill();
+
+    // 左右金属支架
+    ctx.fillStyle = '#475569';
+    roundRectPath(ctx, -hw + 4, -hh + 8, 26, def.h - 16, 6);
+    ctx.fill();
+    roundRectPath(ctx, hw - 30, -hh + 8, 26, def.h - 16, 6);
+    ctx.fill();
+
+    // 支架底部横梁
+    ctx.fillStyle = '#334155';
+    ctx.fillRect(-hw + 12, hh - 18, def.w - 24, 10);
+
+    // 瓷管与密绕电阻丝（中间主筒）
+    const tubeX = -82;
+    const tubeY = -8;
+    const tubeW = 164;
+    const tubeH = 44;
+    const coilGrad = ctx.createLinearGradient(0, tubeY, 0, tubeY + tubeH);
+    coilGrad.addColorStop(0, '#94a3b8');
+    coilGrad.addColorStop(0.28, '#cbd5e1');
+    coilGrad.addColorStop(0.65, '#475569');
+    coilGrad.addColorStop(1, '#1e293b');
+    roundRectPath(ctx, tubeX, tubeY, tubeW, tubeH, 6);
+    ctx.fillStyle = coilGrad;
+    ctx.fill();
+
+    // 密绕电阻丝纹理
+    ctx.strokeStyle = 'rgba(15, 23, 42, 0.45)';
+    ctx.lineWidth = 1.1;
+    ctx.beginPath();
+    for (let x = tubeX + 4; x < tubeX + tubeW - 3; x += 4.5) {
+      ctx.moveTo(x, tubeY + 1);
+      ctx.lineTo(x, tubeY + tubeH - 1);
+    }
+    ctx.stroke();
+
+    // 瓷管两端绝缘帽
+    ctx.fillStyle = '#e2e8f0';
+    ctx.fillRect(tubeX - 4, tubeY - 1, 6, tubeH + 2);
+    ctx.fillRect(tubeX + tubeW - 2, tubeY - 1, 6, tubeH + 2);
+
+    // 顶部金属滑杆（连接 C、D）
+    const barGrad = ctx.createLinearGradient(0, -40, 0, -32);
+    barGrad.addColorStop(0, '#f8fafc');
+    barGrad.addColorStop(0.5, '#cbd5e1');
+    barGrad.addColorStop(1, '#64748b');
+    roundRectPath(ctx, -94, -39, 188, 7, 3);
+    ctx.fillStyle = barGrad;
+    ctx.fill();
+
+    // 金属杆上刻度参考线（无数字阻值，仅物理位置参考刻度）
+    ctx.strokeStyle = 'rgba(30,41,59,0.5)';
+    ctx.lineWidth = 1;
+    for (let i = 0; i <= 10; i++) {
+      const tx = -74 + (148 * i) / 10;
+      ctx.beginPath();
+      ctx.moveTo(tx, -38);
+      ctx.lineTo(tx, -33);
+      ctx.stroke();
+    }
+
+    // 滑片（sliderPos 0..1 映射到 x ∈ [-74, +74]）
+    const p = Math.max(0, Math.min(1, comp.sliderPos || 0));
+    const sx = -74 + p * 148;
+
+    // 铜接触片（压在电阻丝上）
+    ctx.fillStyle = '#f59e0b';
+    ctx.fillRect(sx - 5, -32, 10, 28);
+
+    // 黑色绝缘滑片手柄
+    roundRectPath(ctx, sx - 16, -49, 32, 22, 6);
+    const knobGrad = ctx.createLinearGradient(0, -49, 0, -27);
+    knobGrad.addColorStop(0, isDraggingSlider ? '#38bdf8' : '#475569');
+    knobGrad.addColorStop(1, isDraggingSlider ? '#0284c7' : '#0f172a');
+    ctx.fillStyle = knobGrad;
+    ctx.fill();
+    ctx.strokeStyle = isDraggingSlider ? '#bae6fd' : '#94a3b8';
+    ctx.lineWidth = 1.6;
+    ctx.stroke();
+
+    // 滑片防滑竖纹
+    ctx.strokeStyle = 'rgba(255,255,255,0.45)';
+    ctx.lineWidth = 1.2;
+    for (let dx = -7; dx <= 7; dx += 4.6) {
+      ctx.beginPath();
+      ctx.moveTo(sx + dx, -45);
+      ctx.lineTo(sx + dx, -31);
+      ctx.stroke();
+    }
+
+    // 铭牌（只标规格 20Ω 1A，不泄题不标实时欧姆数）
+    roundRectPath(ctx, -34, 40, 68, 16, 4);
+    ctx.fillStyle = '#0f172a';
+    ctx.fill();
+    ctx.fillStyle = '#cbd5e1';
+    ctx.font = 'bold 10px "PingFang SC", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('20Ω  1A', 0, 48);
+
+    ctx.restore();
+  }
+
+  // ==================== 待测电阻 Rx ====================
+  function drawRx(ctx, comp) {
+    const def = COMP_DEFS.rx;
+    const hw = def.w / 2;
+    const hh = def.h / 2;
+    ctx.save();
+    ctx.translate(comp.x, comp.y);
+
+    // 阴影
+    roundRectPath(ctx, -hw + 4, -hh + 6, def.w, def.h, 10);
+    ctx.fillStyle = 'rgba(0,0,0,0.42)';
+    ctx.fill();
+
+    // 底座
+    roundRectPath(ctx, -hw, -hh, def.w, def.h, 10);
+    const baseGrad = ctx.createLinearGradient(0, -hh, 0, hh);
+    baseGrad.addColorStop(0, '#334155');
+    baseGrad.addColorStop(1, '#1e293b');
+    ctx.fillStyle = baseGrad;
+    ctx.fill();
+    ctx.strokeStyle = '#64748b';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    // 铜引脚连线
+    ctx.strokeStyle = '#d97706';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(-48, 2);
+    ctx.lineTo(48, 2);
+    ctx.stroke();
+
+    // 陶瓷电阻本体
+    roundRectPath(ctx, -32, -16, 64, 34, 8);
+    const bodyGrad = ctx.createLinearGradient(0, -16, 0, 18);
+    bodyGrad.addColorStop(0, '#f1f5f9');
+    bodyGrad.addColorStop(0.5, '#cbd5e1');
+    bodyGrad.addColorStop(1, '#94a3b8');
+    ctx.fillStyle = bodyGrad;
+    ctx.fill();
+    ctx.strokeStyle = '#475569';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    // 仅标 “Rx”
+    ctx.fillStyle = '#0f172a';
+    ctx.font = 'bold 18px "Times New Roman", Georgia, serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('Rx', 0, 1);
+
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = 'bold 10px "PingFang SC", sans-serif';
+    ctx.fillText('待测电阻', 0, hh - 9);
+
+    ctx.restore();
+  }
+
+  // ==================== 通用真实电表刻度盘渲染 ====================
+  /**
+   * 绘制高精度真实双量程电表表盘（同时用于台面小表盘与弹出大读数视图）
+   * 电流表：上排 0~3A（3大格×10小格），下排 0~0.6A（3大格×10小格）
+   * 电压表：上排 0~15V（3大格×10小格），下排 0~3V（3大格×10小格）
+   */
+  function drawMeterDial(ctx, opts) {
+    const cx = opts.cx;
+    const cy = opts.cy;
+    const radius = opts.radius;
+    const isAmmeter = opts.type === 'ammeter';
+    const needleRatio = opts.needleRatio; // 0..1 对应刻度 0..满偏（可略微超出至 -0.08..1.06）
+    const isDetailed = !!opts.detailed;
+    const burned = !!opts.burned;
+    const screwAngle = opts.screwAngle || 0;
+    const activeRange = opts.activeRange || null;
+
+    // 真实学生电表表盘夹角：从 -138° 到 -42°（共 96°，对称居中向上）
+    const startAng = (-138 * Math.PI) / 180;
+    const endAng = (-42 * Math.PI) / 180;
+    const sweep = endAng - startAng;
+
+    const topLabels = isAmmeter ? ['0', '1', '2', '3'] : ['0', '5', '10', '15'];
+    const botLabels = isAmmeter ? ['0', '0.2', '0.4', '0.6'] : ['0', '1', '2', '3'];
+
+    ctx.save();
+
+    // 扇形防视差镜面带（详细视图里清晰可见）
+    if (isDetailed) {
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius * 0.72, startAng, endAng);
+      ctx.arc(cx, cy, radius * 0.62, endAng, startAng, true);
+      ctx.closePath();
+      const mirrorGrad = ctx.createLinearGradient(cx - radius, cy - radius, cx + radius, cy);
+      mirrorGrad.addColorStop(0, '#cbd5e1');
+      mirrorGrad.addColorStop(0.5, '#f8fafc');
+      mirrorGrad.addColorStop(1, '#94a3b8');
+      ctx.fillStyle = mirrorGrad;
+      ctx.fill();
+    }
+
+    // 主弧线
+    ctx.beginPath();
+    ctx.arc(cx, cy, radius * 0.80, startAng, endAng);
+    ctx.strokeStyle = '#1e293b';
+    ctx.lineWidth = isDetailed ? 2.2 : 1.2;
+    ctx.stroke();
+
+    // 30 小格刻度（3 大格 × 10 小格）
+    for (let i = 0; i <= 30; i++) {
+      const frac = i / 30;
+      const ang = startAng + frac * sweep;
+      const isMajor = i % 10 === 0;
+      const isMid = !isMajor && i % 5 === 0;
+
+      const rInner = radius * 0.80;
+      const rOuter = isMajor
+        ? radius * 0.93
+        : isMid
+          ? radius * 0.89
+          : radius * 0.855;
+
+      ctx.beginPath();
+      ctx.moveTo(cx + Math.cos(ang) * rInner, cy + Math.sin(ang) * rInner);
+      ctx.lineTo(cx + Math.cos(ang) * rOuter, cy + Math.sin(ang) * rOuter);
+      ctx.strokeStyle = isMajor ? '#0f172a' : '#334155';
+      ctx.lineWidth = isMajor ? (isDetailed ? 2.6 : 1.5) : isMid ? (isDetailed ? 1.8 : 1.0) : (isDetailed ? 1.1 : 0.7);
+      ctx.stroke();
+
+      // 大格数字（上排大量程、下排小量程）
+      if (isMajor) {
+        const idx = i / 10;
+        ctx.save();
+        ctx.translate(cx + Math.cos(ang) * (radius * 1.03), cy + Math.sin(ang) * (radius * 1.03));
+        ctx.rotate(ang + Math.PI / 2);
+        ctx.font = isDetailed
+          ? 'bold 17px "PingFang SC", "Segoe UI", sans-serif'
+          : 'bold 8.5px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = (activeRange && ((isAmmeter && activeRange === 3) || (!isAmmeter && activeRange === 15)))
+          ? '#b91c1c' : '#0f172a';
+        ctx.fillText(topLabels[idx], 0, 0);
+        ctx.restore();
+
+        ctx.save();
+        ctx.translate(cx + Math.cos(ang) * (radius * 0.69), cy + Math.sin(ang) * (radius * 0.69));
+        ctx.rotate(ang + Math.PI / 2);
+        ctx.font = isDetailed
+          ? 'bold 15px "PingFang SC", "Segoe UI", sans-serif'
+          : 'bold 7.5px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = (activeRange && ((isAmmeter && activeRange === 0.6) || (!isAmmeter && activeRange === 3)))
+          ? '#0369a1' : '#334155';
+        ctx.fillText(botLabels[idx], 0, 0);
+        ctx.restore();
+      }
+    }
+
+    // 单位符号 A / V
+    ctx.fillStyle = '#0f172a';
+    ctx.font = isDetailed
+      ? 'bold 34px Georgia, serif'
+      : 'bold 14px Georgia, serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(isAmmeter ? 'A' : 'V', cx, cy - radius * 0.34);
+
+    if (isDetailed) {
+      ctx.fillStyle = '#64748b';
+      ctx.font = '11px "PingFang SC", sans-serif';
+      ctx.fillText(isAmmeter ? '直流电流表 J0407' : '直流电压表 J0408', cx, cy - radius * 0.16);
+    }
+
+    // 左右限位柱
+    const leftStopAng = startAng - 0.08 * sweep;
+    const rightStopAng = endAng + 0.06 * sweep;
+    for (const sa of [leftStopAng, rightStopAng]) {
+      ctx.beginPath();
+      ctx.arc(cx + Math.cos(sa) * radius * 0.77, cy + Math.sin(sa) * radius * 0.77, isDetailed ? 3.5 : 1.6, 0, Math.PI * 2);
+      ctx.fillStyle = '#334155';
+      ctx.fill();
+    }
+
+    // 红色指针
+    const clampedRatio = Math.max(-0.08, Math.min(1.06, burned ? 0 : needleRatio));
+    const nAng = startAng + clampedRatio * sweep;
+
+    // 指针阴影
+    ctx.save();
+    ctx.strokeStyle = 'rgba(15, 23, 42, 0.22)';
+    ctx.lineWidth = isDetailed ? 3 : 1.6;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(cx + 2, cy + 2);
+    ctx.lineTo(cx + 2 + Math.cos(nAng) * radius * 0.88, cy + 2 + Math.sin(nAng) * radius * 0.88);
+    ctx.stroke();
+    ctx.restore();
+
+    // 指针本体
+    ctx.save();
+    ctx.strokeStyle = burned ? '#475569' : '#dc2626';
+    ctx.lineWidth = isDetailed ? 2.6 : 1.6;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(cx - Math.cos(nAng) * radius * 0.09, cy - Math.sin(nAng) * radius * 0.09);
+    ctx.lineTo(cx + Math.cos(nAng) * radius * 0.89, cy + Math.sin(nAng) * radius * 0.89);
+    ctx.stroke();
+    ctx.restore();
+
+    // 指针中心盖帽
+    ctx.beginPath();
+    ctx.arc(cx, cy, isDetailed ? 9 : 4.5, 0, Math.PI * 2);
+    ctx.fillStyle = '#1e293b';
+    ctx.fill();
+    ctx.strokeStyle = '#94a3b8';
+    ctx.lineWidth = isDetailed ? 2 : 1;
+    ctx.stroke();
+
+    // 调零螺丝（仅大表盘或小表盘下方示意）
+    if (!isDetailed) {
+      const sy = cy + 12;
+      ctx.beginPath();
+      ctx.arc(cx, sy, 4.5, 0, Math.PI * 2);
+      ctx.fillStyle = '#475569';
+      ctx.fill();
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 0.8;
+      ctx.stroke();
+      ctx.save();
+      ctx.translate(cx, sy);
+      ctx.rotate(screwAngle);
+      ctx.beginPath();
+      ctx.moveTo(-3, 0);
+      ctx.lineTo(3, 0);
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    ctx.restore();
+  }
+
+  // ==================== 台面上的电流表/电压表 ====================
+  function drawBenchMeter(ctx, comp, needleRatio, isBurned) {
+    const def = COMP_DEFS[comp.id];
+    const hw = def.w / 2;
+    const hh = def.h / 2;
+    ctx.save();
+    ctx.translate(comp.x, comp.y);
+
+    // 阴影
+    roundRectPath(ctx, -hw + 4, -hh + 6, def.w, def.h, 12);
+    ctx.fillStyle = 'rgba(0,0,0,0.45)';
+    ctx.fill();
+
+    // 外壳（经典深灰斜台电表壳体）
+    roundRectPath(ctx, -hw, -hh, def.w, def.h, 12);
+    const shellGrad = ctx.createLinearGradient(0, -hh, 0, hh);
+    shellGrad.addColorStop(0, '#334155');
+    shellGrad.addColorStop(0.7, '#1e293b');
+    shellGrad.addColorStop(1, '#0f172a');
+    ctx.fillStyle = shellGrad;
+    ctx.fill();
+    ctx.strokeStyle = isBurned ? '#ef4444' : '#64748b';
+    ctx.lineWidth = isBurned ? 2.5 : 1.6;
+    ctx.stroke();
+
+    // 表盘视窗（乳白底色）
+    const winX = -hw + 10;
+    const winY = -hh + 8;
+    const winW = def.w - 20;
+    const winH = 90;
+    roundRectPath(ctx, winX, winY, winW, winH, 8);
+    ctx.fillStyle = isBurned ? '#d6d3d1' : '#f8fafc';
+    ctx.fill();
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // 裁剪表盘区域并画刻度与指针
+    ctx.save();
+    roundRectPath(ctx, winX + 1, winY + 1, winW - 2, winH - 2, 7);
+    ctx.clip();
+
+    drawMeterDial(ctx, {
+      cx: 0,
+      cy: winY + winH - 11,
+      radius: 66,
+      type: comp.id,
+      needleRatio: needleRatio,
+      detailed: false,
+      burned: isBurned,
+      screwAngle: (comp.zeroOffsetDivs || 0) * 0.55
+    });
+
+    // 烧毁焦黑效果
+    if (isBurned) {
+      const scorch = ctx.createRadialGradient(0, winY + 55, 4, 0, winY + 55, 58);
+      scorch.addColorStop(0, 'rgba(24, 24, 27, 0.72)');
+      scorch.addColorStop(0.6, 'rgba(63, 63, 70, 0.35)');
+      scorch.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      ctx.fillStyle = scorch;
+      ctx.fillRect(winX, winY, winW, winH);
+    }
+
+    // 玻璃斜向反光条
+    const glassGrad = ctx.createLinearGradient(winX, winY, winX + winW, winY + winH);
+    glassGrad.addColorStop(0, 'rgba(255,255,255,0.42)');
+    glassGrad.addColorStop(0.32, 'rgba(255,255,255,0.08)');
+    glassGrad.addColorStop(0.55, 'rgba(255,255,255,0.0)');
+    glassGrad.addColorStop(1, 'rgba(255,255,255,0.16)');
+    ctx.fillStyle = glassGrad;
+    ctx.fillRect(winX, winY, winW, winH);
+    ctx.restore();
+
+    // 烧毁标签
+    if (isBurned) {
+      roundRectPath(ctx, -30, winY + 6, 60, 18, 4);
+      ctx.fillStyle = 'rgba(220, 38, 38, 0.92)';
+      ctx.fill();
+      ctx.fillStyle = '#fff';
+      ctx.font = 'bold 11px "PingFang SC", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('已烧毁', 0, winY + 15);
+    }
+
+    ctx.restore();
+  }
+
+  // ==================== 导线曲线避让计算 ====================
+  function computeWireBezier(p1, p2, wireIndex, components, fromCompId, toCompId) {
+    const dx = p2.x - p1.x;
+    const dy = p2.y - p1.y;
+    const dist = Math.hypot(dx, dy);
+
+    // 基础重力下垂（自然悬链感），加微小索引错开防止重合
+    const idxOffset = ((wireIndex % 5) - 2) * 8;
+    const sag = Math.min(82, Math.max(24, dist * 0.22)) + idxOffset;
+
+    let cx = (p1.x + p2.x) * 0.5;
+    let cy = (p1.y + p2.y) * 0.5 + sag;
+
+    // 简单避开中间挡路的其它器材包围盒
+    for (let i = 0; i < components.length; i++) {
+      const c = components[i];
+      if (!c.placed) continue;
+      if (c.id === fromCompId || c.id === toCompId) continue;
+      const def = COMP_DEFS[c.id];
+      const pad = 16;
+      const minX = c.x - def.w / 2 - pad;
+      const maxX = c.x + def.w / 2 + pad;
+      const minY = c.y - def.h / 2 - pad;
+      const maxY = c.y + def.h / 2 + pad;
+
+      // 采样二次贝塞尔中点附近 3 个点检查是否穿过器材
+      for (const t of [0.35, 0.5, 0.65]) {
+        const mt = 1 - t;
+        const bx = mt * mt * p1.x + 2 * mt * t * cx + t * t * p2.x;
+        const by = mt * mt * p1.y + 2 * mt * t * cy + t * t * p2.y;
+        if (bx > minX && bx < maxX && by > minY && by < maxY) {
+          // 向上或向下绕开（选择离边框更近的一侧）
+          const toTop = Math.abs(by - minY);
+          const toBot = Math.abs(maxY - by);
+          if (toTop < toBot && minY > 28) {
+            cy = Math.min(cy, minY - 38);
+          } else {
+            cy = Math.max(cy, maxY + 38);
+          }
+          break;
+        }
+      }
+    }
+
+    // 约束在台面可视区域内
+    cy = Math.max(22, Math.min(WORLD_H - 16, cy));
+    return { p1, p2, cp: { x: cx, y: cy } };
+  }
+
+  function pointOnQuadBezier(p1, cp, p2, t) {
+    const mt = 1 - t;
+    return {
+      x: mt * mt * p1.x + 2 * mt * t * cp.x + t * t * p2.x,
+      y: mt * mt * p1.y + 2 * mt * t * cp.y + t * t * p2.y
+    };
+  }
+
+  function distanceToQuadBezier(px, py, p1, cp, p2) {
+    let minD = Infinity;
+    let bestT = 0.5;
+    const steps = 24;
+    for (let i = 0; i <= steps; i++) {
+      const t = i / steps;
+      const pt = pointOnQuadBezier(p1, cp, p2, t);
+      const d = Math.hypot(px - pt.x, py - pt.y);
+      if (d < minD) {
+        minD = d;
+        bestT = t;
+      }
+    }
+    return { dist: minD, t: bestT };
+  }
+
+  function drawWireCurve(ctx, curve, color, isOverheated, isHighlighted, nowMs) {
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+
+    // 投影
+    ctx.beginPath();
+    ctx.moveTo(curve.p1.x, curve.p1.y + 4);
+    ctx.quadraticCurveTo(curve.cp.x, curve.cp.y + 5, curve.p2.x, curve.p2.y + 4);
+    ctx.strokeStyle = 'rgba(0,0,0,0.35)';
+    ctx.lineWidth = 6.5;
+    ctx.stroke();
+
+    // 短路发红发热辉光
+    if (isOverheated) {
+      const pulse = 0.65 + 0.35 * Math.sin((nowMs || 0) * 0.018);
+      ctx.beginPath();
+      ctx.moveTo(curve.p1.x, curve.p1.y);
+      ctx.quadraticCurveTo(curve.cp.x, curve.cp.y, curve.p2.x, curve.p2.y);
+      ctx.strokeStyle = `rgba(255, 68, 34, ${0.55 * pulse})`;
+      ctx.lineWidth = 15;
+      ctx.stroke();
+    } else if (isHighlighted) {
+      ctx.beginPath();
+      ctx.moveTo(curve.p1.x, curve.p1.y);
+      ctx.quadraticCurveTo(curve.cp.x, curve.cp.y, curve.p2.x, curve.p2.y);
+      ctx.strokeStyle = 'rgba(250, 204, 21, 0.45)';
+      ctx.lineWidth = 11;
+      ctx.stroke();
+    }
+
+    // 导线外皮
+    ctx.beginPath();
+    ctx.moveTo(curve.p1.x, curve.p1.y);
+    ctx.quadraticCurveTo(curve.cp.x, curve.cp.y, curve.p2.x, curve.p2.y);
+    ctx.strokeStyle = isOverheated ? '#ff3b1f' : color;
+    ctx.lineWidth = 5;
+    ctx.stroke();
+
+    // 绝缘皮高光丝
+    ctx.beginPath();
+    ctx.moveTo(curve.p1.x, curve.p1.y - 1);
+    ctx.quadraticCurveTo(curve.cp.x, curve.cp.y - 1, curve.p2.x, curve.p2.y - 1);
+    ctx.strokeStyle = isOverheated ? 'rgba(255, 220, 140, 0.8)' : 'rgba(255, 255, 255, 0.32)';
+    ctx.lineWidth = 1.6;
+    ctx.stroke();
+
+    // 两端 U 型插片金属环
+    for (const pt of [curve.p1, curve.p2]) {
+      ctx.beginPath();
+      ctx.arc(pt.x, pt.y, 4.5, 0, Math.PI * 2);
+      ctx.fillStyle = isOverheated ? '#fde047' : '#e2e8f0';
+      ctx.fill();
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  // ==================== 2.5 倍滑片放大镜 ====================
+  function drawSliderMagnifier(ctx, rheoComp, fingerWorld, tf, cssW, cssH) {
+    const radius = 58;
+    const zoom = 2.5;
+    const fingerScreen = worldToScreen(fingerWorld.x, fingerWorld.y, tf);
+    // 出现在手指上方，并自动避开屏幕顶边
+    let mx = fingerScreen.x;
+    let my = fingerScreen.y - 96;
+    if (my - radius < 12) my = fingerScreen.y + 92;
+    mx = Math.max(radius + 10, Math.min(cssW - radius - 10, mx));
+    my = Math.max(radius + 10, Math.min(cssH - radius - 10, my));
+
+    const p = Math.max(0, Math.min(1, rheoComp.sliderPos || 0));
+    const focusWorldX = rheoComp.x - 74 + p * 148;
+    const focusWorldY = rheoComp.y - 22;
+
+    ctx.save();
+
+    // 放大镜投影
+    ctx.beginPath();
+    ctx.arc(mx, my + 4, radius + 3, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(0,0,0,0.45)';
+    ctx.fill();
+
+    // 圆形裁剪区域
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(mx, my, radius, 0, Math.PI * 2);
+    ctx.clip();
+
+    // 镜内背景
+    ctx.fillStyle = '#1e242d';
+    ctx.fillRect(mx - radius, my - radius, radius * 2, radius * 2);
+
+    // 2.5x 缩放渲染滑动变阻器局部
+    const effScale = tf.scale * zoom;
+    ctx.translate(mx, my);
+    ctx.scale(effScale, effScale);
+    ctx.translate(-focusWorldX, -focusWorldY);
+    drawRheostat(ctx, rheoComp, true);
+    ctx.restore();
+
+    // 十字对准标线
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.5)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(mx, my - radius + 8);
+    ctx.lineTo(mx, my - 14);
+    ctx.moveTo(mx, my + 14);
+    ctx.lineTo(mx, my + radius - 8);
+    ctx.stroke();
+
+    // 玻璃反光与金属镜框
+    const lensGrad = ctx.createRadialGradient(mx - 18, my - 22, 6, mx, my, radius);
+    lensGrad.addColorStop(0, 'rgba(255,255,255,0.28)');
+    lensGrad.addColorStop(0.5, 'rgba(255,255,255,0.03)');
+    lensGrad.addColorStop(1, 'rgba(15,23,42,0.28)');
+    ctx.beginPath();
+    ctx.arc(mx, my, radius, 0, Math.PI * 2);
+    ctx.fillStyle = lensGrad;
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.arc(mx, my, radius, 0, Math.PI * 2);
+    ctx.strokeStyle = '#38bdf8';
+    ctx.lineWidth = 3.5;
+    ctx.stroke();
+
+    // 倍率角标
+    roundRectPath(ctx, mx - 24, my + radius - 12, 48, 18, 9);
+    ctx.fillStyle = '#0f172a';
+    ctx.fill();
+    ctx.strokeStyle = '#38bdf8';
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+    ctx.fillStyle = '#e0f2fe';
+    ctx.font = 'bold 10px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('2.5×', mx, my + radius - 3);
+
+    ctx.restore();
+  }
+
+  // ==================== 烟雾粒子 ====================
+  function drawSmokeParticles(ctx, particles) {
+    if (!particles || particles.length === 0) return;
+    ctx.save();
+    for (let i = 0; i < particles.length; i++) {
+      const pt = particles[i];
+      const alpha = Math.max(0, Math.min(0.7, pt.alpha));
+      const g = ctx.createRadialGradient(pt.x, pt.y, 1, pt.x, pt.y, pt.r);
+      g.addColorStop(0, `rgba(${pt.tone}, ${pt.tone}, ${pt.tone}, ${alpha})`);
+      g.addColorStop(1, `rgba(${pt.tone}, ${pt.tone}, ${pt.tone}, 0)`);
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  // ==================== 完整实验台一帧渲染 ====================
+  /**
+   * 渲染整个台面（同时支持实时台面和体检单快照回放！）
+   */
+  function renderWorkbench(ctx, cssW, cssH, scene) {
+    const tf = getFitTransform(cssW, cssH);
+    drawBenchBackground(ctx, cssW, cssH, tf);
+
+    const compsList = Object.values(scene.components);
+    const wires = scene.wires || [];
+    const overheatedSet = new Set(scene.overheatedWireIds || []);
+    const interaction = scene.interaction || {};
+    const nowMs = scene.nowMs || Date.now();
+
+    ctx.save();
+    ctx.translate(tf.offsetX, tf.offsetY);
+    ctx.scale(tf.scale, tf.scale);
+
+    // 1. 先绘制已放置的器材本体
+    for (let i = 0; i < compsList.length; i++) {
+      const c = compsList[i];
+      if (!c.placed) continue;
+      if (c.id === 'battery') {
+        drawBattery(ctx, c, !!scene.isShortCircuit);
+      } else if (c.id === 'switch') {
+        drawSwitch(ctx, c, !!interaction.holdingSwitchTrial);
+      } else if (c.id === 'rheostat') {
+        drawRheostat(ctx, c, !!interaction.draggingSlider);
+      } else if (c.id === 'rx') {
+        drawRx(ctx, c);
+      } else if (c.id === 'ammeter') {
+        drawBenchMeter(ctx, c, scene.needleRatios ? scene.needleRatios.ammeter : 0, !!c.burned);
+      } else if (c.id === 'voltmeter') {
+        drawBenchMeter(ctx, c, scene.needleRatios ? scene.needleRatios.voltmeter : 0, !!c.burned);
+      }
+    }
+
+    // 2. 绘制所有接线柱（含选中 / 磁吸高亮 / 可连线提示）
+    for (let i = 0; i < compsList.length; i++) {
+      const c = compsList[i];
+      if (!c.placed) continue;
+      const def = COMP_DEFS[c.id];
+      for (let j = 0; j < def.terminals.length; j++) {
+        const t = def.terminals[j];
+        let hl = null;
+        if (interaction.snapTerminal && interaction.snapTerminal.compId === c.id && interaction.snapTerminal.termId === t.id) {
+          hl = 'snap';
+        } else if (interaction.selectedTerminal && interaction.selectedTerminal.compId === c.id && interaction.selectedTerminal.termId === t.id) {
+          hl = 'selected';
+        } else if (interaction.wiringMode && !(interaction.selectedTerminal && interaction.selectedTerminal.compId === c.id && interaction.selectedTerminal.termId === t.id)) {
+          hl = 'candidate';
+        }
+        drawTerminalPost(ctx, c.x + t.x, c.y + t.y, t, hl);
+      }
+    }
+
+    // 3. 绘制所有已连导线
+    const wireCurves = [];
+    for (let i = 0; i < wires.length; i++) {
+      const w = wires[i];
+      const c1 = scene.components[w.from.compId];
+      const c2 = scene.components[w.to.compId];
+      if (!c1 || !c2 || !c1.placed || !c2.placed) continue;
+      const p1 = getTerminalWorldPos(c1, w.from.termId);
+      const p2 = getTerminalWorldPos(c2, w.to.termId);
+      if (!p1 || !p2) continue;
+
+      const curve = computeWireBezier(p1, p2, i, compsList, w.from.compId, w.to.compId);
+      wireCurves.push({ wire: w, curve });
+      const isOverheated = overheatedSet.has(w.id);
+      const isHl = interaction.hoverWireId === w.id || interaction.longPressWireId === w.id;
+      drawWireCurve(ctx, curve, w.color || WIRE_COLORS[i % WIRE_COLORS.length], isOverheated, isHl, nowMs);
+    }
+
+    // 4. 绘制正在连线或拖动的预览导线
+    if (interaction.previewWire && interaction.previewWire.fromPos && interaction.previewWire.toPos) {
+      const p1 = interaction.previewWire.fromPos;
+      const p2 = interaction.previewWire.toPos;
+      const cp = {
+        x: (p1.x + p2.x) * 0.5,
+        y: (p1.y + p2.y) * 0.5 + Math.min(55, Math.hypot(p2.x - p1.x, p2.y - p1.y) * 0.18)
+      };
+      ctx.save();
+      ctx.setLineDash([8, 6]);
+      drawWireCurve(ctx, { p1, p2, cp }, interaction.snapTerminal ? '#38bdf8' : '#facc15', false, true, nowMs);
+      ctx.restore();
+    }
+
+    // 5. 长按拆线圆形进度环
+    if (interaction.longPressPos && interaction.longPressProgress > 0.05) {
+      const lp = interaction.longPressPos;
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(lp.x, lp.y, 20, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.min(1, interaction.longPressProgress));
+      ctx.strokeStyle = '#ef4444';
+      ctx.lineWidth = 4;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // 6. 冒烟粒子（电源短路 / 烧表）
+    drawSmokeParticles(ctx, scene.smokeParticles);
+
+    ctx.restore();
+
+    // 7. 2.5 倍滑片放大镜（屏幕空间，保证清晰不裁剪）
+    if (interaction.draggingSlider && interaction.sliderFingerWorld && scene.components.rheostat && scene.components.rheostat.placed) {
+      drawSliderMagnifier(ctx, scene.components.rheostat, interaction.sliderFingerWorld, tf, cssW, cssH);
+    }
+
+    return { tf, wireCurves };
+  }
+
+  // ==================== 弹出大表盘读数与调零视图渲染 ====================
+  function renderMeterModal(ctx, cssW, cssH, opts) {
+    ctx.clearRect(0, 0, cssW, cssH);
+
+    // 外壳深色底框
+    roundRectPath(ctx, 4, 4, cssW - 8, cssH - 8, 16);
+    const shell = ctx.createLinearGradient(0, 0, 0, cssH);
+    shell.addColorStop(0, '#334155');
+    shell.addColorStop(1, '#0f172a');
+    ctx.fillStyle = shell;
+    ctx.fill();
+    ctx.strokeStyle = opts.burned ? '#ef4444' : '#64748b';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // 乳白表盘视窗
+    const padX = 16;
+    const padTop = 14;
+    const winW = cssW - padX * 2;
+    const winH = cssH - 88;
+    roundRectPath(ctx, padX, padTop, winW, winH, 12);
+    ctx.fillStyle = opts.burned ? '#d6d3d1' : '#f8fafc';
+    ctx.fill();
+    ctx.strokeStyle = '#1e293b';
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+
+    // 表盘绘制（留出上方余量确保 0~15 / 0~3 上排数字完整无裁切）
+    const dialRadius = Math.min(winW * 0.44, winH * 0.74);
+    const dialCx = cssW * 0.5;
+    const dialCy = padTop + winH - 14;
+
+    ctx.save();
+    roundRectPath(ctx, padX + 2, padTop + 2, winW - 4, winH - 4, 10);
+    ctx.clip();
+
+    drawMeterDial(ctx, {
+      cx: dialCx,
+      cy: dialCy,
+      radius: dialRadius,
+      type: opts.type,
+      needleRatio: opts.needleRatio,
+      detailed: true,
+      burned: opts.burned,
+      activeRange: opts.activeRange
+    });
+
+    if (opts.burned) {
+      const sc = ctx.createRadialGradient(dialCx, dialCy - 70, 10, dialCx, dialCy - 70, dialRadius * 0.75);
+      sc.addColorStop(0, 'rgba(24,24,27,0.72)');
+      sc.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = sc;
+      ctx.fillRect(padX, padTop, winW, winH);
+    }
+
+    // 玻璃柔和斜向高光
+    const glass = ctx.createLinearGradient(padX, padTop, padX + winW, padTop + winH);
+    glass.addColorStop(0, 'rgba(255,255,255,0.34)');
+    glass.addColorStop(0.35, 'rgba(255,255,255,0.05)');
+    glass.addColorStop(0.6, 'rgba(255,255,255,0)');
+    glass.addColorStop(1, 'rgba(255,255,255,0.12)');
+    ctx.fillStyle = glass;
+    ctx.fillRect(padX, padTop, winW, winH);
+    ctx.restore();
+
+    // 底部面板：调零螺丝（居中，大热区） + 接线柱状态显示
+    const screwX = cssW * 0.5;
+    const screwY = cssH - 36;
+    const screwR = 20;
+
+    // 调零提示弧线
+    ctx.save();
+    ctx.strokeStyle = opts.draggingScrew ? '#38bdf8' : 'rgba(148, 163, 184, 0.55)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(screwX, screwY, screwR + 9, -Math.PI * 0.85, -Math.PI * 0.15);
+    ctx.stroke();
+
+    // 金属螺丝头
+    const sg = ctx.createRadialGradient(screwX - 5, screwY - 5, 2, screwX, screwY, screwR);
+    sg.addColorStop(0, '#f1f5f9');
+    sg.addColorStop(0.55, '#94a3b8');
+    sg.addColorStop(1, '#334155');
+    ctx.beginPath();
+    ctx.arc(screwX, screwY, screwR, 0, Math.PI * 2);
+    ctx.fillStyle = sg;
+    ctx.fill();
+    ctx.strokeStyle = opts.draggingScrew ? '#38bdf8' : '#0f172a';
+    ctx.lineWidth = opts.draggingScrew ? 3 : 2;
+    ctx.stroke();
+
+    // 螺丝一字槽（随调零旋转）
+    const screwAngle = (opts.zeroOffsetDivs || 0) * 0.55;
+    ctx.translate(screwX, screwY);
+    ctx.rotate(screwAngle);
+    roundRectPath(ctx, -14, -3, 28, 6, 2);
+    ctx.fillStyle = '#0f172a';
+    ctx.fill();
+    ctx.restore();
+
+    // 螺丝旁左右拖动微提示
+    ctx.fillStyle = '#cbd5e1';
+    ctx.font = '12px "PingFang SC", sans-serif';
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('← 拖动调零螺丝', screwX - 36, screwY);
+    ctx.textAlign = 'left';
+    ctx.fillText('左右微调 →', screwX + 36, screwY);
+
+    return { screwCenter: { x: screwX, y: screwY, r: screwR + 14 } };
+  }
+
+  return {
+    WORLD_W,
+    WORLD_H,
+    COMP_DEFS,
+    WIRE_COLORS,
+    getFitTransform,
+    screenToWorld,
+    worldToScreen,
+    getTerminalWorldPos,
+    distanceToQuadBezier,
+    renderWorkbench,
+    renderMeterModal
+  };
+});
+
+
+/* ===== app.js ===== */
+/**
+ * 口袋实验考场 · 伏安法测电阻 主交互控制器
+ * 统一 Pointer Events（兼容安卓 Chrome / 微信内置浏览器 / iOS Safari / 桌面鼠标）。
+ */
+(function () {
+  'use strict';
+
+  const Solver = window.PhysicsLab.Solver;
+  const Scorer = window.PhysicsLab.Scorer;
+  const AudioFX = window.PhysicsLab.Audio;
+  const Renderer = window.PhysicsLab.Renderer;
+
+  const COMP_ORDER = ['battery', 'switch', 'rheostat', 'rx', 'ammeter', 'voltmeter'];
+  const EXAM_DURATION_SEC = 10 * 60; // 10 分钟模拟考场
+  const TRIAL_HOLD_MS = 200;         // 按住闸刀 >= 200ms 触发试触
+  const WIRE_LONGPRESS_MS = 450;     // 长按导线 >= 450ms 拆线
+
+  // ==================== DOM 引用 ====================
+  const benchCanvas = document.getElementById('benchCanvas');
+  const benchCtx = benchCanvas.getContext('2d');
+  const meterCanvas = document.getElementById('meterCanvas');
+  const meterCtx = meterCanvas.getContext('2d');
+  const replayCanvas = document.getElementById('replayCanvas');
+  const replayCtx = replayCanvas.getContext('2d');
+
+  const drawerListEl = document.getElementById('drawerList');
+  const wireCountTextEl = document.getElementById('wireCountText');
+  const statusPillEl = document.getElementById('statusPill');
+  const dragGhostEl = document.getElementById('dragGhost');
+
+  const btnModePractice = document.getElementById('btnModePractice');
+  const btnModeExam = document.getElementById('btnModeExam');
+  const examTimerEl = document.getElementById('examTimer');
+  const btnDataToggle = document.getElementById('btnDataToggle');
+  const dataCountBadge = document.getElementById('dataCountBadge');
+  const btnTidyUp = document.getElementById('btnTidyUp');
+  const btnCheckOrSubmit = document.getElementById('btnCheckOrSubmit');
+  const btnMute = document.getElementById('btnMute');
+
+  const dataPanelEl = document.getElementById('dataPanel');
+  const btnCloseData = document.getElementById('btnCloseData');
+  const btnAddRow = document.getElementById('btnAddRow');
+  const recordTableBody = document.getElementById('recordTableBody');
+  const avgInputEl = document.getElementById('avgInput');
+  const numpadEl = document.getElementById('numpad');
+
+  const meterModalBackdrop = document.getElementById('meterModalBackdrop');
+  const meterModalTitle = document.getElementById('meterModalTitle');
+  const meterModalRange = document.getElementById('meterModalRange');
+  const btnCloseMeterModal = document.getElementById('btnCloseMeterModal');
+
+  const reportModalBackdrop = document.getElementById('reportModalBackdrop');
+  const reportScoreNum = document.getElementById('reportScoreNum');
+  const reportModeLabel = document.getElementById('reportModeLabel');
+  const reportRxReveal = document.getElementById('reportRxReveal');
+  const reportList = document.getElementById('reportList');
+  const btnContinuePractice = document.getElementById('btnContinuePractice');
+  const btnBackToPractice = document.getElementById('btnBackToPractice');
+  const btnRetryExam = document.getElementById('btnRetryExam');
+
+  const replayModalBackdrop = document.getElementById('replayModalBackdrop');
+  const replayCaption = document.getElementById('replayCaption');
+  const btnCloseReplay = document.getElementById('btnCloseReplay');
+
+  // ==================== 全局状态 ====================
+  let mode = 'practice'; // 'practice' | 'exam'
+  let examRemainingSec = EXAM_DURATION_SEC;
+  let examTimerHandle = null;
+  let examSubmitted = false;
+
+  let components = {};
+  let wires = [];
+  let wireIdSeq = 1;
+  let scorer = null;
+  let rxInfo = null;
+  let circuitNoise = { ammeter: 0, voltmeter: 0 };
+  let lastSolve = null;
+  let lastEnergizedReading = null; // 记录最近一次通电有效读数（支持先断开开关再记数据）
+
+  // 指针二阶阻尼动力学状态
+  const needles = {
+    ammeter: { pos: 0, vel: 0, target: 0, slammedLeft: false, slammedRight: false, burnAccumMs: 0 },
+    voltmeter: { pos: 0, vel: 0, target: 0, slammedLeft: false, slammedRight: false, burnAccumMs: 0 }
+  };
+
+  // 烟雾粒子
+  const smokeParticles = [];
+  let lastShortSizzleMs = 0;
+
+  // 数据表状态
+  let tableRows = []; // [{ uStr, iStr }]
+  let activeInputEl = null;
+
+  // 渲染缓存（每帧更新供命中检测使用）
+  let lastRenderInfo = { tf: Renderer.getFitTransform(800, 400), wireCurves: [] };
+  let benchCssW = 800;
+  let benchCssH = 400;
+
+  // 交互状态
+  const interaction = {
+    wiringMode: false,         // 点了“导线”或已选中起点接线柱
+    selectedTerminal: null,    // { compId, termId }
+    snapTerminal: null,        // { compId, termId }
+    previewWire: null,         // { fromPos, toPos }
+    hoverWireId: null,
+    longPressWireId: null,
+    longPressPos: null,
+    longPressProgress: 0,
+    holdingSwitchTrial: false,
+    draggingSlider: false,
+    sliderFingerWorld: null
+  };
+
+  // 指针会话状态
+  let pointerState = null;
+  let wireLongPressTimer = null;
+  let wireLongPressStartMs = 0;
+  let switchHoldTimer = null;
+  let isTidyingUp = false;
+
+  // 电表弹窗状态
+  let openMeterId = null; // 'ammeter' | 'voltmeter' | null
+  let meterScrewCenter = null;
+  let screwDragState = null;
+
+  // 振动反馈（安全封装）
+  function vibrate(ms) {
+    try {
+      if (navigator && typeof navigator.vibrate === 'function') {
+        navigator.vibrate(ms);
+      }
+    } catch (_) {}
+  }
+
+  // 随机初始零点偏差（偏一两小格，或正好在零）
+  function randomZeroOffsetDivs() {
+    const choices = [-2, -1.5, -1, 0, 1, 1.5, 2];
+    return choices[Math.floor(Math.random() * choices.length)];
+  }
+
+  // ==================== 状态初始化与会话重置 ====================
+  function initSession(newMode, opts) {
+    const options = opts || {};
+    mode = newMode || 'practice';
+    examSubmitted = false;
+    isTidyingUp = false;
+    openMeterId = null;
+    closeMeterModal();
+    closeReportModal();
+    closeReplayModal();
+
+    if (examTimerHandle) {
+      clearInterval(examTimerHandle);
+      examTimerHandle = null;
+    }
+
+    rxInfo = Solver.generateRx(Math.random, options.forcedNominal, options.forcedExact);
+    scorer = Scorer.createScoringSession({ trueRx: rxInfo.actual });
+
+    const ammZero = typeof options.ammZero === 'number' ? options.ammZero : randomZeroOffsetDivs();
+    const voltZero = typeof options.voltZero === 'number' ? options.voltZero : randomZeroOffsetDivs();
+
+    components = {};
+    for (const id of COMP_ORDER) {
+      const def = Renderer.COMP_DEFS[id];
+      components[id] = {
+        id,
+        x: def.defaultPos.x,
+        y: def.defaultPos.y,
+        placed: false,
+        closed: false,
+        sliderPos: 0.5, // 开局滑片在中间（学生需要自己调到最大阻值端！）
+        resistance: id === 'rx' ? rxInfo.actual : undefined,
+        burned: false,
+        zeroOffsetDivs: id === 'ammeter' ? ammZero : (id === 'voltmeter' ? voltZero : 0)
+      };
+    }
+
+    wires = [];
+    wireIdSeq = 1;
+    smokeParticles.length = 0;
+    lastEnergizedReading = null;
+
+    needles.ammeter = { pos: ammZero / 30, vel: 0, target: ammZero / 30, slammedLeft: false, slammedRight: false, burnAccumMs: 0 };
+    needles.voltmeter = { pos: voltZero / 30, vel: 0, target: voltZero / 30, slammedLeft: false, slammedRight: false, burnAccumMs: 0 };
+
+    clearInteraction();
+
+    // 初始化 3 行空白记录表
+    tableRows = [
+      { uStr: '', iStr: '' },
+      { uStr: '', iStr: '' },
+      { uStr: '', iStr: '' }
+    ];
+    avgInputEl.value = '';
+    activeInputEl = null;
+    renderDataTable();
+
+    // 模式 UI 切换
+    btnModePractice.classList.toggle('active', mode === 'practice');
+    btnModeExam.classList.toggle('active', mode === 'exam');
+
+    if (mode === 'exam') {
+      examRemainingSec = EXAM_DURATION_SEC;
+      examTimerEl.classList.add('visible');
+      updateTimerDisplay();
+      btnCheckOrSubmit.textContent = '交卷';
+      btnCheckOrSubmit.className = 'btn btn-danger';
+      examTimerHandle = setInterval(() => {
+        if (examSubmitted) return;
+        examRemainingSec--;
+        updateTimerDisplay();
+        if (examRemainingSec <= 0) {
+          clearInterval(examTimerHandle);
+          examTimerHandle = null;
+          openReportModal(true);
+        }
+      }, 1000);
+      setStatus('模拟考场已开始（10 分钟倒计时），请从左侧抽屉取用器材', 'info');
+    } else {
+      examTimerEl.classList.remove('visible', 'warn', 'danger');
+      btnCheckOrSubmit.textContent = '检查一下';
+      btnCheckOrSubmit.className = 'btn btn-primary';
+      setStatus('自由练：从左侧抽屉拖出或点击器材放到实验台', 'normal');
+    }
+
+    renderDrawer();
+    recomputeCircuit(false);
+  }
+
+  function updateTimerDisplay() {
+    const sec = Math.max(0, examRemainingSec);
+    const m = String(Math.floor(sec / 60)).padStart(2, '0');
+    const s = String(sec % 60).padStart(2, '0');
+    examTimerEl.textContent = `${m}:${s}`;
+    examTimerEl.classList.toggle('warn', sec <= 120 && sec > 30);
+    examTimerEl.classList.toggle('danger', sec <= 30);
+  }
+
+  function clearInteraction() {
+    interaction.wiringMode = false;
+    interaction.selectedTerminal = null;
+    interaction.snapTerminal = null;
+    interaction.previewWire = null;
+    interaction.hoverWireId = null;
+    interaction.longPressWireId = null;
+    interaction.longPressPos = null;
+    interaction.longPressProgress = 0;
+    interaction.holdingSwitchTrial = false;
+    interaction.draggingSlider = false;
+    interaction.sliderFingerWorld = null;
+    if (wireLongPressTimer) { clearTimeout(wireLongPressTimer); wireLongPressTimer = null; }
+    if (switchHoldTimer) { clearTimeout(switchHoldTimer); switchHoldTimer = null; }
+  }
+
+  // ==================== 快照构造（用于体检单回放） ====================
+  function createSceneSnapshot() {
+    const compsCopy = {};
+    for (const id of COMP_ORDER) {
+      const c = components[id];
+      compsCopy[id] = {
+        id: c.id,
+        x: c.x,
+        y: c.y,
+        placed: c.placed,
+        closed: c.closed,
+        sliderPos: c.sliderPos,
+        burned: c.burned,
+        zeroOffsetDivs: c.zeroOffsetDivs
+      };
+    }
+    return {
+      components: compsCopy,
+      wires: wires.map((w) => ({
+        id: w.id,
+        color: w.color,
+        from: { compId: w.from.compId, termId: w.from.termId },
+        to: { compId: w.to.compId, termId: w.to.termId }
+      })),
+      needleRatios: {
+        ammeter: lastSolve ? lastSolve.ammeter.displayedDeflection : (components.ammeter.zeroOffsetDivs / 30),
+        voltmeter: lastSolve ? lastSolve.voltmeter.displayedDeflection : (components.voltmeter.zeroOffsetDivs / 30)
+      },
+      isShortCircuit: !!(lastSolve && lastSolve.battery.isShortCircuit),
+      overheatedWireIds: lastSolve ? lastSolve.wires.overheatedIds.slice() : []
+    };
+  }
+
+  // ==================== 电路实时求解与后果状态更新 ====================
+  function sampleFreshNoise() {
+    const half = Solver.CONSTANTS.NOISE_HALF_RANGE;
+    circuitNoise.ammeter = (Math.random() * 2 - 1) * half;
+    circuitNoise.voltmeter = (Math.random() * 2 - 1) * half;
+  }
+
+  function recomputeCircuit(resampleNoise) {
+    if (resampleNoise) sampleFreshNoise();
+
+    const activeWires = wires.filter((w) => components[w.from.compId].placed && components[w.to.compId].placed);
+    const solveInput = {
+      components: {
+        battery: { id: 'battery', emf: Solver.CONSTANTS.BATTERY_EMF, rInt: Solver.CONSTANTS.BATTERY_R_INT },
+        switch: { id: 'switch', closed: components.switch.placed && components.switch.closed },
+        rheostat: { id: 'rheostat', sliderPos: components.rheostat.sliderPos },
+        rx: { id: 'rx', resistance: components.rx.resistance },
+        ammeter: {
+          id: 'ammeter',
+          burned: components.ammeter.burned,
+          zeroOffsetDivs: components.ammeter.zeroOffsetDivs
+        },
+        voltmeter: {
+          id: 'voltmeter',
+          burned: components.voltmeter.burned,
+          zeroOffsetDivs: components.voltmeter.zeroOffsetDivs
+        }
+      },
+      wires: activeWires
+    };
+
+    lastSolve = Solver.solveCircuit(solveInput, { noise: circuitNoise });
+
+    // 更新指针目标位置
+    needles.ammeter.target = lastSolve.ammeter.displayedDeflection;
+    needles.voltmeter.target = lastSolve.voltmeter.displayedDeflection;
+
+    // 重置限位撞击标志（当脱离限位区后允许再次触发咔哒声）
+    if (!lastSolve.ammeter.isReversed) needles.ammeter.slammedLeft = false;
+    if (!lastSolve.ammeter.isOverRange) needles.ammeter.slammedRight = false;
+    if (!lastSolve.voltmeter.isReversed) needles.voltmeter.slammedLeft = false;
+    if (!lastSolve.voltmeter.isOverRange) needles.voltmeter.slammedRight = false;
+
+    // 如果电路处于有效通电状态，记录最近有效读数（方便学生先断开关再填表）
+    if (lastSolve.isEnergized && !lastSolve.battery.isShortCircuit) {
+      lastEnergizedReading = {
+        trueU: lastSolve.voltmeter.trueValue,
+        trueI: lastSolve.ammeter.trueValue,
+        vRange: lastSolve.voltmeter.validWiring ? lastSolve.voltmeter.range : null,
+        aRange: lastSolve.ammeter.validWiring ? lastSolve.ammeter.range : null,
+        vMinDiv: lastSolve.voltmeter.minDivision,
+        aMinDiv: lastSolve.ammeter.minDivision,
+        snapshot: createSceneSnapshot()
+      };
+    }
+
+    // 通知评分器观察真实电学事件（反接 / 短路）
+    scorer.observeCircuitResult(lastSolve, createSceneSnapshot());
+
+    // 更新底部简洁真实状态提示（不说教）
+    updatePhysicalStatusMessage();
+    updateOpenMeterRangePill();
+  }
+
+  function setStatus(text, tone) {
+    statusPillEl.textContent = text;
+    statusPillEl.className = 'status-pill' + (tone && tone !== 'normal' ? ` ${tone}` : '');
+  }
+
+  function updatePhysicalStatusMessage() {
+    if (!lastSolve) return;
+    if (lastSolve.battery.isShortCircuit) {
+      setStatus('电源短路！', 'alert');
+      return;
+    }
+    if (components.ammeter.burned || components.voltmeter.burned) {
+      const which = components.ammeter.burned && components.voltmeter.burned
+        ? '电流表和电压表已烧毁'
+        : (components.ammeter.burned ? '电流表已烧毁' : '电压表已烧毁');
+      setStatus(`${which}（可在左侧抽屉换一块新表）`, 'alert');
+      return;
+    }
+    if (lastSolve.ammeter.isReversed && lastSolve.voltmeter.isReversed) {
+      setStatus('电流表与电压表指针反偏', 'warn');
+      return;
+    }
+    if (lastSolve.ammeter.isReversed) {
+      setStatus('电流表指针反偏', 'warn');
+      return;
+    }
+    if (lastSolve.voltmeter.isReversed) {
+      setStatus('电压表指针反偏', 'warn');
+      return;
+    }
+    if (lastSolve.ammeter.isOverRange || lastSolve.voltmeter.isOverRange) {
+      const which = lastSolve.ammeter.isOverRange ? '电流表超量程' : '电压表超量程';
+      setStatus(which, 'warn');
+      return;
+    }
+    if (interaction.holdingSwitchTrial) {
+      setStatus('试触中（松手自动断开）', 'info');
+      return;
+    }
+    if (interaction.selectedTerminal) {
+      const cDef = Renderer.COMP_DEFS[interaction.selectedTerminal.compId];
+      const tLabel = interaction.selectedTerminal.termId;
+      setStatus(`已选 ${cDef.name}[${tLabel}]，点击另一个接线柱完成连线`, 'info');
+      return;
+    }
+    const placedCount = COMP_ORDER.filter((id) => components[id].placed).length;
+    if (placedCount === 0) {
+      setStatus('从左侧抽屉拖出或点击器材放到实验台', 'normal');
+    } else if (wires.length === 0) {
+      setStatus('点接线柱连线 · 点电表读数与调零 · 按住闸刀可试触', 'normal');
+    } else {
+      setStatus('长按导线或拖走线端可拆线 · 拖滑片自动放大', 'normal');
+    }
+  }
+
+  // ==================== 抽屉渲染与拖出/点放交互 ====================
+  function renderDrawer() {
+    drawerListEl.innerHTML = '';
+    for (const id of COMP_ORDER) {
+      const def = Renderer.COMP_DEFS[id];
+      const comp = components[id];
+      const item = document.createElement('div');
+      item.className = 'drawer-item' + (comp.placed ? ' placed' : '') + (comp.burned ? ' burned' : '');
+      item.dataset.compId = id;
+
+      let statusHtml = '';
+      if (comp.burned) {
+        statusHtml = '<div class="drawer-item-status">换一块新表</div>';
+      } else if (comp.placed) {
+        statusHtml = '<div class="drawer-item-status">已在台面</div>';
+      }
+
+      item.innerHTML = `
+        <div class="drawer-item-title">
+          <span>${def.name}</span>
+        </div>
+        <div class="drawer-item-sub">${def.subtitle}</div>
+        ${statusHtml}
+      `;
+
+      item.addEventListener('pointerdown', (e) => onDrawerItemPointerDown(e, id));
+      drawerListEl.appendChild(item);
+    }
+
+    // 导线条目（随时可取）
+    const wireItem = document.createElement('div');
+    wireItem.className = 'drawer-item wire-tool' + (interaction.wiringMode ? ' active' : '');
+    wireItem.innerHTML = `
+      <div class="drawer-item-title">
+        <span>导线</span>
+        <span style="font-size:10px;color:#38bdf8;">若干</span>
+      </div>
+      <div class="drawer-item-sub">${interaction.wiringMode ? '点任意两个接线柱连线' : '点击高亮可连接线柱'}</div>
+    `;
+    wireItem.addEventListener('click', () => {
+      AudioFX.unlock();
+      interaction.wiringMode = !interaction.wiringMode;
+      if (!interaction.wiringMode) {
+        interaction.selectedTerminal = null;
+        interaction.previewWire = null;
+      }
+      renderDrawer();
+      updatePhysicalStatusMessage();
+    });
+    drawerListEl.appendChild(wireItem);
+
+    wireCountTextEl.textContent = `导线 ${wires.length}`;
+  }
+
+  function replaceBurnedMeter(meterId) {
+    const comp = components[meterId];
+    if (!comp || !comp.burned) return;
+    // 拆除连在该烧毁电表上的导线（避免新表装上瞬间再次过流烧毁）
+    wires = wires.filter((w) => w.from.compId !== meterId && w.to.compId !== meterId);
+    comp.burned = false;
+    comp.zeroOffsetDivs = 0; // 换上的新表默认已校准，也可手动微调
+    needles[meterId] = { pos: 0, vel: 0, target: 0, slammedLeft: false, slammedRight: false, burnAccumMs: 0 };
+    AudioFX.playPlaceComp();
+    vibrate(20);
+    renderDrawer();
+    recomputeCircuit(true);
+    setStatus(`已更换新的${Renderer.COMP_DEFS[meterId].name}`, 'info');
+  }
+
+  function onDrawerItemPointerDown(e, compId) {
+    AudioFX.unlock();
+    const comp = components[compId];
+    if (comp.burned) {
+      replaceBurnedMeter(compId);
+      return;
+    }
+    if (comp.placed) return;
+
+    e.preventDefault();
+    const def = Renderer.COMP_DEFS[compId];
+    const startX = e.clientX;
+    const startY = e.clientY;
+    let dragged = false;
+
+    dragGhostEl.textContent = `${def.name} (${def.subtitle})`;
+    dragGhostEl.style.left = `${startX}px`;
+    dragGhostEl.style.top = `${startY}px`;
+
+    function onMove(ev) {
+      const dist = Math.hypot(ev.clientX - startX, ev.clientY - startY);
+      if (dist > 8) {
+        dragged = true;
+        dragGhostEl.style.display = 'block';
+        dragGhostEl.style.left = `${ev.clientX}px`;
+        dragGhostEl.style.top = `${ev.clientY}px`;
+      }
+    }
+
+    function onUp(ev) {
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp);
+      window.removeEventListener('pointercancel', onUp);
+      dragGhostEl.style.display = 'none';
+
+      if (dragged) {
+        const rect = benchCanvas.getBoundingClientRect();
+        if (ev.clientX >= rect.left && ev.clientX <= rect.right && ev.clientY >= rect.top && ev.clientY <= rect.bottom) {
+          const wp = Renderer.screenToWorld(ev.clientX - rect.left, ev.clientY - rect.top, lastRenderInfo.tf);
+          placeComponent(compId, wp.x, wp.y);
+        }
+      } else {
+        // 轻点抽屉器材，直接放到默认不重叠台面位置
+        placeComponent(compId, def.defaultPos.x, def.defaultPos.y);
+      }
+    }
+
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onUp);
+    window.addEventListener('pointercancel', onUp);
+  }
+
+  function clampCompPos(compId, x, y) {
+    const def = Renderer.COMP_DEFS[compId];
+    const hw = def.w / 2 + 12;
+    const hh = def.h / 2 + 12;
+    return {
+      x: Math.max(hw, Math.min(Renderer.WORLD_W - hw, x)),
+      y: Math.max(hh, Math.min(Renderer.WORLD_H - hh, y))
+    };
+  }
+
+  function placeComponent(compId, x, y) {
+    const comp = components[compId];
+    const clamped = clampCompPos(compId, x, y);
+    comp.x = clamped.x;
+    comp.y = clamped.y;
+    comp.placed = true;
+    AudioFX.playPlaceComp();
+    vibrate(14);
+    renderDrawer();
+    recomputeCircuit(false);
+  }
+
+  // ==================== 台面命中检测 ====================
+  function getCanvasLocalPoint(e) {
+    const rect = benchCanvas.getBoundingClientRect();
+    return { sx: e.clientX - rect.left, sy: e.clientY - rect.top };
+  }
+
+  function findNearestTerminal(worldPt, excludeTerm, maxCssRadius) {
+    const tf = lastRenderInfo.tf;
+    const maxWorldDist = maxCssRadius / Math.max(0.25, tf.scale);
+    let best = null;
+    let bestDist = maxWorldDist;
+
+    for (const id of COMP_ORDER) {
+      const comp = components[id];
+      if (!comp.placed) continue;
+      const def = Renderer.COMP_DEFS[id];
+      for (let j = 0; j < def.terminals.length; j++) {
+        const t = def.terminals[j];
+        if (excludeTerm && excludeTerm.compId === id && excludeTerm.termId === t.id) continue;
+        const tx = comp.x + t.x;
+        const ty = comp.y + t.y;
+        const d = Math.hypot(worldPt.x - tx, worldPt.y - ty);
+        if (d < bestDist) {
+          bestDist = d;
+          best = { compId: id, termId: t.id, x: tx, y: ty };
+        }
+      }
+    }
+    return best;
+  }
+
+  function hitTestSwitchBlade(worldPt) {
+    const sw = components.switch;
+    if (!sw || !sw.placed) return false;
+    const lx = worldPt.x - sw.x;
+    const ly = worldPt.y - sw.y;
+    return lx >= -58 && lx <= 48 && ly >= -52 && ly <= 16;
+  }
+
+  function hitTestRheostatSlider(worldPt) {
+    const rh = components.rheostat;
+    if (!rh || !rh.placed) return false;
+    const p = Math.max(0, Math.min(1, rh.sliderPos));
+    const sx = rh.x - 74 + p * 148;
+    const sy = rh.y - 36;
+    // 滑片及整个金属滑杆上方区域均支持直接拖动滑片
+    return (Math.abs(worldPt.x - sx) <= 30 && Math.abs(worldPt.y - sy) <= 26)
+      || (worldPt.x >= rh.x - 80 && worldPt.x <= rh.x + 80 && worldPt.y >= rh.y - 54 && worldPt.y <= rh.y - 16);
+  }
+
+  function hitTestWire(worldPt, maxCssDist) {
+    const tf = lastRenderInfo.tf;
+    const maxWorldDist = maxCssDist / Math.max(0.25, tf.scale);
+    let best = null;
+    let bestDist = maxWorldDist;
+    for (let i = 0; i < lastRenderInfo.wireCurves.length; i++) {
+      const item = lastRenderInfo.wireCurves[i];
+      const res = Renderer.distanceToQuadBezier(worldPt.x, worldPt.y, item.curve.p1, item.curve.cp, item.curve.p2);
+      if (res.dist < bestDist) {
+        bestDist = res.dist;
+        best = { wire: item.wire, curve: item.curve, t: res.t };
+      }
+    }
+    return best;
+  }
+
+  function hitTestComponentBody(worldPt) {
+    // 反向遍历优先命中上层绘制器材
+    for (let i = COMP_ORDER.length - 1; i >= 0; i--) {
+      const id = COMP_ORDER[i];
+      const comp = components[id];
+      if (!comp.placed) continue;
+      const def = Renderer.COMP_DEFS[id];
+      if (
+        Math.abs(worldPt.x - comp.x) <= def.w / 2 &&
+        Math.abs(worldPt.y - comp.y) <= def.h / 2
+      ) {
+        return comp;
+      }
+    }
+    return null;
+  }
+
+  // ==================== 连线与拆线核心动作 ====================
+  function connectWire(fromTerm, toTerm) {
+    if (!fromTerm || !toTerm) return false;
+    if (fromTerm.compId === toTerm.compId && fromTerm.termId === toTerm.termId) return false;
+
+    // 防止在完全相同的两个接线柱之间重复连线
+    const dup = wires.some(
+      (w) =>
+        (w.from.compId === fromTerm.compId && w.from.termId === fromTerm.termId &&
+          w.to.compId === toTerm.compId && w.to.termId === toTerm.termId) ||
+        (w.from.compId === toTerm.compId && w.from.termId === toTerm.termId &&
+          w.to.compId === fromTerm.compId && w.to.termId === fromTerm.termId)
+    );
+    if (dup) {
+      setStatus('这两个接线柱之间已经连过导线了', 'info');
+      return false;
+    }
+
+    const id = `w_${wireIdSeq++}`;
+    const color = Renderer.WIRE_COLORS[(wireIdSeq - 2) % Renderer.WIRE_COLORS.length];
+    wires.push({
+      id,
+      color,
+      from: { compId: fromTerm.compId, termId: fromTerm.termId },
+      to: { compId: toTerm.compId, termId: toTerm.termId }
+    });
+
+    const swClosed = components.switch.placed && components.switch.closed;
+    recomputeCircuit(true);
+    scorer.recordWireConnect(swClosed, createSceneSnapshot());
+
+    AudioFX.playWireSnap();
+    vibrate(18);
+    renderDrawer();
+    return true;
+  }
+
+  function removeWire(wireId, isTidyUp) {
+    const idx = wires.findIndex((w) => w.id === wireId);
+    if (idx < 0) return false;
+    const swClosed = components.switch.placed && components.switch.closed;
+    // 在拆线前截取快照，记录拆线瞬间开关状态
+    const preSnap = createSceneSnapshot();
+    wires.splice(idx, 1);
+    scorer.recordWireRemove(swClosed, preSnap, { isTidyUp: !!isTidyUp });
+    recomputeCircuit(true);
+    AudioFX.playWireDetach();
+    vibrate(14);
+    renderDrawer();
+    return true;
+  }
+
+  // ==================== 开关闭合/断开/试触 ====================
+  function triggerSwitchClose(isTrialTouch) {
+    const sw = components.switch;
+    if (!sw.placed || sw.closed) return;
+    sw.closed = true;
+    interaction.holdingSwitchTrial = !!isTrialTouch;
+    AudioFX.playSwitch(true, isTrialTouch);
+    vibrate(isTrialTouch ? 12 : 20);
+
+    const rheoInfo = Solver.analyzeRheostatConnection('rheostat', wires, components.rheostat.sliderPos);
+    recomputeCircuit(true);
+    scorer.recordSwitchClose({
+      isTrialTouch: !!isTrialTouch,
+      ammeterZeroOffsetDivs: components.ammeter.zeroOffsetDivs,
+      voltmeterZeroOffsetDivs: components.voltmeter.zeroOffsetDivs,
+      ammeterPlaced: components.ammeter.placed,
+      voltmeterPlaced: components.voltmeter.placed,
+      rheostatInfo: rheoInfo,
+      snapshot: createSceneSnapshot()
+    });
+  }
+
+  function triggerSwitchOpen() {
+    const sw = components.switch;
+    if (!sw.placed || !sw.closed) return;
+    sw.closed = false;
+    interaction.holdingSwitchTrial = false;
+    AudioFX.playSwitch(false, false);
+    vibrate(10);
+    recomputeCircuit(false);
+  }
+
+  // ==================== 画布统一 Pointer 事件处理 ====================
+  benchCanvas.addEventListener('pointerdown', (e) => {
+    if (isTidyingUp) return;
+    AudioFX.unlock();
+    e.preventDefault();
+    try { benchCanvas.setPointerCapture(e.pointerId); } catch (_) {}
+
+    const { sx, sy } = getCanvasLocalPoint(e);
+    const wp = Renderer.screenToWorld(sx, sy, lastRenderInfo.tf);
+
+    // 1. 优先命中接线柱（触摸热区 >= 52x52 CSS px，满足 >= 44x44px 要求）
+    const hitTerm = findNearestTerminal(wp, null, 26);
+    if (hitTerm) {
+      if (interaction.selectedTerminal) {
+        // 已经选了起点，再点另一个柱直接连线
+        if (
+          interaction.selectedTerminal.compId === hitTerm.compId &&
+          interaction.selectedTerminal.termId === hitTerm.termId
+        ) {
+          interaction.selectedTerminal = null;
+          interaction.previewWire = null;
+          interaction.snapTerminal = null;
+          updatePhysicalStatusMessage();
+          return;
+        }
+        connectWire(interaction.selectedTerminal, hitTerm);
+        interaction.selectedTerminal = null;
+        interaction.previewWire = null;
+        interaction.snapTerminal = null;
+        interaction.wiringMode = false;
+        renderDrawer();
+        return;
+      }
+
+      // 选中此接线柱作为起点，同时支持拖动直接拉线到目标柱
+      interaction.selectedTerminal = { compId: hitTerm.compId, termId: hitTerm.termId };
+      interaction.wiringMode = true;
+      pointerState = {
+        type: 'wire_from_terminal',
+        pointerId: e.pointerId,
+        startScreen: { sx, sy },
+        fromTerm: hitTerm,
+        dragged: false
+      };
+      vibrate(10);
+      renderDrawer();
+      updatePhysicalStatusMessage();
+      return;
+    }
+
+    // 如果处于已选起点状态但点击了空白处，取消选中
+    if (interaction.selectedTerminal) {
+      interaction.selectedTerminal = null;
+      interaction.previewWire = null;
+      interaction.snapTerminal = null;
+      interaction.wiringMode = false;
+      renderDrawer();
+      updatePhysicalStatusMessage();
+    }
+
+    // 2. 命中闸刀开关拉柄（点一下切换 / 按住 >= 200ms 试触）
+    if (hitTestSwitchBlade(wp)) {
+      const sw = components.switch;
+      pointerState = {
+        type: 'switch_blade',
+        pointerId: e.pointerId,
+        startScreen: { sx, sy },
+        wasClosed: sw.closed,
+        enteredTrial: false
+      };
+      if (!sw.closed) {
+        switchHoldTimer = setTimeout(() => {
+          if (pointerState && pointerState.type === 'switch_blade' && !pointerState.wasClosed) {
+            pointerState.enteredTrial = true;
+            triggerSwitchClose(true);
+          }
+        }, TRIAL_HOLD_MS);
+      }
+      return;
+    }
+
+    // 3. 命中滑动变阻器滑片（拖动 + 2.5 倍放大镜）
+    if (hitTestRheostatSlider(wp)) {
+      pointerState = {
+        type: 'rheostat_slider',
+        pointerId: e.pointerId
+      };
+      interaction.draggingSlider = true;
+      interaction.sliderFingerWorld = wp;
+      updateRheostatFromWorldX(wp.x);
+      return;
+    }
+
+    // 4. 命中已连导线（长按拆线 或 拖动一端拆线）
+    const hitWire = hitTestWire(wp, 18);
+    if (hitWire) {
+      pointerState = {
+        type: 'wire_body',
+        pointerId: e.pointerId,
+        wire: hitWire.wire,
+        t: hitWire.t,
+        startScreen: { sx, sy },
+        startWorld: wp,
+        detachedEnd: null
+      };
+      interaction.longPressWireId = hitWire.wire.id;
+      interaction.longPressPos = wp;
+      interaction.longPressProgress = 0;
+      wireLongPressStartMs = performance.now();
+      wireLongPressTimer = setTimeout(() => {
+        if (pointerState && pointerState.type === 'wire_body' && !pointerState.detachedEnd) {
+          removeWire(hitWire.wire.id, false);
+          pointerState = null;
+          interaction.longPressWireId = null;
+          interaction.longPressPos = null;
+          interaction.longPressProgress = 0;
+        }
+      }, WIRE_LONGPRESS_MS);
+      return;
+    }
+
+    // 5. 命中台面器材本体（拖动位置 / 轻点电表打开读数与调零视图）
+    const hitComp = hitTestComponentBody(wp);
+    if (hitComp) {
+      pointerState = {
+        type: 'comp_drag',
+        pointerId: e.pointerId,
+        comp: hitComp,
+        startScreen: { sx, sy },
+        offsetWorld: { x: wp.x - hitComp.x, y: wp.y - hitComp.y },
+        moved: false
+      };
+      return;
+    }
+  });
+
+  benchCanvas.addEventListener('pointermove', (e) => {
+    const { sx, sy } = getCanvasLocalPoint(e);
+    const wp = Renderer.screenToWorld(sx, sy, lastRenderInfo.tf);
+
+    // 悬停预览连线与磁吸高亮（PC 鼠标点完第一个接线柱后移动时同样有吸附高亮！）
+    if (!pointerState) {
+      if (interaction.selectedTerminal) {
+        const fromComp = components[interaction.selectedTerminal.compId];
+        const fromPos = Renderer.getTerminalWorldPos(fromComp, interaction.selectedTerminal.termId);
+        const snap = findNearestTerminal(wp, interaction.selectedTerminal, 38);
+        interaction.snapTerminal = snap ? { compId: snap.compId, termId: snap.termId } : null;
+        interaction.previewWire = fromPos
+          ? { fromPos, toPos: snap ? { x: snap.x, y: snap.y } : wp }
+          : null;
+      } else {
+        const hw = hitTestWire(wp, 14);
+        interaction.hoverWireId = hw ? hw.wire.id : null;
+      }
+      return;
+    }
+
+    if (pointerState.pointerId !== e.pointerId) return;
+
+    if (pointerState.type === 'wire_from_terminal') {
+      const dist = Math.hypot(sx - pointerState.startScreen.sx, sy - pointerState.startScreen.sy);
+      if (dist > 10) pointerState.dragged = true;
+      if (pointerState.dragged) {
+        const snap = findNearestTerminal(wp, pointerState.fromTerm, 40);
+        const prevSnapKey = interaction.snapTerminal
+          ? `${interaction.snapTerminal.compId}:${interaction.snapTerminal.termId}`
+          : '';
+        const newSnapKey = snap ? `${snap.compId}:${snap.termId}` : '';
+        if (newSnapKey && newSnapKey !== prevSnapKey) vibrate(12);
+
+        interaction.snapTerminal = snap ? { compId: snap.compId, termId: snap.termId } : null;
+        interaction.previewWire = {
+          fromPos: { x: pointerState.fromTerm.x, y: pointerState.fromTerm.y },
+          toPos: snap ? { x: snap.x, y: snap.y } : wp
+        };
+      }
+      return;
+    }
+
+    if (pointerState.type === 'switch_blade') {
+      const dist = Math.hypot(sx - pointerState.startScreen.sx, sy - pointerState.startScreen.sy);
+      if (dist > 22 && !pointerState.enteredTrial) {
+        if (switchHoldTimer) { clearTimeout(switchHoldTimer); switchHoldTimer = null; }
+      }
+      return;
+    }
+
+    if (pointerState.type === 'rheostat_slider') {
+      interaction.sliderFingerWorld = wp;
+      updateRheostatFromWorldX(wp.x);
+      return;
+    }
+
+    if (pointerState.type === 'wire_body') {
+      const dist = Math.hypot(sx - pointerState.startScreen.sx, sy - pointerState.startScreen.sy);
+      if (dist > 14) {
+        // 拖动超过阈值，取消长按计时，改为“拖走导线一端拆线/改接”
+        if (wireLongPressTimer) { clearTimeout(wireLongPressTimer); wireLongPressTimer = null; }
+        interaction.longPressWireId = null;
+        interaction.longPressPos = null;
+        interaction.longPressProgress = 0;
+
+        if (!pointerState.detachedEnd) {
+          // 拆下离手指更近的一端，保留另一端作为锚点
+          const w = pointerState.wire;
+          const keepEnd = pointerState.t < 0.5 ? w.to : w.from;
+          const keepComp = components[keepEnd.compId];
+          const keepPos = Renderer.getTerminalWorldPos(keepComp, keepEnd.termId);
+          removeWire(w.id, false);
+          pointerState.detachedEnd = { keepEnd, keepPos };
+        }
+
+        const snap = findNearestTerminal(wp, pointerState.detachedEnd.keepEnd, 38);
+        interaction.snapTerminal = snap ? { compId: snap.compId, termId: snap.termId } : null;
+        interaction.previewWire = {
+          fromPos: pointerState.detachedEnd.keepPos,
+          toPos: snap ? { x: snap.x, y: snap.y } : wp
+        };
+      }
+      return;
+    }
+
+    if (pointerState.type === 'comp_drag') {
+      const dist = Math.hypot(sx - pointerState.startScreen.sx, sy - pointerState.startScreen.sy);
+      if (dist > 8) {
+        pointerState.moved = true;
+        const clamped = clampCompPos(
+          pointerState.comp.id,
+          wp.x - pointerState.offsetWorld.x,
+          wp.y - pointerState.offsetWorld.y
+        );
+        pointerState.comp.x = clamped.x;
+        pointerState.comp.y = clamped.y;
+      }
+    }
+  });
+
+  function onBenchPointerEnd(e) {
+    if (!pointerState || pointerState.pointerId !== e.pointerId) return;
+    const ps = pointerState;
+    pointerState = null;
+
+    if (switchHoldTimer) { clearTimeout(switchHoldTimer); switchHoldTimer = null; }
+    if (wireLongPressTimer) { clearTimeout(wireLongPressTimer); wireLongPressTimer = null; }
+    interaction.longPressWireId = null;
+    interaction.longPressPos = null;
+    interaction.longPressProgress = 0;
+
+    if (ps.type === 'wire_from_terminal') {
+      if (ps.dragged) {
+        if (interaction.snapTerminal) {
+          connectWire(ps.fromTerm, interaction.snapTerminal);
+        }
+        interaction.selectedTerminal = null;
+        interaction.previewWire = null;
+        interaction.snapTerminal = null;
+        interaction.wiringMode = false;
+        renderDrawer();
+      }
+      // 如果未拖动（纯轻点），保留 selectedTerminal 等待用户点第二个接线柱
+      return;
+    }
+
+    if (ps.type === 'switch_blade') {
+      if (ps.enteredTrial) {
+        // 试触松手自动断开
+        triggerSwitchOpen();
+      } else if (ps.wasClosed) {
+        // 原本闭合 -> 点一下断开
+        triggerSwitchOpen();
+      } else {
+        // 原本断开且短按 -> 点一下合上
+        triggerSwitchClose(false);
+      }
+      return;
+    }
+
+    if (ps.type === 'rheostat_slider') {
+      interaction.draggingSlider = false;
+      interaction.sliderFingerWorld = null;
+      scorer.recordSliderMove(components.rheostat.sliderPos, createSceneSnapshot());
+      return;
+    }
+
+    if (ps.type === 'wire_body') {
+      if (ps.detachedEnd && interaction.snapTerminal) {
+        // 拖到了新接线柱 -> 改接完成
+        connectWire(ps.detachedEnd.keepEnd, interaction.snapTerminal);
+      }
+      interaction.previewWire = null;
+      interaction.snapTerminal = null;
+      return;
+    }
+
+    if (ps.type === 'comp_drag') {
+      if (!ps.moved && (ps.comp.id === 'ammeter' || ps.comp.id === 'voltmeter')) {
+        // 轻点电表 -> 弹出大表盘读数与调零视图
+        openMeterModal(ps.comp.id);
+      }
+    }
+  }
+
+  benchCanvas.addEventListener('pointerup', onBenchPointerEnd);
+  benchCanvas.addEventListener('pointercancel', onBenchPointerEnd);
+
+  function updateRheostatFromWorldX(wx) {
+    const rh = components.rheostat;
+    const rawP = (wx - (rh.x - 74)) / 148;
+    const clampedP = Math.max(0, Math.min(1, rawP));
+    if (Math.abs(clampedP - rh.sliderPos) > 1e-4) {
+      rh.sliderPos = clampedP;
+      recomputeCircuit(true);
+    }
+  }
+
+  // ==================== 电表读数与调零大表盘弹窗 ====================
+  function openMeterModal(meterId) {
+    openMeterId = meterId;
+    meterModalTitle.textContent = meterId === 'ammeter' ? '电流表（读数与调零）' : '电压表（读数与调零）';
+    updateOpenMeterRangePill();
+    meterModalBackdrop.classList.add('open');
+    resizeMeterCanvas();
+  }
+
+  function closeMeterModal() {
+    openMeterId = null;
+    screwDragState = null;
+    meterModalBackdrop.classList.remove('open');
+  }
+
+  function updateOpenMeterRangePill() {
+    if (!openMeterId || !lastSolve) return;
+    const m = openMeterId === 'ammeter' ? lastSolve.ammeter : lastSolve.voltmeter;
+    const unit = openMeterId === 'ammeter' ? 'A' : 'V';
+    if (components[openMeterId].burned) {
+      meterModalRange.textContent = '已烧毁（恒读 0）';
+    } else if (m.validWiring) {
+      meterModalRange.textContent = `当前接入：0~${m.range}${unit} 档`;
+    } else {
+      meterModalRange.textContent = '尚未接通有效量程';
+    }
+  }
+
+  function resizeMeterCanvas() {
+    const rect = meterCanvas.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    meterCanvas.width = Math.round(rect.width * dpr);
+    meterCanvas.height = Math.round(rect.height * dpr);
+    meterCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  // 调零螺丝左右拖动
+  meterCanvas.addEventListener('pointerdown', (e) => {
+    if (!openMeterId || !meterScrewCenter) return;
+    AudioFX.unlock();
+    const rect = meterCanvas.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    // 允许在底部螺丝条整个区域左右拖调零（手机上手感更宽容）
+    if (y >= rect.height - 76) {
+      e.preventDefault();
+      try { meterCanvas.setPointerCapture(e.pointerId); } catch (_) {}
+      screwDragState = {
+        pointerId: e.pointerId,
+        startX: x,
+        startOffset: components[openMeterId].zeroOffsetDivs || 0,
+        lastTickStep: Math.round((components[openMeterId].zeroOffsetDivs || 0) * 4)
+      };
+    }
+  });
+
+  meterCanvas.addEventListener('pointermove', (e) => {
+    if (!screwDragState || screwDragState.pointerId !== e.pointerId || !openMeterId) return;
+    const rect = meterCanvas.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const dx = x - screwDragState.startX;
+    // 每拖动 32px 调整 1 小格
+    let nextOffset = screwDragState.startOffset + dx / 32;
+    nextOffset = Math.max(-3.0, Math.min(3.0, nextOffset));
+    // 接近 0 刻度线时轻微磁吸对准零位（±0.10 小格内）
+    if (Math.abs(nextOffset) < 0.10) nextOffset = 0;
+
+    components[openMeterId].zeroOffsetDivs = nextOffset;
+    const step = Math.round(nextOffset * 4);
+    if (step !== screwDragState.lastTickStep) {
+      screwDragState.lastTickStep = step;
+      AudioFX.playScrewTick();
+    }
+    recomputeCircuit(false);
+    // 调零直接实时跟随手感（无滞后）
+    needles[openMeterId].pos = needles[openMeterId].target;
+    needles[openMeterId].vel = 0;
+  });
+
+  function endScrewDrag(e) {
+    if (screwDragState && screwDragState.pointerId === e.pointerId) {
+      screwDragState = null;
+    }
+  }
+  meterCanvas.addEventListener('pointerup', endScrewDrag);
+  meterCanvas.addEventListener('pointercancel', endScrewDrag);
+
+  btnCloseMeterModal.addEventListener('click', closeMeterModal);
+  meterModalBackdrop.addEventListener('click', (e) => {
+    if (e.target === meterModalBackdrop) closeMeterModal();
+  });
+
+  // ==================== 数据记录表 & 内置数字键盘 ====================
+  function renderDataTable() {
+    recordTableBody.innerHTML = '';
+    for (let i = 0; i < tableRows.length; i++) {
+      const row = tableRows[i];
+      const tr = document.createElement('tr');
+
+      const uNum = parseFloat(row.uStr);
+      const iNum = parseFloat(row.iStr);
+      const rText = (!Number.isNaN(uNum) && !Number.isNaN(iNum) && uNum > 0 && iNum > 0)
+        ? (uNum / iNum).toFixed(2)
+        : '—';
+
+      tr.innerHTML = `
+        <td>${i + 1}</td>
+        <td><input type="text" inputmode="decimal" class="record-input" data-row="${i}" data-field="u" value="${row.uStr}" placeholder="0.00" autocomplete="off" /></td>
+        <td><input type="text" inputmode="decimal" class="record-input" data-row="${i}" data-field="i" value="${row.iStr}" placeholder="0.00" autocomplete="off" /></td>
+        <td class="calc-r-cell" id="calcR_${i}">${rText}</td>
+      `;
+      recordTableBody.appendChild(tr);
+    }
+
+    const inputs = recordTableBody.querySelectorAll('.record-input');
+    inputs.forEach((inp) => {
+      inp.addEventListener('focus', () => setActiveCell(inp));
+      inp.addEventListener('click', () => setActiveCell(inp));
+      inp.addEventListener('input', () => handleCellValueChanged(inp));
+    });
+    updateDataCountBadge();
+  }
+
+  function setActiveCell(inp) {
+    if (activeInputEl) activeInputEl.classList.remove('active-cell');
+    activeInputEl = inp;
+    if (activeInputEl) activeInputEl.classList.add('active-cell');
+  }
+
+  function handleCellValueChanged(inp) {
+    // 只保留数字和单个小数点
+    let v = inp.value.replace(/[^0-9.]/g, '');
+    const parts = v.split('.');
+    if (parts.length > 2) v = parts[0] + '.' + parts.slice(1).join('');
+    if (inp.value !== v) inp.value = v;
+
+    if (inp === avgInputEl) {
+      const avg = parseFloat(v);
+      scorer.recordAverage(Number.isNaN(avg) ? null : avg);
+      return;
+    }
+
+    const rowIdx = parseInt(inp.dataset.row, 10);
+    const field = inp.dataset.field;
+    if (Number.isNaN(rowIdx) || !tableRows[rowIdx]) return;
+
+    if (field === 'u') tableRows[rowIdx].uStr = v;
+    else tableRows[rowIdx].iStr = v;
+
+    const uNum = parseFloat(tableRows[rowIdx].uStr);
+    const iNum = parseFloat(tableRows[rowIdx].iStr);
+    const rCell = document.getElementById(`calcR_${rowIdx}`);
+    if (rCell) {
+      rCell.textContent = (!Number.isNaN(uNum) && !Number.isNaN(iNum) && uNum > 0 && iNum > 0)
+        ? (uNum / iNum).toFixed(2)
+        : '—';
+    }
+
+    // 绑定真实电路读数快照（优先使用当前通电值，若刚断开关则使用最近一次通电读数）
+    const liveValid = lastSolve && lastSolve.isEnergized && !lastSolve.battery.isShortCircuit;
+    const ref = liveValid
+      ? {
+          trueU: lastSolve.voltmeter.trueValue,
+          trueI: lastSolve.ammeter.trueValue,
+          vRange: lastSolve.voltmeter.validWiring ? lastSolve.voltmeter.range : null,
+          aRange: lastSolve.ammeter.validWiring ? lastSolve.ammeter.range : null,
+          vMinDiv: lastSolve.voltmeter.minDivision,
+          aMinDiv: lastSolve.ammeter.minDivision,
+          snapshot: createSceneSnapshot()
+        }
+      : (lastEnergizedReading || {
+          trueU: 0, trueI: 0, vRange: null, aRange: null, vMinDiv: 0.1, aMinDiv: 0.02, snapshot: createSceneSnapshot()
+        });
+
+    scorer.recordDataRow(rowIdx, {
+      u: Number.isNaN(uNum) ? null : uNum,
+      i: Number.isNaN(iNum) ? null : iNum,
+      trueU: ref.trueU,
+      trueI: ref.trueI,
+      vRange: ref.vRange,
+      aRange: ref.aRange,
+      vMinDiv: ref.vMinDiv,
+      aMinDiv: ref.aMinDiv,
+      snapshot: ref.snapshot
+    });
+
+    updateDataCountBadge();
+  }
+
+  function updateDataCountBadge() {
+    const filled = tableRows.filter((r) => {
+      const u = parseFloat(r.uStr);
+      const i = parseFloat(r.iStr);
+      return !Number.isNaN(u) && u > 0 && !Number.isNaN(i) && i > 0;
+    }).length;
+    dataCountBadge.textContent = `${filled}/${tableRows.length}`;
+  }
+
+  avgInputEl.addEventListener('focus', () => setActiveCell(avgInputEl));
+  avgInputEl.addEventListener('click', () => setActiveCell(avgInputEl));
+  avgInputEl.addEventListener('input', () => handleCellValueChanged(avgInputEl));
+
+  numpadEl.addEventListener('click', (e) => {
+    const btn = e.target.closest('.numpad-key');
+    if (!btn) return;
+    AudioFX.unlock();
+    const key = btn.dataset.key;
+    if (!activeInputEl) {
+      const firstInp = recordTableBody.querySelector('.record-input');
+      if (firstInp) setActiveCell(firstInp);
+      else return;
+    }
+    if (key === 'BACK') {
+      activeInputEl.value = activeInputEl.value.slice(0, -1);
+      handleCellValueChanged(activeInputEl);
+    } else if (key === 'CLEAR') {
+      activeInputEl.value = '';
+      handleCellValueChanged(activeInputEl);
+    } else if (key === 'OK') {
+      // 自动跳到下一个格子，方便连续录入 U -> I -> 下一行
+      const allInputs = Array.from(dataPanelEl.querySelectorAll('.record-input'));
+      const curIdx = allInputs.indexOf(activeInputEl);
+      if (curIdx >= 0 && curIdx + 1 < allInputs.length) {
+        setActiveCell(allInputs[curIdx + 1]);
+      } else {
+        activeInputEl.classList.remove('active-cell');
+        activeInputEl = null;
+      }
+    } else {
+      if (key === '.' && activeInputEl.value.includes('.')) return;
+      if (activeInputEl.value.length >= 6) return;
+      activeInputEl.value += key;
+      handleCellValueChanged(activeInputEl);
+    }
+    vibrate(8);
+  });
+
+  btnAddRow.addEventListener('click', () => {
+    tableRows.push({ uStr: '', iStr: '' });
+    renderDataTable();
+  });
+  btnDataToggle.addEventListener('click', () => {
+    AudioFX.unlock();
+    dataPanelEl.classList.toggle('open');
+  });
+  btnCloseData.addEventListener('click', () => dataPanelEl.classList.remove('open'));
+
+  // ==================== 整理器材（逐根拆线 -> 器材收回抽屉） ====================
+  function runTidyUp() {
+    if (isTidyingUp) return;
+    AudioFX.unlock();
+    const hasAnything = wires.length > 0 || COMP_ORDER.some((id) => components[id].placed);
+    if (!hasAnything) {
+      setStatus('实验台已整理完毕', 'info');
+      return;
+    }
+
+    isTidyingUp = true;
+    clearInteraction();
+    setStatus('正在逐根拆除导线并整理器材…', 'info');
+
+    function step() {
+      if (wires.length > 0) {
+        const lastWire = wires[wires.length - 1];
+        removeWire(lastWire.id, true);
+        setTimeout(step, 110);
+        return;
+      }
+      const placedCompId = COMP_ORDER.slice().reverse().find((id) => components[id].placed);
+      if (placedCompId) {
+        components[placedCompId].placed = false;
+        if (placedCompId === 'switch') components.switch.closed = false;
+        AudioFX.playPlaceComp();
+        renderDrawer();
+        recomputeCircuit(false);
+        setTimeout(step, 85);
+        return;
+      }
+      isTidyingUp = false;
+      setStatus('整理完成，所有器材已收回抽屉', 'info');
+    }
+
+    step();
+  }
+
+  btnTidyUp.addEventListener('click', runTidyUp);
+
+  // ==================== 体检单 & 快照回放 ====================
+  function openReportModal(isExamFinish) {
+    if (mode === 'exam' && isExamFinish) {
+      examSubmitted = true;
+      if (examTimerHandle) { clearInterval(examTimerHandle); examTimerHandle = null; }
+    }
+    const remainingBench = COMP_ORDER.filter((id) => components[id].placed).length;
+    const report = scorer.evaluate({
+      remainingWireCount: wires.length,
+      remainingBenchCompCount: remainingBench,
+      snapshot: createSceneSnapshot()
+    });
+
+    reportScoreNum.textContent = String(report.totalScore);
+    reportScoreNum.className = 'report-score-num'
+      + (report.totalScore >= 8 ? '' : report.totalScore >= 6 ? ' mid' : ' low');
+    reportModeLabel.textContent = mode === 'exam' ? '模拟考场 · 扣分体检单' : '自由练 · 阶段体检单';
+    reportRxReveal.textContent = `本次待测电阻 Rx 真实值：${report.trueRx.toFixed(2)} Ω（标称 ${rxInfo.nominal} Ω）`;
+
+    reportList.innerHTML = '';
+
+    // 8 个评分项
+    for (let i = 0; i < report.items.length; i++) {
+      const it = report.items[i];
+      const card = document.createElement('div');
+      card.className = 'report-item' + (it.passed ? '' : ' deducted');
+      card.innerHTML = `
+        <div class="report-item-main">
+          <div class="report-item-title">${it.code} ${it.title}</div>
+          <div class="report-item-reason">${it.reason}</div>
+        </div>
+        <div class="report-item-right">
+          <span class="report-pts">${it.score} / ${it.maxScore} 分</span>
+          ${it.snapshot ? '<span class="replay-chip">回放画面</span>' : ''}
+        </div>
+      `;
+      if (it.snapshot) {
+        card.addEventListener('click', () => openReplayModal(`${it.code} ${it.title}：${it.reason}`, it.snapshot));
+      }
+      reportList.appendChild(card);
+    }
+
+    // 安全事故红字单列
+    for (let i = 0; i < report.safetyIncidents.length; i++) {
+      const inc = report.safetyIncidents[i];
+      const card = document.createElement('div');
+      card.className = 'report-item safety';
+      card.innerHTML = `
+        <div class="report-item-main">
+          <div class="report-item-title">⚠ 安全事故 #${inc.index}：${inc.label}</div>
+          <div class="report-item-reason">${inc.reason}</div>
+        </div>
+        <div class="report-item-right">
+          <span class="report-pts">${inc.deduct} 分</span>
+          ${inc.snapshot ? '<span class="replay-chip">回放画面</span>' : ''}
+        </div>
+      `;
+      if (inc.snapshot) {
+        card.addEventListener('click', () => openReplayModal(`安全事故：${inc.label} — ${inc.reason}`, inc.snapshot));
+      }
+      reportList.appendChild(card);
+    }
+
+    btnContinuePractice.style.display = mode === 'practice' ? 'inline-flex' : 'none';
+    reportModalBackdrop.classList.add('open');
+    return report;
+  }
+
+  function closeReportModal() {
+    reportModalBackdrop.classList.remove('open');
+  }
+
+  function openReplayModal(caption, snapshot) {
+    replayCaption.textContent = caption;
+    replayModalBackdrop.classList.add('open');
+    requestAnimationFrame(() => {
+      const rect = replayCanvas.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      replayCanvas.width = Math.round(rect.width * dpr);
+      replayCanvas.height = Math.round(rect.height * dpr);
+      replayCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      Renderer.renderWorkbench(replayCtx, rect.width, rect.height, {
+        components: snapshot.components,
+        wires: snapshot.wires,
+        needleRatios: snapshot.needleRatios,
+        isShortCircuit: snapshot.isShortCircuit,
+        overheatedWireIds: snapshot.overheatedWireIds,
+        smokeParticles: [],
+        interaction: {},
+        nowMs: Date.now()
+      });
+    });
+  }
+
+  function closeReplayModal() {
+    replayModalBackdrop.classList.remove('open');
+  }
+
+  btnCheckOrSubmit.addEventListener('click', () => {
+    AudioFX.unlock();
+    openReportModal(mode === 'exam');
+  });
+  btnContinuePractice.addEventListener('click', closeReportModal);
+  btnBackToPractice.addEventListener('click', () => initSession('practice'));
+  btnRetryExam.addEventListener('click', () => initSession('exam'));
+  btnCloseReplay.addEventListener('click', closeReplayModal);
+  replayModalBackdrop.addEventListener('click', (e) => {
+    if (e.target === replayModalBackdrop) closeReplayModal();
+  });
+
+  btnModePractice.addEventListener('click', () => {
+    if (mode !== 'practice') initSession('practice');
+  });
+  btnModeExam.addEventListener('click', () => {
+    initSession('exam');
+  });
+
+  btnMute.addEventListener('click', () => {
+    const next = !AudioFX.isMuted();
+    AudioFX.setMuted(next);
+    btnMute.textContent = next ? '🔇' : '🔊';
+  });
+
+  // ==================== 烟雾与指针阻尼主动画循环 ====================
+  function spawnSmoke(worldX, worldY, count, darkTone) {
+    for (let i = 0; i < count; i++) {
+      smokeParticles.push({
+        x: worldX + (Math.random() - 0.5) * 28,
+        y: worldY + (Math.random() - 0.5) * 14,
+        vx: (Math.random() - 0.5) * 18,
+        vy: -26 - Math.random() * 28,
+        r: 8 + Math.random() * 10,
+        alpha: 0.58 + Math.random() * 0.2,
+        tone: darkTone ? 95 : 195
+      });
+    }
+  }
+
+  function stepNeedle(meterId, dtSec, dtMs, meterSolve) {
+    const st = needles[meterId];
+    const comp = components[meterId];
+    if (comp.burned) {
+      st.pos = 0;
+      st.vel = 0;
+      st.burnAccumMs = 0;
+      return;
+    }
+
+    // 超 1.5 倍满偏持续 > 1s 烧表判定
+    if (meterSolve && meterSolve.isBurnHazard) {
+      st.burnAccumMs += dtMs;
+      if (st.burnAccumMs >= Solver.CONSTANTS.BURN_DURATION_MS) {
+        comp.burned = true;
+        st.burnAccumMs = 0;
+        st.pos = 0;
+        st.vel = 0;
+        AudioFX.playSmokeSizzle(true);
+        vibrate(60);
+        spawnSmoke(comp.x, comp.y - 25, 16, true);
+        scorer.recordMeterBurn(meterId, createSceneSnapshot());
+        renderDrawer();
+        recomputeCircuit(false);
+        return;
+      }
+    } else {
+      st.burnAccumMs = 0;
+    }
+
+    // 二阶欠阻尼弹簧物理
+    const wn = 18.0;
+    const zeta = 0.48;
+    const targetClamped = Math.max(-0.08, Math.min(1.06, st.target));
+    const acc = wn * wn * (targetClamped - st.pos) - 2 * zeta * wn * st.vel;
+    st.vel += acc * dtSec;
+    st.pos += st.vel * dtSec;
+
+    // 限位柱撞击（发出咔哒声）
+    if (st.pos <= -0.075) {
+      st.pos = -0.08;
+      st.vel = 0;
+      if (meterSolve && meterSolve.isReversed && !st.slammedLeft) {
+        st.slammedLeft = true;
+        AudioFX.playNeedleSlam();
+      }
+    } else if (st.pos >= 1.055) {
+      st.pos = 1.06;
+      st.vel = 0;
+      if (meterSolve && meterSolve.isOverRange && !st.slammedRight) {
+        st.slammedRight = true;
+        AudioFX.playNeedleSlam();
+      }
+    }
+  }
+
+  function resizeBenchCanvas() {
+    const rect = benchCanvas.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return;
+    benchCssW = rect.width;
+    benchCssH = rect.height;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    benchCanvas.width = Math.round(benchCssW * dpr);
+    benchCanvas.height = Math.round(benchCssH * dpr);
+    benchCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (openMeterId) resizeMeterCanvas();
+  }
+
+  window.addEventListener('resize', resizeBenchCanvas);
+  window.addEventListener('orientationchange', () => setTimeout(resizeBenchCanvas, 120));
+
+  let prevFrameMs = performance.now();
+  function animLoop(nowMs) {
+    const dtMs = Math.min(50, Math.max(4, nowMs - prevFrameMs));
+    const dtSec = dtMs / 1000;
+    prevFrameMs = nowMs;
+
+    // 1. 更新指针动力学与烧表计时
+    if (lastSolve) {
+      stepNeedle('ammeter', dtSec, dtMs, lastSolve.ammeter);
+      stepNeedle('voltmeter', dtSec, dtMs, lastSolve.voltmeter);
+
+      // 短路持续冒烟与滋滋声
+      if (lastSolve.battery.isShortCircuit && components.battery.placed) {
+        if (Math.random() < 0.35) {
+          spawnSmoke(components.battery.x, components.battery.y - 30, 1, false);
+        }
+        if (nowMs - lastShortSizzleMs > 650) {
+          lastShortSizzleMs = nowMs;
+          AudioFX.playSmokeSizzle(false);
+        }
+      }
+    }
+
+    // 2. 更新长按拆线进度环
+    if (interaction.longPressWireId) {
+      interaction.longPressProgress = (nowMs - wireLongPressStartMs) / WIRE_LONGPRESS_MS;
+    }
+
+    // 3. 更新烟雾粒子
+    for (let i = smokeParticles.length - 1; i >= 0; i--) {
+      const pt = smokeParticles[i];
+      pt.x += pt.vx * dtSec;
+      pt.y += pt.vy * dtSec;
+      pt.r += 16 * dtSec;
+      pt.alpha -= 0.42 * dtSec;
+      if (pt.alpha <= 0) smokeParticles.splice(i, 1);
+    }
+
+    // 计算当前显示偏转（超量程顶住右端时抖动）
+    const ammJitter = (lastSolve && lastSolve.ammeter.isOverRange && !components.ammeter.burned)
+      ? Math.sin(nowMs * 0.065) * 0.014
+      : 0;
+    const voltJitter = (lastSolve && lastSolve.voltmeter.isOverRange && !components.voltmeter.burned)
+      ? Math.sin(nowMs * 0.065 + 1.2) * 0.014
+      : 0;
+
+    // 4. 渲染主实验台
+    lastRenderInfo = Renderer.renderWorkbench(benchCtx, benchCssW, benchCssH, {
+      components,
+      wires,
+      needleRatios: {
+        ammeter: needles.ammeter.pos + ammJitter,
+        voltmeter: needles.voltmeter.pos + voltJitter
+      },
+      isShortCircuit: !!(lastSolve && lastSolve.battery.isShortCircuit),
+      overheatedWireIds: lastSolve ? lastSolve.wires.overheatedIds : [],
+      smokeParticles,
+      interaction,
+      nowMs
+    });
+
+    // 5. 若打开了读数大表盘弹窗，实时同步渲染
+    if (openMeterId) {
+      const rect = meterCanvas.getBoundingClientRect();
+      if (rect.width > 0 && rect.height > 0) {
+        const isAmm = openMeterId === 'ammeter';
+        const mSolve = lastSolve ? (isAmm ? lastSolve.ammeter : lastSolve.voltmeter) : null;
+        const jitter = isAmm ? ammJitter : voltJitter;
+        const res = Renderer.renderMeterModal(meterCtx, rect.width, rect.height, {
+          type: openMeterId,
+          needleRatio: needles[openMeterId].pos + jitter,
+          burned: components[openMeterId].burned,
+          zeroOffsetDivs: components[openMeterId].zeroOffsetDivs,
+          draggingScrew: !!screwDragState,
+          activeRange: mSolve && mSolve.validWiring ? mSolve.range : null
+        });
+        meterScrewCenter = res.screwCenter;
+      }
+    }
+
+    requestAnimationFrame(animLoop);
+  }
+
+  // ==================== 暴露轻量测试与诊断接口（不干扰正常使用） ====================
+  window.__physicsLab = {
+    getState: () => ({
+      mode,
+      examRemainingSec,
+      rxInfo,
+      components,
+      wires,
+      lastSolve,
+      tf: lastRenderInfo.tf,
+      worldToScreen: (wx, wy) => Renderer.worldToScreen(wx, wy, lastRenderInfo.tf),
+      getTerminalScreenPos: (compId, termId) => {
+        const p = Renderer.getTerminalWorldPos(components[compId], termId);
+        if (!p) return null;
+        const rect = benchCanvas.getBoundingClientRect();
+        const sp = Renderer.worldToScreen(p.x, p.y, lastRenderInfo.tf);
+        return { x: rect.left + sp.x, y: rect.top + sp.y };
+      }
+    }),
+    initSession,
+    placeComponent,
+    connectWire,
+    removeWire,
+    triggerSwitchClose,
+    triggerSwitchOpen,
+    openMeterModal,
+    closeMeterModal,
+    openReportModal,
+    runTidyUp,
+    setZeroOffset: (meterId, divs) => {
+      components[meterId].zeroOffsetDivs = divs;
+      recomputeCircuit(false);
+      needles[meterId].pos = needles[meterId].target;
+    },
+    setSliderPos: (p) => {
+      components.rheostat.sliderPos = Math.max(0, Math.min(1, p));
+      recomputeCircuit(true);
+      scorer.recordSliderMove(components.rheostat.sliderPos, createSceneSnapshot());
+    },
+    evaluate: () => scorer.evaluate({
+      remainingWireCount: wires.length,
+      remainingBenchCompCount: COMP_ORDER.filter((id) => components[id].placed).length,
+      snapshot: createSceneSnapshot()
+    })
+  };
+
+  // ==================== 启动 ====================
+  resizeBenchCanvas();
+  initSession('practice');
+  requestAnimationFrame(animLoop);
+})();
+
+  </script>
+</body>
+</html>
