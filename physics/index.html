@@ -1248,6 +1248,27 @@ html[data-skin] .fake-landscape .zoom-ctrl{bottom:3px}
 .density .record-input{max-width:86px}
 @media(prefers-reduced-motion:reduce){#hall section button{animation:none;transition:none}}
 
+#hall{gap:2.5vmin}
+#hall section{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2.7vmin 2vmin}
+#hall section button{width:100%;gap:.6vmin;padding:1vmin .4vmin}
+#hall section svg{height:15vmin}
+#hall strong{font-size:clamp(10px,3vmin,23px)}
+#hall b{font-size:4vmin}
+#hall section button:nth-child(n+5) svg{--tone:var(--sun)}
+:is(.density,.lens,.friction,.lever,.buoyancy) #drawerList{display:flex;flex-direction:column;gap:6px;padding:8px}
+:is(.density,.lens,.friction,.lever,.buoyancy) #drawerList .btn{min-height:44px;font-size:14px;justify-content:center}
+:is(.lens,.friction,.lever,.buoyancy) .record-table td{white-space:normal;padding:12px 3px;font-size:14px}
+:is(.lens,.friction,.lever,.buoyancy) #d_save{background:var(--sun);color:#172139}
+:is(.density,.lens,.friction,.lever,.buoyancy) .drawer-header{justify-content:center;font-size:14px;padding:10px}
+:is(.density,.lens,.friction,.lever,.buoyancy) .bench-wrap canvas{cursor:grab}
+:is(.density,.lens,.friction,.lever,.buoyancy) .bench-wrap canvas:active{cursor:grabbing}
+
+.friction .demo-mode #drawerList{gap:3px;padding:3px}
+.friction .demo-mode .drawer-header{padding:4px}
+#hall section button:nth-child(6) svg{--tone:var(--blue)}
+#hall section button:nth-child(7) svg{--tone:var(--red)}
+#hall section button:nth-child(8) svg{--tone:var(--mint)}
+
   </style>
 </head>
 <body>
@@ -5136,7 +5157,7 @@ html[data-skin] .fake-landscape .zoom-ctrl{bottom:3px}
     ctx.translate(tf.offsetX, tf.offsetY);
     ctx.scale(tf.scale, tf.scale);
 
-    if(scene.density){Lab.balance(ctx,scene.density,scene.focusWidth?scene.density.focus||'mass':null);ctx.restore();return {tf,fit,wireCurves:[]}}
+    if(scene.density){(Lab.active.draw||Lab.balance).call(Lab,ctx,scene.density,scene.focusWidth?scene.density.focus||'mass':null);ctx.restore();return {tf,fit,wireCurves:[]}}
     // 0. 拖动器材时的轻对齐辅助虚线
     if (interaction.alignGuides) {
       ctx.save();
@@ -5599,7 +5620,7 @@ window.Lab = {
       <strong>${exp.name}</strong><span>${exp.level} · ${score?'最佳 '+score+' 分':'未挑战'}</span>
       <b>${'★'.repeat(n)}<em>${'★'.repeat(3-n)}</em></b></button>`;
     }).join('');
-    hall.innerHTML=`<header>口袋实验考场 <button class="themeBtn"></button><span>★ ${stars} / 12</span></header><section>${cards}</section><footer>通用评分，待宁夏老师校准　·　高频标记供选练参考</footer>`;
+    hall.innerHTML=`<header>口袋实验考场 <button class="themeBtn"></button><span>★ ${stars} / ${this.experiments.length*3}</span></header><section>${cards}</section><footer>通用评分，待宁夏老师校准　·　高频标记供选练参考</footer>`;
     Lab.initTheme();
     hall.querySelectorAll('section button').forEach((b,i)=>b.onclick=()=>{
       const audio=PhysicsLab.Audio;
@@ -5670,32 +5691,19 @@ window.Lab = {
 // 三套实验室共用一套器材几何，保持热区、指针与刻度重合。
 Lab.balance=function(c,s,focus){
   const {box,line,text,dot}=this.pen(c),{ink,blue,mint,sun,paper,red}=this.t;
-  const {diff,volume,visible}=this.active.read(s),tilt=Math.max(-1,Math.min(1,diff*1.4));
+  const {diff,volume}=this.active.read(s),tilt=this.active.tilt(s);
   if(focus!=='volume'){
-  box(36,315,548,48,blue);box(277,153,66,163,mint);
-  box(218,46,184,90,paper);
+  box(185,278,240,15,blue);box(277,153,66,123,mint);
+  box(218,46,184,66,paper);
   for(let i=-5;i<=5;i++)line(310+i*15,60,310+i*15,i?76:84,ink,i?2:4);
   line(310,161,310-tilt*75,66,'#e63946',5);
-  text(Math.abs(diff)<.01?'平衡':diff>0?'左重':'右重',362,121,18);
+  text(Math.abs(diff)<.01?'平衡':diff>0?'左重':'右重',310,32,20);
   const y1=163+tilt*22,y2=163-tilt*22;
-  line(104,y1,516,y2,ink,10);dot(310,163,10,sun);
-  box(524+4*s.nut,y2-13,22,26,sun,4);
-  for(const [x,y] of [[104,y1],[516,y2]]){
-    line(x,y,x,y-36,ink,7);box(x-72,y-44,144,14,paper,7);
+  line(104,y1,475,y2,ink,10);dot(310,163,10,sun);
+  line(475,y2,580,y2);box(525+6*s.nut,y2-16,36,32,sun,4);
+  for(const [x,y] of [[104,y1],[475,y2]]){
+    line(x,y,x,y-36,ink,7);box(x-(x===475?135:72),y-44,x===475?270:144,14,paper,7);
   }
-  if(s.sample==='rock'){
-    const x=104,y=y1-72;
-    dot(x,y,26,'#a3aabe');if(s.wet)text('湿',x,y+6,17,'#004e90');
-  }
-  if(s.sample==='cup'){
-    box(64,y1-116,80,71,paper,5);
-    c.fillStyle=blue;c.fillRect(68,y1-(s.pour?70:104),72,s.pour?21:55);
-    text('盐水',104,y1-55,17,'#203350');
-  }
-  s.weights.forEach((w,i)=>{
-    const x=516+(i-(s.weights.length-1)/2)*35;
-    box(x-9,y2-88,18,13,sun,4);box(x-16,y2-77,32,32,sun,4);text(w,x,y2-54,17,'#182440');
-  });
   box(78,218,464,80,paper,7);
   for(let i=0;i<=25;i++){
     const x=102+16*i;
@@ -5703,13 +5711,36 @@ Lab.balance=function(c,s,focus){
     if(i%5===0)text(i/5,x,280,21);
   }
   text('克',525,280,17);box(102+s.rider*16,213,13,45,red,1);
-  text('拖游码 · 每格 0.2 克 · 读左缘',310,346,20,'#172139');
-  text('左盘放物体，右盘放砝码',310,399,19);
+  box(232,305,391,90,mint);
+  for(const x of [273,351,429,507,585])dot(x,350,31,paper);
+  text('左盘 · 放样品',104,32,19);
+  text('右盘 · 放砝码',478,32,19);
+  text('↔ 螺母',575,217,16);
+  box(137,178,277,30,paper,6);text('游码读左缘 · 每格 0.2 克',275,200,17);
+  }
+  const a=this.active.points(s),drag=s.drag;
+  function item(k,x,y){
+    if(k==='rock'){
+      dot(x,y,30,'#a3aabe');text(s.wet?'湿':'石块',x,y+6,17,'#172139');
+    }else if(k==='cup'){
+      c.save();c.translate(x,y);
+      if(drag?.pouring){line(35,-30,60,100,blue,6);c.rotate(.9)}
+      box(-37,-39,74,76,paper,5);
+      const h=58*(1-(s.poured||0)/30);
+      c.fillStyle=blue;c.fillRect(-34,34-h,68,h);
+      text('盐水',0,19,18,h>35?'#253355':ink);c.restore();
+    }else{
+      box(x-13,y-31,26,18,sun,4);box(x-28,y-17,56,44,sun,6);
+      text(Number(k.slice(1)),x,y+13,22,'#182440');
+      if(s.tool&&drag?.k===k)for(const f of [-1,1])line(x+f*17,y-20,x+46,y-95,ink,6);
+    }
+  }
+  for(const k of ['cup','rock','w50','w20','w10','w5','w010']){
+    if(k!==drag?.k&&(!focus||(focus==='volume')===(s.dip&&k==='rock')))item(k,...a[k]);
   }
   if(focus==='mass')return;
-  c.translate(65,0);
-  if(s.dip)dot(763,342,26,'#a3aabe');
-  const y=370-volume*6,eye=370-visible*6;
+  c.save();c.translate(65,0);
+  const y=370-volume*6;
   c.fillStyle='#45beed77';c.beginPath();c.moveTo(714,y-9);c.quadraticCurveTo(763,y+9,812,y-9);c.lineTo(812,370);c.lineTo(714,370);c.fill();
   c.strokeStyle=ink;c.beginPath();c.moveTo(714,y-9);c.quadraticCurveTo(763,y+9,812,y-9);c.stroke();
   for(const x of [714,812])line(x,48,x,370);
@@ -5720,10 +5751,14 @@ Lab.balance=function(c,s,focus){
   }
   text(s.pour?'盐水 / 毫升':'水 / 毫升',763,414,19);
   // 视线穿过凹液面最低处，并与近侧刻度线相交。
-  const eyeY=y+(eye-y)*147/49;
-  dot(610,eyeY,16,paper);dot(616,eyeY,6,ink);
-  c.setLineDash([6,4]);line(616,eyeY,763,y,'#ed4550',2);c.setLineDash([]);
-  text(['仰视','平视','俯视'][s.eye+1],613,eyeY+39,18);
+  const eyeY=a.eye[1];
+  dot(600,eyeY,23,paper);dot(606,eyeY,10,ink);
+  c.setLineDash([6,4]);line(600,eyeY,763,y,'#ed4550',2);c.setLineDash([]);
+  text((s.eye>0?'俯视':s.eye<0?'仰视':'平视')+' ↕',600,eyeY+(eyeY>350?-34:49),19);
+  c.restore();
+  if(drag)item(drag.k,drag.x,drag.y);
+  if(drag?.pouring)text('已倒 '+(s.poured||0)+' 毫升',826,31,20);
+  if(s.spill&&!s.pour&&!s.refs[1])text('溅水了，取出后重测',782,28,19);
 };
 Object.assign(Lab,{
   themes:[
@@ -5755,7 +5790,11 @@ Object.assign(Lab,{
       '<g transform="rotate(-12 90 65)"><rect x="38" y="24" width="104" height="91" rx="18" fill="var(--blue)"/><path d="M48 81V38H132V81Z" fill="white"/><path d="M59 61Q90 29 121 61M90 71L110 45" fill="none" stroke="#2b2d42"/><circle cx="90" cy="72" r="5" fill="#2b2d42"/><circle cx="64" cy="98" r="8" fill="#222"/><circle cx="115" cy="98" r="8" fill="#ff5555"/></g>',
       '<path d="M71 89C71 74 50 72 50 51A40 40 0 1 1 130 51C130 72 109 74 109 89Z" fill="#ffe66d"/><path d="M81 89L74 49L90 64L106 49L99 89M30 54H17M150 54H163M37 21L26 13M143 21L154 13" fill="none" stroke="#b8571a"/><rect x="70" y="89" width="40" height="25" rx="8" fill="#8da3c2"/><path d="M70 102H110M80 117H100"/>',
       '<rect x="32" y="16" width="116" height="100" rx="16" fill="var(--mint)"/><path d="M50 32V96H132M59 84L89 66L125 38" stroke="#25305b" fill="none"/><g fill="var(--red)"><circle cx="59" cy="84" r="7"/><circle cx="89" cy="66" r="7"/><circle cx="125" cy="38" r="7"/></g>',
-      '<path d="M24 110H154M37 53L80 32L121 53M80 32V106" fill="none"/><path d="M21 56H61Q41 89 21 56M99 56H139Q119 89 99 56M57 110L80 79L103 110Z" fill="var(--sun)"/><path d="M128 18H158V99H128Z" fill="white"/><path d="M128 52Q143 59 158 52V99H128Z" fill="#4cc9f0"/><path d="M128 33H140M128 46H139M128 66H140M128 80H139"/>'
+      '<path d="M24 110H154M37 53L80 32L121 53M80 32V106" fill="none"/><path d="M21 56H61Q41 89 21 56M99 56H139Q119 89 99 56M57 110L80 79L103 110Z" fill="var(--sun)"/><path d="M128 18H158V99H128Z" fill="white"/><path d="M128 52Q143 59 158 52V99H128Z" fill="#4cc9f0"/><path d="M128 33H140M128 46H139M128 66H140M128 80H139"/>',
+      '<ellipse cx="92" cy="64" rx="13" ry="48" fill="var(--blue)"/><path d="M30 110H154M92 65V110M40 47L145 89M40 47H92L145 89" fill="none"/><path d="M29 110V63H49V110Z" fill="var(--red)"/><path d="M40 26Q18 60 40 60Q60 60 40 26" fill="orange"/>',
+      '<path d="M90 55L65 111H115Z" fill="var(--mint)"/><path d="M17 48H163V61H17Z" fill="var(--sun)"/><path d="M35 62V94M143 62V94"/><g fill="var(--red)"><rect x="19" y="81" width="32" height="26" rx="6"/><rect x="127" y="81" width="32" height="26" rx="6"/></g>',
+      '<rect x="15" y="95" width="150" height="17" rx="7" fill="var(--mint)"/><rect x="26" y="44" width="58" height="50" rx="7" fill="var(--sun)"/><path d="M84 69H165"/><rect x="95" y="58" width="59" height="22" rx="7" fill="var(--blue)"/><path d="M101 35H149L136 22M149 35L136 47" fill="none"/>',
+      '<path d="M29 40V110H151V40" fill="none"/><path d="M29 62Q58 52 88 62T151 62V110H29Z" fill="var(--blue)"/><path d="M90 14V84"/><rect x="79" y="14" width="22" height="39" rx="8" fill="var(--mint)"/><rect x="71" y="73" width="38" height="30" rx="5" fill="var(--sun)"/>'
     ];
     return '<svg viewBox="0 0 180 135" stroke="var(--ink)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="90" cy="119" rx="65" ry="8" fill="var(--ink)" opacity=".14" stroke="none"/>'+drawings[i]+'</svg>';
   },
@@ -5938,10 +5977,10 @@ Lab.experiments.push({
 });
 
 /* ===== density.js ===== */
-Lab.experiments.push({
+﻿Lab.experiments.push({
   id:'density',name:'测固体和液体的密度',level:'进阶',
-  goal:'石块先称后浸，盐水先称再倒，点「记质量」「记体积」填表',
-  reveal:'石块 32.4 ÷ (42 − 30) = 2.70，盐水 (63.2 − 39.2) ÷ 20 = 1.20（克/厘米³）',
+  goal:'左右拖游码和螺母 · 石块慢放入水 · 烧杯悬停筒口倒盐水',
+  reveal:'石块 32.4 ÷ (42 − 30) = 2.70，盐水质量差 ÷ 倒出体积 = 1.20（克/厘米³）',
   hints:{
     zero:{brief:'调平前先把游码归零',detail:'空盘、游码左缘对准零刻度，再调螺母使指针指中央。'},
     nut:{brief:'称量中不能调螺母',detail:'取下物体和砝码后重新调平，称量时只动砝码和游码。'},
@@ -5953,7 +5992,95 @@ Lab.experiments.push({
     reading_off:{brief:'再核对刻度和计算',detail:'游码读左缘，量筒读凹液面最低点。密度等于质量除以体积。'}
   },
   fields:['石块质量 / 克','水 / 毫升','水和石块 / 毫升','整杯质量 / 克','剩余质量 / 克','盐水 / 毫升','石块密度 / (克/厘米³)','盐水密度 / (克/厘米³)'],
-  controls:{zero:'游码归零',tool:'改用镊子',left:'螺母 ←',right:'螺母 →',rock:'称石块',cup:'称盐水杯',w50:'50 克',w20:'20 克',w10:'10 克',w5:'5 克',minus:'游码 −',plus:'游码 ＋',mass:'记质量',clear:'清空两盘',dip:'浸没石块',pour:'倒出盐水',eye:'视线',volume:'记体积'},
+  controls:{tool:'镊子',mass:'记质量',volume:'记体积'},
+  points(s){
+    const t=this.tilt(s), y=90-22*t;
+    const a={rider:[108+s.rider*16,235],nut:[543+s.nut*6,170-22*t],
+      rock:s.dip?[828,338]:s.sample==='rock'?[104,90+22*t]:[68,350],
+      cup:s.sample==='cup'?[104,82+22*t]:[174,350],
+      eye:[665,370-this.read(s).volume*6-s.eye*40]};
+    [50,20,10,5,'010'].forEach((w,i)=>{
+      const j=s.weights.indexOf(w);
+      a['w'+w]=j<0?[273+i*78,350]:[475+(j-(s.weights.length-1)/2)*74,y];
+    });
+    return a;
+  },
+  tilt(s){return s.needle??Math.max(-1,Math.min(1,this.read(s).diff*1.4))},
+  tick(s,dt,reduced){
+    const target=Math.max(-1,Math.min(1,this.read(s).diff*1.4));
+    let moving=false;
+    if(reduced||s.needle==null){s.needle=target;s.speed=0}
+    else{
+      dt=Math.min(dt,.032);
+      s.speed+=((target-s.needle)*320-s.speed*19)*dt;
+      s.needle+=s.speed*dt;
+      moving=Math.abs(s.needle-target)+Math.abs(s.speed)>.002;
+      if(!moving){s.needle=target;s.speed=0}
+    }
+    if(s.drag?.pouring){
+      s.drag.ms+=dt*1000;
+      this.transfer(s,Math.min(30,Math.floor(s.drag.ms/120)));
+      moving=s.poured<30;
+    }
+    return moving;
+  },
+  transfer(s,n){
+    if(n>0&&s.poured!==n){
+      s.eye=Math.max(-1,Math.min(1,s.eye+(this.read(s).volume-n)*.15));
+      s.pour=true;s.poured=n;s.refs[4]=s.refs[5]=0;
+      if(s.sample==='cup')s.sample='';
+    }
+  },
+  move(s,d,x,y,ms){
+    const k=d.key;
+    s.tidy=false;
+    if(k==='eye'){
+      const e=d.before.eye-(y-d.y)/40;
+      s.eye=Math.abs(e)<.13?0:Math.max(-1,Math.min(1,e));
+    }else if(k==='rider')s.rider=Math.max(0,Math.min(25,d.before.rider+Math.round((x-d.x)/16)));
+    else if(k==='nut'){
+      const goal=Math.max(-6,Math.min(6,d.before.nut+Math.round((x-d.x)/20)));
+      let hint;
+      while(s.nut!==goal)hint=this.act(s,s.nut<goal?'right':'left').hint;
+      return hint;
+    }else{
+      const pouring=k==='cup'&&x>735&&y<235&&!s.dip&&s.refs[3]&&(!d.before.pour||d.before.poured<30);
+      s.drag={k,x,y,pouring,ms:s.drag?.ms||((s.poured||0)*120)};
+      if(k==='rock'&&x>747)d.enter??=ms;
+    }
+  },
+  release(s,d,x,y,ms){
+    const k=d.key,drag=s.drag;
+    delete s.drag;
+    if(!drag)return;
+    if(k.startsWith('w')){
+      if(!s.tool&&Math.hypot(x-d.x,y-d.y)>5)s.fault.hand=true;
+      if((x>285&&x<635&&y<207&&!s.weights.includes(k==='w010'?'010':+k.slice(1)))||
+        (y>286&&s.weights.includes(k==='w010'?'010':+k.slice(1))))return this.act(s,k).hint;
+    }else if(x<220&&y<204)return this.act(s,k).hint;
+    else if(x>735){
+      if(k==='cup')return drag.pouring?undefined:'order';
+      if(!s.dip){
+        if(s.pour)return 'order';
+        if(!s.spill&&(d.enter==null||ms-d.enter<310)){s.spill=2;s.refs[1]=0}
+        return this.act(s,'dip').hint;
+      }
+    }else if(y>275){
+      if(k==='rock'&&s.dip)this.act(s,'dip');
+      if(s.sample===k)s.sample='';
+    }
+  },
+  gesture(s,k){
+    const a=this.points(s);
+    if(k==='zero'||k.startsWith('slide'))return ['rider',108+16*(+k.slice(5)||0),235];
+    if(k==='right')return ['nut',a.nut[0]+20,a.nut[1]];
+    if(k==='dip')return ['rock',s.dip?68:828,s.dip?350:180];
+    if(k==='pour')return ['cup',770,90];
+    if(k==='level')return ['eye',665,370-this.read(s).volume*6];
+    if(k.startsWith('back'))return [k.slice(4),k==='backcup'?174:68,350];
+    if(k.startsWith('w'))return [k,475,s.weights.includes(k==='w010'?'010':+k.slice(1))?350:90];
+    if(k==='rock'||k==='cup')return [k,104,90];
+  },
   setup(){
     document.querySelector('.drawer-header').textContent='天平与量筒';
     document.querySelector('.avg-row').hidden=true;
@@ -5961,17 +6088,17 @@ Lab.experiments.push({
     document.querySelector('.data-panel-body > div span').textContent='按刻度手填，密度保留两位小数';
   },
   create(){
-    const s={rider:5,nut:-2,weights:[],sample:'',eye:0,wet:false,dip:false,pour:false,refs:[],values:[],fault:{},balanced:false,tidy:false};
+    const s={rider:5,nut:-2,weights:[],sample:'',eye:0,wet:false,dip:false,pour:false,poured:0,refs:[],values:[],fault:{},balanced:false,tidy:false};
     return {s,evaluate:()=>this.grade(s),observeCircuitResult(){}};
   },
   read(s){
     const solidVolume=12,solidDensity=2.7,brineDensity=1.2,beaker=27.2;
-    const poured=s.pour?20:0;
+    const poured=s.poured??(s.pour?20:0);
     const dry=+(solidVolume*solidDensity).toFixed(1);
     const load=s.sample==='rock'?dry+(s.wet?0.4:0):s.sample==='cup'?beaker+(30-poured)*brineDensity:0;
-    const mass=s.weights.reduce((a,b)=>a+b,0)+s.rider/5;
+    const mass=s.weights.reduce((a,b)=>a+Number(b),0)+s.rider/5;
     const diff=+(load-mass-s.nut*.2).toFixed(2);
-    const volume=s.pour?poured:30+(s.dip?solidVolume:0);
+    const volume=s.pour?poured:30-(s.spill||0)+(s.dip?solidVolume:0);
     return {load,mass,diff,volume,visible:volume+s.eye*2};
   },
   act(s,key){
@@ -5979,6 +6106,9 @@ Lab.experiments.push({
     let hint;
     s.tidy=false;
     const fault=k=>{s.fault[k]=true;hint=k};
+    if(key.startsWith('slide'))s.rider=+key.slice(5);
+    if(key.startsWith('back'))s.sample='';
+    if(key==='level')s.eye=0;
     if(key==='zero')s.rider=0;
     if(key==='tool')s.tool=!s.tool;
     if(key==='left'||key==='right'){
@@ -5989,12 +6119,12 @@ Lab.experiments.push({
     }
     if(key==='rock'||key==='cup'){
       if(!s.balanced)fault('zero');
-      if(key==='rock'&&s.dip)s.dip=false;
+      if(key==='rock'&&s.dip){s.dip=false;s.eye=0}
       s.sample=key;
     }
     if(key.startsWith('w')){
       if(!s.tool)fault('hand');
-      const w=+key.slice(1);
+      const w=key==='w010'?'010':+key.slice(1);
       if(s.weights.includes(w))s.weights=s.weights.filter(x=>x!==w);else s.weights.push(w);
     }
     if(key==='minus'||key==='plus')s.rider=Math.max(0,Math.min(25,s.rider+(key==='plus'?1:-1)));
@@ -6014,11 +6144,11 @@ Lab.experiments.push({
       if(s.pour)return {hint:'order'};
       if(!s.refs[0])fault('wet');
       if(s.sample==='rock')s.sample='';
-      s.dip=!s.dip;s.wet=true;
+      s.eye=Math.min(1,Math.max(-1,s.eye+(s.dip?1:-1)));s.dip=!s.dip;s.wet=true;
     }
     if(key==='pour'){
       if(s.dip||!s.refs[3]||s.pour)return {hint:'order'};
-      s.sample='';s.pour=true;
+      this.transfer(s,20);s.eye=1;
     }
     if(key==='eye')s.eye=s.eye===0?1:s.eye===1?-1:0;
     if(key==='volume'){
@@ -6052,22 +6182,372 @@ Lab.experiments.push({
       step('指针偏左，向右调平衡螺母至指针居中','right','right'),
       step('选镊子，把干石块放在左盘','tool','rock'),
       step('右盘先放大砝码，再放小砝码','w20','w10'),
-      step('游码每格 0.2 克，移到 2.4 克',...Array(12).fill('plus')),
+      step('游码每格 0.2 克，移到 2.4 克','slide12'),
       step('平衡后读数，石块质量为 30 + 2.4 克','mass'),
-      step('清盘，平视凹液面最低点，记初始水量','clear','volume'),
-      step('石块完全浸没，体积等于两次读数之差','dip','volume'),
-      step('取出石块，称盐水和烧杯的总质量','dip','cup','w50','w10'),
-      step('移动游码，直到指针居中',...Array(16).fill('plus')),
-      step('读出整杯质量，再清空两盘','mass','clear'),
-      step('倒掉量筒中的水，倒入部分盐水并平视读数','pour','volume'),
+      step('清盘，平视凹液面最低点，记初始水量','backrock','w20','w10','zero','level','volume'),
+      step('石块完全浸没，体积等于两次读数之差','dip','level','volume'),
+      step('取出石块，称盐水和烧杯的总质量','dip','level','cup','w50','w10'),
+      step('移动游码，直到指针居中','slide16'),
+      step('读出整杯质量，再清空两盘','mass','backcup','w50','w10','zero'),
+      step('倒掉量筒中的水，倒入部分盐水并平视读数','pour','level','volume'),
       step('称剩余盐水和烧杯，避免杯壁残留造成偏差','cup','w20','w10','w5'),
-      step('游码左缘对准 4.2 克',...Array(21).fill('plus')),
+      step('游码左缘对准 4.2 克','slide21'),
       step('记余量，质量差就是倒出的盐水质量','mass'),
       step('用质量除以体积，分别算出两种密度','calculate'),
       step('砝码回盒，游码归零，整理器材','tidy')
     ];
   }
 });
+
+
+/* ===== inquiry.js ===== */
+﻿// 探究实验共用记录、评分与示范。器材坐标使用 960 × 480 台面单位。
+(()=>{
+const clamp=(n,l,h)=>Math.min(h,Math.max(l,n)),fixed=n=>+n.toFixed(2);
+const step=(caption,...keys)=>({caption,actions:keys.map(key=>({type:'density',key}))});
+const hint=(brief,detail)=>({brief,detail});
+function register(exp){
+  Lab.experiments.push({
+    bench:true,
+    setup(){
+      document.querySelector('.drawer-header').textContent=exp.level;
+      for(const selector of ['.avg-row','.record-table thead','.numpad'])document.querySelector(selector).hidden=true;
+    },
+    create(){
+      const s={...exp.initial,rows:[],fault:{},tidy:false};
+      return {s,evaluate:()=>this.grade(s),observeCircuitResult(){}};
+    },
+    act(s,k){
+      if(k==='tidy'){Object.assign(s,exp.initial);s.tidy=true;return {}}
+      s.tidy=false;
+      if(k==='save'){
+        const r=this.read(s),error=this.validate(s,r);
+        if(error){s.fault[error]=true;return {hint:error}}
+        s.rows.push(r);
+        return {};
+      }
+      if(Object.hasOwn(exp.controls,k))this.choose(s,k);
+      else{
+        const [key,x,y]=this.gesture(s,k),[X,Y]=this.points(s)[key];
+        const d={key,x:X,y:Y,before:{...s},time:0};
+        for(let i=1;i<=20;i++)this.move(s,d,X+(x-X)*i/20,Y+(y-Y)*i/20,70*i);
+        this.release(s,d,x,y,1400);
+      }
+      return {};
+    },
+    grade(s){
+      const checks=this.checks(s.rows,s.fault);
+      checks.push(['整理器材',s.tidy&&s.rows.length,'记录后整理器材']);
+      return Lab.report(checks.map(([title,ok,reason])=>Lab.item(title,ok,reason||title)));
+    },
+    release(s){s.tidy=false;delete s.drag},
+    ...exp,controls:{...exp.controls,save:'记一组'}
+  });
+}
+function badge(c,x,y,w,label,fill=Lab.t.paper){
+  const {box,text}=Lab.pen(c);
+  box(x-w/2,y-22,w,44,fill);text(label,x,y+7,20,fill===Lab.t.paper?Lab.t.ink:'#172139');
+}
+function spring(c,x,y,length,force,angle=0){
+  const {line,box,dot}=Lab.pen(c),{ink,mint,red,paper}=Lab.t;
+  c.save();c.translate(x,y);c.rotate(angle);
+  line(0,0,0,length);dot(0,0,11,paper);
+  box(-20,14,40,length-32,mint,9);
+  box(-12,22,24,length-49,paper,3);
+  const pos=22+(length-49)*clamp(force/(Lab.active.id==='lever'?20:Lab.active.id==='friction'?15:5),0,1);
+  for(let i=0;i<=12;i++)line(-11,22+i*(length-49)/12,i%2?-5:2,22+i*(length-49)/12,ink,1.5);
+  line(-11,pos,11,pos,red,5);
+  c.restore();
+}
+function flame(c,x,y,m){
+  c.save();c.translate(x,y);c.scale(m,m);
+  c.beginPath();c.moveTo(0,-31);c.bezierCurveTo(-5,-12,-27,9,-6,20);c.bezierCurveTo(26,27,11,-15,0,-31);
+  c.fillStyle='#ff762f';c.fill();c.strokeStyle='#ad3919';c.lineWidth=2;c.stroke();
+  c.fillStyle='#ffef75';c.beginPath();c.ellipse(0,9,6,12,0,0,7);c.fill();c.restore();
+}
+register({
+  id:'lens',name:'探究凸透镜成像的规律',level:'八上 · 光学',
+  goal:'上下拖到三心同高，左右移屏找清晰像 · 试试物距 30、15、8 厘米',
+  reveal:'焦距 10 厘米 · 物距大于焦距成倒立实像，小于焦距成正立放大虚像',
+  initial:{candle:10,lens:40,screen:73,cy:125,ly:190,sy:245,look:false},
+  controls:{look:'透镜观察'},
+  hints:{height:hint('三心还没同高','上下拖动，让烛焰、透镜和光屏中心在同一水平线上。'),focus:hint('屏上的像还不清晰','左右移动光屏，物距等于焦距时不能在屏上接到像。'),virtual:hint('换个观察位置','物距小于焦距时，从光屏一侧透过透镜看。')},
+  choose(s){s.look=!s.look},selected:(s,k)=>k==='look'&&s.look,
+  points:s=>({candle:[40+s.candle*9,s.cy],lens:[40+s.lens*9,s.ly],screen:[40+s.screen*9,s.sy]}),
+  move(s,d,x,y){
+    const k=d.key,b=d.before;s.tidy=false;
+    s[k]=clamp(b[k]+Math.round((x-d.x)/9),k==='candle'?2:k==='lens'?s.candle+6:s.lens+7,k==='screen'?96:k==='lens'?s.screen-7:s.lens-6);
+    const h=k[0]+'y',v=clamp(b[h]+y-d.y,122,243);
+    s[h]=[190,...['cy','sy','ly'].filter(a=>a!==h).map(a=>s[a])].find(a=>Math.abs(a-v)<9)??v;
+    s.look=false;
+  },
+  read(s){
+    const u=s.lens-s.candle,v=10*u/(u-10),m=-v/u,b=s.screen-s.lens;
+    const aligned=Math.max(s.cy,s.ly,s.sy)-Math.min(s.cy,s.ly,s.sy)<1;
+    const group=u>20?0:u>10&&u<20?1:u<10?2:3;
+    const type=u===10?'无有限像':(v<0?'正立虚像':'倒立实像')+(u===20?'等大':Math.abs(m)>1?'放大':'缩小');
+    return {u,v,m,group,aligned,look:s.look,blur:Math.abs(b-v),type,label:'物距 '+u+' 厘米 · '+type+(v>0&&isFinite(v)?' · 像距 '+fixed(v)+' 厘米':'')};
+  },
+  validate(s,r){return !r.aligned?'height':r.u<10?!r.look&&'virtual':r.blur>.51&&'focus'},
+  checks(rows,f){
+    const has=i=>rows.some(r=>r.group===i);
+    return [['三心同高',rows.length&&!f.height],['清晰时再记录',rows.some(r=>r.v>0)&&!f.focus],['物距超过两倍焦距',has(0)],['捕捉缩小实像',has(0)],['一至两倍焦距之间',has(1)],['捕捉放大实像',has(1)],['焦距以内观察',has(2)],['从另一侧看虚像',has(2)&&!f.virtual],['比较三种情况',[0,1,2].every(has)]];
+  },
+  gesture(s,k){return {align:['candle',130,190],focus:['screen',535,190],near:['candle',265,190],far:['screen',670,190],inside:['candle',328,190]}[k]},
+  steps:()=>[step('上下拖烛焰和屏，让三个中心同高','align','focus'),step('物距 30 厘米，屏距 15 厘米，得到缩小倒像','save'),step('靠近透镜，物距变为 15 厘米','near'),step('向右移屏到像距 30 厘米，像变大','far','save'),step('物距 8 厘米，屏上没有像','inside'),step('从右侧看正立放大的虚像','look','save'),step('收好光具座','tidy')],
+  draw(c,s){
+    const {box,text,line,dot}=Lab.pen(c),{ink,red,paper,blue,sun,mint}=Lab.t;
+    const {candle:[a,h],lens:[l,j],screen:[b,k]}=Lab.active.points(s),r=Lab.active.read(s);
+    line(40,j,913,j,ink,1);
+    box(26,343,906,55,paper,7);
+    for(let i=0;i<=98;i++){const x=40+i*9;line(x,345,x,i%5?354:364,ink,1.5);if(i%10===0)text(i,x,386,18)}
+    text('厘米',898,386,17);
+    for(const [x,y,col] of [[a,h,red],[l,j,blue],[b,k,mint]]){
+      line(x,y,x,334,ink,7);box(x-25,321,50,22,col,4);
+    }
+    for(const x of [l-90,l+90]){
+      if(Math.abs(b-x)>65&&Math.abs(a-x)>28){dot(x,j,5,red);text('焦点',x,j+30,16)}
+    }
+    box(a-14,h+29,28,288-h,red,5);line(a,h+12,a,h+29);flame(c,a,h,1);
+    c.beginPath();c.ellipse(l,j,19,96,0,0,7);c.fillStyle=blue+'ac';c.fill();c.stroke();
+    dot(l,j,5,paper);
+    box(b-45,k-89,90,178,'#fffdf4',7);
+    c.save();c.beginPath();c.rect(b-43,k-87,86,174);c.clip();
+    if(r.v>0&&isFinite(r.v)){
+      const y=j+(j-h)*(s.screen-s.lens)/r.u;
+      c.filter='blur('+Math.min(26,r.blur*1.7)+'px)';
+      c.globalAlpha=1/(1+r.blur*.07);
+      flame(c,b,y,r.m);
+    }
+    c.restore();line(b-44,k,b-37,k,red);line(b+37,k,b+44,k,red);
+    badge(c,170,44,280,'物距 '+r.u+' 厘米',sun);
+    badge(c,470,44,270,'焦距 10 厘米',blue);
+    badge(c,777,44,280,'屏距 '+(s.screen-s.lens)+' 厘米',mint);
+    if(s.look&&r.u<10){
+      box(597,88,303,216,paper);
+      c.save();c.beginPath();c.arc(750,178,76,0,7);c.clip();c.fillStyle='#243455';c.fill();
+      flame(c,750,182,r.m*.42);c.restore();text('从右侧看 · '+r.type,750,288,19);
+    }
+  }
+});
+
+// 每孔相距 5 厘米。滑动支点两端的配重螺母，每格等效 0.5 牛厘米。
+function beam(s){
+  const bias=s.left+s.right;
+  const m=10*s.a-(s.spring?0:5*s.b)-bias*.5;
+  const tilt=s.spring&&s.b&&m>=0?0:clamp(-m*.016,-.19,.19);
+  return {bias,m,tilt};
+}
+register({
+  id:'lever',name:'探究杠杆的平衡条件',level:'八下 · 杠杆',
+  initial:{left:-2,right:0,a:0,b:0,spring:false,angle:0,balanced:false},
+  goal:'左右拖端部螺母调平 · 拖钩码到两侧孔位 · 测力计下环可斜拉',
+  reveal:'水平平衡时，两侧力与对应力臂的乘积相等。斜拉时取垂直力臂。',
+  controls:{spring:'换测力计',straight:'竖直拉',slant:'斜拉 60°'},
+  hints:{adjust:hint('先空杆调平','把钩码拖回下方，左右拖动端部螺母使横杆水平。'),balance:hint('杠杆未平衡','两侧都要挂好。左重时，减小左臂或增大右臂。')},
+  selected:(s,k)=>k==='spring'&&s.spring,
+  choose(s,k){
+    if(k==='spring'){s.spring=!s.spring;s.angle=0}
+    else {s.spring=true;s.angle=k==='slant'?60:0}
+  },
+  points(s){
+    const {tilt}=beam(s),point=(x,y=0)=>[480+x*Math.cos(tilt),193+x*Math.sin(tilt)+y];
+    const p={left:point(-382+s.left*6),right:point(382+s.right*6),a:s.a?point(-s.a*80,66):[126,344],b:s.b?point(s.b*80,66):[808,344]};
+    if(s.spring&&s.b){
+      const angle=s.angle*Math.PI/180;
+      p.handle=point(s.b*80+126*Math.sin(angle),126*Math.cos(angle));
+      p.b=point(s.b*80);
+    }
+    return p;
+  },
+  move(s,d,x,y){
+    const k=d.key;s.tidy=false;
+    if(k==='left'||k==='right'){
+      s[k]=clamp(d.before[k]+Math.round((x-d.x)/18),-4,4);
+      if(s.a||s.b){s.fault.adjust=true;return 'adjust'}
+      s.balanced=!beam(s).bias;
+    }else if(k==='handle'){
+      s.angle=clamp(Math.round(Math.atan2(x-480-80*s.b,y-193)*180/Math.PI),0,60);
+    }else s.drag={k,x,y};
+  },
+  release(s,d,x,y){
+    const k=d.key;
+    if(!s.drag)return;
+    delete s.drag;
+    const slot=Math.round((x-480)*(k==='a'?-1:1)/80);
+    if(y>298)s[k]=0;
+    else if(slot>=1&&slot<=4){
+      s[k]=slot;
+      if(!s.balanced){s.fault.adjust=true;return 'adjust'}
+    }
+  },
+  read(s){
+    const {m,bias,tilt}=beam(s),l=5*s.a,r=5*s.b*Math.cos(s.angle*Math.PI/180);
+    const force=s.spring?(r?Math.max(0,m/r):0):1;
+    return {l,r,force,bias,tilt,spring:s.spring,angle:s.angle,label:'2 牛 × '+l+' 厘米 ≈ '+fixed(force)+' 牛 × '+fixed(r)+' 厘米'};
+  },
+  validate(s,r){return !s.balanced||r.bias?'adjust':(!s.a||!s.b||r.tilt)&&'balance'},
+  checks(rows,f){
+    const n=new Set(rows.map(r=>[r.l,r.r,r.force].join())).size;
+    return [['空杆调平',rows.length&&!f.adjust],['挂好两侧负载',n],['水平再记',n&&!f.balance],['第一组平衡',n],['改变力臂',n>=2],['第二组平衡',n>=2],['第三组不同数据',n>=3],['比较两侧力矩',n>=3&&rows.every(r=>Math.abs(2*r.l-r.force*r.r)<.001)],['多次验证',n>=3]];
+  },
+  gesture(s,k){return k==='trim'?['left',122,193]:[k[0],480+(k[0]==='a'?-80:80)*Number(k[1]),193]},
+  steps:()=>[step('空杆向左低，向右移左端螺母','trim'),step('左侧 2 牛挂第一孔，右侧 1 牛挂第二孔','a1','b2','save'),step('分别移到第二、第四孔，再次平衡','a2','b4','save'),step('右侧第二孔换测力计，竖直拉 2 牛','spring','b2','save'),step('偏离竖直 60°，力臂减半，拉力加倍','slant','save'),step('取下钩码和测力计','tidy')],
+  draw(c,s){
+    const {line,dot,box,text}=Lab.pen(c),{blue,ink,mint,sun,red,paper}=Lab.t;
+    const p=Lab.active.points(s),r=Lab.active.read(s);
+    badge(c,231,51,340,s.a?'左侧 2 牛 · 第 '+s.a+' 孔':'两端螺母 ↔ 空杆调平',blue);
+    badge(c,480,51,122,r.tilt?'倾斜':'水平',r.tilt?red:mint);
+    line(480,193,480,364,ink,17);box(389,357,182,27,mint);
+    c.save();c.translate(480,193);c.rotate(r.tilt);
+    box(-346,-20,692,40,sun,7);line(-426,0,-346,0,ink,7);line(346,0,426,0,ink,7);
+    for(let i=-4;i<=4;i++){dot(i*80,0,i?8:14,paper);if(i)text(Math.abs(i),i*80-23,6,17,'#192333')}
+    c.restore();
+    for(const k of ['left','right']){
+      const [x,y]=p[k];box(x-18,y-25,36,50,red,5);text('↔',x,y+6,22,'#182440');
+    }
+    for(const k of ['a','b']){
+      const [x,y]=s.drag?.k===k?[s.drag.x,s.drag.y]:p[k];
+      const use=k==='b'&&s.spring;
+      if(use&&s.b&&!s.drag){dot(x,y,14,red);continue}
+      if(s[k]&&s.drag?.k!==k)line(x,y-66,x,y-24,ink,4);
+      box(x-35,y-26,70,51,k==='a'?blue:mint,9);text(k==='a'?'2 牛':use?'拉环':'1 牛',x,y+7,19,'#172139');
+    }
+    if(p.handle){
+      spring(c,...p.b,126,r.force,-s.angle*Math.PI/180);dot(...p.handle,18,paper);
+      badge(c,710,357,256,fixed(r.force)+' 牛 · '+s.angle+'°',sun);
+    }
+    badge(c,734,51,254,'每孔 5 厘米',paper);
+    if(s.b&&!r.tilt)text('右力臂 '+fixed(r.r)+' 厘米',676,402,18);
+  }
+});
+
+const surfaces=['木板','毛巾','棉布'];
+register({
+  id:'friction',name:'探究滑动摩擦力的影响因素',level:'八下 · 摩擦力',
+  goal:'向右水平匀速拖拉环，松手锁定示数 · 改变压力或接触面再拉',
+  reveal:'水平匀速时拉力等于滑动摩擦力。比较两组时只改变一个因素。',
+  initial:{surface:0,heavy:false,x:120,y:206,sample:null},
+  controls:{heavy:'加减砝码',wood:'木板',towel:'毛巾',cloth:'棉布',reset:'回起点'},
+  selected:(s,k)=>k==='heavy'?s.heavy:['wood','towel','cloth'][s.surface]===k,
+  hints:{horizontal:hint('保持水平','沿虚线向右拖，斜拉会改变压力。'),speed:hint('匀速拉长一点','从左向右连续拖动至少半个木块的距离，速度稳定后再松手。')},
+  choose(s,k){
+    if(k==='heavy')s.heavy=!s.heavy;
+    else if(k!=='reset')s.surface=['wood','towel','cloth'].indexOf(k);
+    s.x=120;s.y=206;s.sample=null;
+  },
+  points:s=>({pull:[s.x+270,s.y]}),
+  move(s,d,x,y,ms){
+    s.tidy=false;
+    const X=clamp(d.before.x+x-d.x,120,640);
+    const dy=clamp(y-d.y,-85,85);
+    s.x=X;s.y=206+(Math.abs(dy)<13?0:dy);
+    d.samples??=[[0,d.before.x]];
+    const [t,last]=d.samples.at(-1);
+    if(ms-t<45)return;
+    const v=(X-last)/(ms-t),prev=d.v??v;
+    d.v=v;d.samples.push([ms,X]);
+    const speed=d.samples.slice(-6).slice(1).map(([time,pos],i)=>{
+      const [t0,x0]=d.samples.slice(-6)[i];return (pos-x0)/(time-t0);
+    });
+    const stable=speed.length>=4&&Math.min(...speed)>0&&Math.max(...speed)<1.55*Math.min(...speed)&&X-d.before.x>75;
+    // 1000 台面单位为 1 米，速度单位为米每秒。沿水平轴列牛顿第二定律。
+    const acc=stable?0:clamp((v-prev)*1000/(ms-t),-4,4);
+    s.sample={stable,acc,v};
+  },
+  release(s,d,x,y,ms){
+    if(ms-(d.samples?.at(-1)[0]||0)>160)s.sample=null;
+    return this.validate(s,this.read(s));
+  },
+  read(s){
+    const mu=[.25,.5,.35][s.surface],weight=s.heavy?8:4;
+    const theta=Math.atan2(206-s.y,200),a=s.sample;
+    const force=a&&a.v>0?Math.max(0,weight*(mu+a.acc/10)/(Math.cos(theta)+mu*Math.sin(theta))):0;
+    return {surface:s.surface,weight,force,stable:a?.stable,horizontal:s.y===206,label:surfaces[s.surface]+' · 压力 '+weight+' 牛 · 摩擦力 '+fixed(force)+' 牛'};
+  },
+  validate(s,r){return !r.horizontal?'horizontal':!r.stable&&'speed'},
+  checks(rows,f){
+    const has=i=>rows.some(r=>r.surface===i);
+    const pressure=rows.some(a=>rows.some(b=>a.surface===b.surface&&a.weight!==b.weight));
+    const rough=rows.some(a=>rows.some(b=>a.surface!==b.surface&&a.weight===b.weight));
+    return [['水平拉动',rows.length&&!f.horizontal],['匀速取数',rows.length&&!f.speed],['木板读数',has(0)],['毛巾读数',has(1)],['棉布读数',has(2)],['加砝码实验',rows.some(r=>r.weight===8)],['同表面比较压力',pressure],['同压力比较表面',rough],['完成两类对照',pressure&&rough]];
+  },
+  gesture:()=>['pull',836,206],
+  steps:()=>[step('水平匀速向右拉，松手锁定 1 牛','pull','save'),step('木板不变，加砝码后拉力为 2 牛','heavy','pull','save'),step('去掉砝码，换毛巾测得 2 牛','heavy','towel','pull','save'),step('压力仍为 4 牛，棉布上测得 1.4 牛','cloth','pull','save'),step('卸下砝码，整理器材','tidy')],
+  draw(c,s){
+    const {box,line,text,dot}=Lab.pen(c),{red,blue,mint,sun,ink,paper}=Lab.t;
+    const r=Lab.active.read(s),x=s.x,y=s.y;
+    badge(c,166,55,251,'总重 '+r.weight+' 牛',sun);
+    badge(c,476,55,278,'拉力 '+r.force.toFixed(2)+' 牛',blue);
+    badge(c,786,55,245,!s.sample?'等待拉动':!r.horizontal?'斜拉':r.stable?'匀速':'速度变化',r.stable&&r.horizontal?mint:paper);
+    box(25,259,910,86,[sun,mint,blue][s.surface]);
+    c.save();c.globalAlpha=.3;
+    for(let i=44;i<925;i+=20){
+      if(s.surface===0)line(i,280,i+9,327,ink,2);
+      if(s.surface===1)for(let j=277;j<340;j+=20)dot(i,j,6,paper);
+      if(s.surface===2){line(i,268,i,337);line(35,274+i%59,923,274+i%59,ink,1)}
+    }
+    c.restore();
+    badge(c,480,304,184,surfaces[s.surface]);
+    c.setLineDash([9,7]);line(48,206,927,206,ink,2);c.setLineDash([]);
+    box(x-70,154,140,104,'#e79b56');box(x-53,167,106,77,'#ffd593');
+    text('木块',x,214,25,'#263350');
+    if(s.heavy){box(x-42,109,84,44,red);text('4 牛',x,138,21,'#172139')}
+    spring(c,x+270,y,Math.hypot(200,206-y),r.force,Math.atan2(200,206-y));
+    dot(x+270,y,24,paper);text('→',x+270,y+9,28);
+    text('沿虚线拖拉环 → 松手锁定末次读数',480,389,22);
+  }
+});
+register({
+  id:'buoyancy',name:'探究浮力的影响因素',level:'八下 · 浮力',
+  initial:{depth:-4,salt:false},
+  goal:'上下拖拉环 · 先测重力，再试半浸、全浸、深浸，换盐水比较',
+  reveal:'浮力等于重力减拉力。完全浸没后继续下移，排液体积不变，浮力不变。',
+  controls:{water:'清水',salt:'盐水',air:'提到空中'},
+  hints:{bottom:hint('触底了','杯底提供支持力，向上提一点再读。'),gravity:hint('先测重力','在空气中记录物重，再浸入液体。')},
+  choose(s,k){if(k==='air')s.depth=-4;else s.salt=k==='salt'},
+  selected:(s,k)=>k===(s.salt?'salt':'water'),
+  points:s=>({hook:[321,47+(s.depth+4)*5]}),
+  move(s,d,x,y){s.tidy=false;s.depth=clamp(d.before.depth+Math.round((y-d.y)/5),-4,18)},
+  read(s){
+    const volume=clamp(s.depth,0,10)*20,rho=s.salt?1.2:1,buoyant=rho*volume*.01;
+    const force=s.depth===18?0:4-buoyant;
+    return {volume,rho,depth:s.depth,buoyant,force,label:volume?(s.salt?'盐水':'清水')+' · 下缘深度 '+s.depth+' 厘米 · 4 − '+fixed(force)+' = '+fixed(buoyant)+' 牛':'空气中重力 4 牛'};
+  },
+  validate(s,r){return r.depth===18?'bottom':r.volume&&!s.rows.some(a=>!a.volume)&&'gravity'},
+  checks(rows,f){
+    const fluid=rows.filter(a=>a.volume);
+    const pair=fn=>fluid.some(a=>fluid.some(b=>fn(a,b)));
+    return [['先称重力',rows.some(r=>!r.volume)&&!f.gravity],['避开杯底',fluid.length&&!f.bottom],['部分浸入',fluid.some(a=>a.volume<200)],['清水浸没',fluid.some(a=>a.volume===200&&a.rho===1)],['盐水浸没',fluid.some(a=>a.volume===200&&a.rho>1)],['排液体积对照',pair((a,b)=>a.rho===b.rho&&a.volume!==b.volume)],['液体密度对照',pair((a,b)=>a.rho!==b.rho&&a.depth===b.depth)],['浸没深度对照',pair((a,b)=>a.rho===b.rho&&a.volume===200&&b.volume===200&&a.depth!==b.depth)],['用重力减拉力',fluid.length>=3]];
+  },
+  gesture:(s,k)=>['hook',321,47+(Number(k)+4)*5],
+  steps:()=>[step('先在空气中测重力 4 牛','save'),step('浸入一半，排水 100 毫升，拉力 3 牛','5','save'),step('完全浸没，排水 200 毫升，浮力 2 牛','10','save'),step('再下移 4 厘米，浮力不变','14','save'),step('同样深度换盐水，浮力增至 2.4 牛','salt','save'),step('提起物体，整理器材','tidy')],
+  draw(c,s){
+    const {line,text,box,dot}=Lab.pen(c),{blue,mint,ink,paper,sun,red}=Lab.t;
+    const r=Lab.active.read(s),y=Lab.active.points(s).hook[1],bottom=306+s.depth*5;
+    box(96,398,450,14,mint,6);
+    for(const x of [113,529])line(x,262,x,397,ink,5);
+    spring(c,321,y,92,r.force);
+    dot(321,y,22,paper);text('↕',321,y+8,26);
+    line(321,y+92,321,bottom-50,ink,4);
+    box(273,bottom-50,96,50,sun,9);text('合金',321,bottom-18,21,'#172139');
+    c.fillStyle=s.salt?'#24c6ae66':'#269df966';c.fillRect(115,306,412,90);
+    line(115,306,527,306,s.salt?mint:blue,4);
+    for(let i=0;i<=18;i++){
+      line(114,306+5*i,i%5?126:145,306+5*i,ink,2);
+      if(i%5===0)text(i,163,312+5*i,16);
+    }
+    text(s.salt?'盐水':'清水',462,367,22);
+    box(573,56,348,318,paper);
+    badge(c,747,103,290,'拉力 '+r.force.toFixed(2)+' 牛',blue);
+    text('排液体积  '+r.volume+' 毫升',747,172,22);
+    text('液体密度  '+r.rho+' 克/厘米³',747,217,21);
+    text(r.depth<0?'物体在空气中':'下缘深度  '+r.depth+' 厘米',747,261,21);
+    badge(c,747,319,286,r.depth===18?'触底 · 拉力为零':s.rows.length?'重力 − 拉力 = 浮力':'先记录空气中的示数',r.depth===18?red:mint);
+  }
+});
+})();
+
 
 /* ===== app.js ===== */
 /**
@@ -6084,7 +6564,7 @@ Lab.experiments.push({
 
   if(window.Lab&&!Lab.active)return Lab.launch(start);
   const exp=window.Lab?.active||{};
-  const lamp=exp.id==='lamp',ohm=exp.id==='ohm',density=exp.id==='density';
+  const lamp=exp.id==='lamp',ohm=exp.id==='ohm',density=exp.id==='density'||exp.bench;
   let hotTimer,generation=0;
   const Solver = window.PhysicsLab.Solver;
   const Scorer = window.PhysicsLab.Scorer;
@@ -6863,7 +7343,7 @@ Lab.experiments.push({
   function drawControls(){
     const s=scorer.s;
     drawerListEl.innerHTML=Object.entries(exp.controls).map(([k,v])=>{
-      const on=k==='tool'?s.tool:k===s.sample||s.weights.includes(+k.slice(1));
+      const on=k==='tool'?s.tool:exp.selected?.(s,k);
       const title=k==='eye'?['仰视','平视','俯视'][s.eye+1]:k==='dip'&&s.dip?'取出石块':k==='tool'&&s.tool?'镊子 ✓':v;
       return '<button id="d_'+k+'" class="btn '+(on?'btn-primary':'')+'">'+title+'</button>';
     }).join('');
@@ -6872,6 +7352,11 @@ Lab.experiments.push({
     };
   }
   function densityTable(){
+    if(exp.bench){
+      const rows=scorer.s.rows;
+      recordTableBody.innerHTML=rows.map((r,i)=>'<tr><td>'+(i+1)+'</td><td>'+r.label+'</td></tr>').join('')||'<tr><td>还没有记录</td></tr>';
+      dataCountBadge.textContent=rows.length+' 组';return;
+    }
     recordTableBody.innerHTML=exp.fields.map((name,i)=>'<tr><td>'+name+'</td><td><input class="record-input" id="dval'+i+'" data-i="'+i+'" inputmode="decimal" placeholder="手填" value="'+(scorer.s.values[i]||'')+'"></td></tr>').join('');
     recordTableBody.querySelectorAll('input').forEach(el=>{
       el.onfocus=el.onclick=()=>setActiveCell(el);
@@ -6890,6 +7375,8 @@ Lab.experiments.push({
     AudioFX.unlock();AudioFX.playScrewTick();
     const result=exp.act(s,key);
     if(result.hint)showHint(result.hint);
+    if(exp.bench)densityTable();
+    if(demo.active&&density)scorer.s.needle=undefined;
     if(result.index!=null||key==='calculate'){
       const i=result.index??7;
       s.focus=[1,2,5].includes(i)?'volume':'mass';
@@ -6910,7 +7397,7 @@ Lab.experiments.push({
     }
     drawControls();markDirty();
     if(key!=='tidy')setStatus(exp.goal,'info');
-    if(key==='tidy')setStatus('已清盘，砝码回盒，游码归零','info');
+    if(key==='tidy')setStatus(exp.bench?'器材已归位':'已清盘，砝码回盒，游码归零','info');
   }
 
   function changeResistance(r){
@@ -7393,8 +7880,8 @@ Lab.experiments.push({
       interaction.snapTerminal = null;
     } else if (ps.type === 'switch_blade') {
       if (ps.enteredTrial) triggerSwitchOpen();
-    } else if(ps.type==='rider'){
-      scorer.s.rider=ps.start;
+    } else if(ps.type==='bench'){
+      for(const key of Object.keys(scorer.s))delete scorer.s[key];Object.assign(scorer.s,ps.before);
     } else if (ps.type === 'rheostat_slider') {
       interaction.draggingSlider = false;
       interaction.sliderFingerWorld = null;
@@ -7457,8 +7944,13 @@ Lab.experiments.push({
     const wp = Renderer.screenToWorld(sx, sy, getCurrentTf());
 
     if(density){
-      if(!dataPanelEl.classList.contains('open')&&Math.abs(wp.x-108-scorer.s.rider*16)<34&&Math.abs(wp.y-237)<42){
-        pointerState={type:'rider',pointerId:e.pointerId,x:wp.x,start:scorer.s.rider};
+      if(examSubmitted||dataPanelEl.classList.contains('open'))return;
+      const s=scorer.s, radius=Math.max(40,22/getCurrentTf().scale);
+      const point=Object.entries(exp.points(s)).filter(([, [x,y]])=>Math.abs(x-wp.x)<=radius&&Math.abs(y-wp.y)<=radius)
+        .sort((a,b)=>Math.hypot(a[1][0]-wp.x,a[1][1]-wp.y)-Math.hypot(b[1][0]-wp.x,b[1][1]-wp.y))[0];
+      if(point){
+        pointerState={type:'bench',pointerId:e.pointerId,key:point[0],...wp,before:JSON.parse(JSON.stringify(s)),time:e.timeStamp};
+        markDirty();
       }
       return;
     }
@@ -7636,10 +8128,12 @@ Lab.experiments.push({
 
     if (pointerState.pointerId !== e.pointerId) return;
 
-    if(pointerState.type==='rider'){
-      const pos=Math.max(0,Math.min(25,pointerState.start+Math.round((wp.x-pointerState.x)/16)));
-      if(pos!==scorer.s.rider){scorer.s.rider=pos;scorer.s.tidy=false;AudioFX.playScrewTick();markDirty()}
-      return;
+    if(pointerState.type==='bench'){
+      const d=pointerState;
+      d.last=wp;
+      const hint=exp.move(scorer.s,d,wp.x,wp.y,e.timeStamp-d.time);
+      if(hint&&!d.warned){showHint(hint);d.warned=true}
+      markDirty();return;
     }
     if (pointerState.type === 'wire_from_terminal') {
       const dist = Math.hypot(sx - pointerState.startScreen.sx, sy - pointerState.startScreen.sy);
@@ -7718,6 +8212,13 @@ Lab.experiments.push({
 
     if (switchHoldTimer) { clearTimeout(switchHoldTimer); switchHoldTimer = null; }
 
+    if(ps.type==='bench'){
+      const {sx,sy}=getCanvasLocalPoint(e);
+      const {x,y}=Renderer.screenToWorld(sx,sy,getCurrentTf());
+      const hint=exp.release(scorer.s,ps,x,y,e.timeStamp-ps.time);
+      if(hint)showHint(hint);
+      drawControls();markDirty();return;
+    }
     if (ps.type === 'pan') {
       benchCanvas.classList.remove('panning');
       markDirty();
@@ -8289,6 +8790,7 @@ Lab.experiments.push({
   }
 
   function updateDataCountBadge() {
+    if(exp.bench)return densityTable();
     if(density){dataCountBadge.textContent=scorer.s.values.filter(Boolean).length+'/8';return}
     const filled = tableRows.filter((r) => parseFloat(r.uStr) > 0 && parseFloat(r.iStr) > 0).length;
     dataCountBadge.textContent = `${filled}/${tableRows.length}`;
@@ -8673,9 +9175,37 @@ Lab.experiments.push({
       case 'plot':
         list.push(tCall(()=>{dataPanelEl.classList.add('open');exp.toggle(true)}),tWait(3200),tCall(()=>{exp.toggle(false);dataPanelEl.classList.remove('open')}));break;
       case 'density': {
-        const k=action.key,fast=k==='plus';
-        list.push(tMove(()=>elementToStagePoint(k==='tidy'?btnTidyUp:k==='calculate'?btnDataToggle:document.getElementById('d_'+k)),fast?30:340),
-          tTap(()=>densityAction(k),fast?90:180));
+        const k=action.key;
+        let gesture,d;
+        const resolve=()=>exp.gesture(scorer.s,k);
+        if(k==='tidy'||k==='calculate'||Object.hasOwn(exp.controls,k)){
+          list.push(tMove(()=>elementToStagePoint(k==='tidy'?btnTidyUp:k==='calculate'?btnDataToggle:document.getElementById('d_'+k)),300),tTap(()=>densityAction(k)));
+        }else{
+          const dur=k==='pour'?2900:k==='pull'?1400:650;
+          list.push(tMove(()=>worldToStagePoint(...exp.points(scorer.s)[resolve()[0]]),300),{
+            dur,start(){
+              gesture=resolve();
+              const [x,y]=exp.points(scorer.s)[gesture[0]];
+              d={key:gesture[0],x,y,before:JSON.parse(JSON.stringify(scorer.s))};
+              fingerPress(true);
+            },
+            update(p){
+              const t=k==='pour'?Math.min(1,p*6):k==='pull'?p:easeInOut(p);
+              const x=d.x+(gesture[1]-d.x)*t,y=d.y+(gesture[2]-d.y)*t;
+              const sp=worldToStagePoint(x,y);setFingerPos(sp.x,sp.y);
+              if(k!=='pour'||p<.17)exp.move(scorer.s,d,x,y,p*dur);
+              if(k==='pour'&&p>=.17){
+                scorer.s.drag={k:'cup',x,y,pouring:true,ms:0};
+                exp.transfer(scorer.s,Math.round((p-.17)*20/.83));
+              }
+              markDirty();
+            },
+            end(){
+              for(const key of Object.keys(scorer.s))delete scorer.s[key];Object.assign(scorer.s,d.before);
+              fingerPress(false);densityAction(k);
+            }
+          });
+        }
         if(['mass','volume','calculate'].includes(k))list.push(tWait(1700),tCall(()=>dataPanelEl.classList.remove('open')));
         break;
       }
@@ -9355,6 +9885,7 @@ Lab.experiments.push({
       isDirty = true;
     }
 
+    if(density&&!demo.active&&exp.tick?.(scorer.s,dtSec,prefersReducedMotion)){keepAnimating=true;isDirty=true}
     // 4. 指针动力学与烧表计时
     if (lastSolve) {
       const aAct = stepNeedle('ammeter', dtSec, dtMs, lastSolve.ammeter);
@@ -9411,7 +9942,7 @@ Lab.experiments.push({
 
       lastRenderInfo = Renderer.renderWorkbench(benchCtx, benchCssW, benchCssH, {
         density:density?scorer.s:null,
-        focusWidth:density&&dataPanelEl.classList.contains('open')?benchCssW-dataPanelEl.offsetWidth:0,components,
+        focusWidth:density&&!exp.bench&&dataPanelEl.classList.contains('open')?benchCssW-dataPanelEl.offsetWidth:0,components,
         wires,
         needleRatios: {
           ammeter: needles.ammeter.pos + ammJitter,
@@ -9569,7 +10100,7 @@ Lab.experiments.push({
     if(exp.goal){
       document.getElementById('btnAddRow').hidden=!ohm;
       if(!lamp)avgInputEl.classList.remove('record-input');
-      document.querySelector('.data-panel-body > div span').textContent=density?'按刻度手填，密度保留两位小数':exp.goal;
+      document.querySelector('.data-panel-body > div span').textContent=density&&!exp.bench?'按刻度手填，密度保留两位小数':exp.goal;
     }
   }
   updateStageOrientation();
