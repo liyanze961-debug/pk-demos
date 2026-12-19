@@ -15,4 +15,5 @@ p.n{font-size:13px;opacity:.6;margin:0}
 <a class="card chem" href="chem/"><div class="t">化学答题对打</div><div class="d">高中化学 · 两人同屏对战 · 适合教室大屏</div></a>
 <a class="card phy" href="physics/"><div class="t">口袋实验考场 · 伏安法测电阻</div><div class="d">初中物理 · 手机横屏亲手做实验</div></a>
 <p class="n">演示版 · 仅供试用</p>
+<script>document.querySelectorAll("a.card").forEach(function(a){a.href=a.getAttribute("href")+"?t="+Date.now();});</script>
 </body></html>
