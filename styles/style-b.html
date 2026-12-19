@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<title>样张 B · 赛博霓虹</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;height:100%;overflow:hidden}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif}
+#stage{position:absolute;left:0;top:0;width:960px;height:540px;transform-origin:0 0;overflow:hidden}
+.top{position:absolute;left:0;top:0;width:960px;height:58px;display:flex;align-items:center;gap:10px;padding:0 14px}
+.bench{position:absolute;left:0;top:58px;width:960px;height:400px}
+.bench svg{position:absolute;inset:0;width:960px;height:400px}
+.bottom{position:absolute;left:0;top:458px;width:960px;height:82px;display:flex;align-items:center;justify-content:center;gap:12px}
+.spacer{flex:1}
+.rot-tip{display:none}
+body.portrait .rot-tip{display:block;position:fixed;left:0;right:0;bottom:8px;text-align:center;font-size:13px;color:#888}
+
+body{background:#05060f}
+#stage{background:#05060f;color:#d9f6ff}
+.top{background:linear-gradient(180deg,rgba(0,240,255,.10),rgba(0,0,0,0));border-bottom:1px solid rgba(0,240,255,.45)}
+.logo{font-weight:900;letter-spacing:2px;font-size:17px;color:#00f0ff;text-shadow:0 0 10px #00f0ff}
+.logo small{display:block;font-size:9px;letter-spacing:3px;color:#ff2bd6;text-shadow:0 0 6px #ff2bd6}
+.seg{display:flex;border:1px solid rgba(0,240,255,.6);clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%)}
+.seg span{padding:7px 18px;font-weight:800;font-size:13px;color:#7dd3fc;letter-spacing:1px}
+.seg .on{background:rgba(0,240,255,.2);color:#fff;text-shadow:0 0 8px #00f0ff}
+.timer{font-family:Consolas,"Courier New",monospace;font-size:22px;font-weight:700;color:#ff2bd6;text-shadow:0 0 10px #ff2bd6;border:1px solid rgba(255,43,214,.6);padding:3px 12px;letter-spacing:2px}
+.timer small{font-size:9px;letter-spacing:2px;margin-right:6px;color:#ff9be9}
+.demo{display:flex;align-items:center;gap:7px;padding:8px 16px;font-weight:900;font-size:14px;color:#05060f;background:#00f0ff;box-shadow:0 0 18px #00f0ff;clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%);letter-spacing:1px}
+.energy{display:flex;align-items:center;gap:6px;font-size:11px;color:#7dd3fc;letter-spacing:1px}
+.energy i{display:inline-block;width:9px;height:16px;background:#39ff88;box-shadow:0 0 6px #39ff88}
+.energy i.off{background:#1e293b;box-shadow:none}
+.bottom{border-top:1px solid rgba(0,240,255,.35);background:linear-gradient(0deg,rgba(255,43,214,.08),transparent)}
+.tool{width:112px;height:56px;border:1px solid rgba(0,240,255,.55);display:flex;align-items:center;justify-content:center;gap:8px;font-weight:800;font-size:14px;color:#bff8ff;background:rgba(0,240,255,.06);clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px);letter-spacing:1px}
+.tool svg{width:22px;height:22px}
+.tool.go{background:#ff2bd6;color:#fff;border-color:#ff2bd6;box-shadow:0 0 22px #ff2bd6;width:140px;text-shadow:0 0 6px #fff}
+.bubble{position:absolute;left:262px;top:206px;width:250px;padding:10px 14px;border:1px solid #39ff88;background:rgba(5,30,20,.82);color:#c9ffe0;font-size:13.5px;line-height:1.5;box-shadow:0 0 18px rgba(57,255,136,.45),inset 0 0 20px rgba(57,255,136,.12);clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px))}
+.bubble b{color:#39ff88;text-shadow:0 0 8px #39ff88}
+.bubble .hd{font-size:10px;letter-spacing:3px;color:#39ff88;margin-bottom:3px}
+@keyframes flow{to{stroke-dashoffset:-40}}
+.flow{animation:flow .9s linear infinite}
+@keyframes blink{50%{opacity:.35}}
+.blink{animation:blink 1.6s ease-in-out infinite}
+</style>
+</head>
+<body>
+<!-- 静态视觉样张：只用于挑选风格方向，不是正式代码。器材全部原创绘制（SVG），无外部图片 / 字体 / CDN。 -->
+<div id="stage">
+
+<header class="top">
+  <div class="logo">VOLT·LAB<small>伏安法测电阻</small></div>
+  <div class="seg"><span class="on">自由练</span><span>模拟考场</span></div>
+  <div class="demo"><svg width="13" height="13" viewBox="0 0 14 14"><path d="M3 1.5v11l9-5.5z" fill="#05060f"/></svg>看示范</div>
+  <div class="spacer"></div>
+  <div class="energy">能量<i></i><i></i><i></i><i></i><i class="off"></i></div>
+  <div class="timer"><small>TIME</small>08:42</div>
+</header>
+<main class="bench">
+<svg viewBox="0 0 960 400">
+  <defs>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <filter id="glow2" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="7"/></filter>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="rgba(0,240,255,.09)" stroke-width="1"/></pattern>
+    <radialGradient id="vig" cx="50%" cy="45%" r="70%"><stop offset="0" stop-color="#0b1633"/><stop offset="1" stop-color="#05060f"/></radialGradient>
+  </defs>
+  <rect width="960" height="400" fill="url(#vig)"/>
+  <rect width="960" height="400" fill="url(#grid)"/>
+  <!-- HUD 角框 -->
+  <g stroke="#00f0ff" stroke-width="2" fill="none" opacity=".7">
+    <path d="M12 40V12h28M920 12h28v28M948 360v28h-28M40 388H12v-28"/>
+  </g>
+  <text x="22" y="388" font-size="10" fill="#00f0ff" opacity=".6" font-family="Consolas,monospace" letter-spacing="2">CIRCUIT · CLOSED · I=0.18A · U=1.80V</text>
+
+  <!-- 电源 -->
+  <g>
+    <rect x="86" y="272" width="128" height="74" rx="6" fill="#0a1226" stroke="#00f0ff" stroke-width="1.6" filter="url(#glow)"/>
+    <g fill="#39ff88"><rect x="100" y="296" width="14" height="28" rx="2"/><rect x="120" y="296" width="14" height="28" rx="2"/><rect x="140" y="296" width="14" height="28" rx="2"/><rect x="160" y="296" width="14" height="28" rx="2" opacity=".35"/></g>
+    <text x="194" y="316" font-size="12" fill="#bff8ff" text-anchor="middle" font-family="Consolas,monospace">3.0V</text>
+    <text x="112" y="250" font-size="15" font-weight="900" fill="#ff3b6b" text-anchor="middle" filter="url(#glow)">+</text>
+    <text x="188" y="250" font-size="17" font-weight="900" fill="#94a3b8" text-anchor="middle">−</text>
+    <text x="150" y="364" font-size="11" fill="#7dd3fc" text-anchor="middle" letter-spacing="2">电源</text>
+  </g>
+
+  <!-- 闸刀开关（闭合） -->
+  <g>
+    <rect x="326" y="332" width="148" height="34" rx="5" fill="#0a1226" stroke="#00f0ff" stroke-width="1.4"/>
+    <path d="M352 318h96" stroke="#39ff88" stroke-width="6" stroke-linecap="round" filter="url(#glow)"/>
+    <rect x="336" y="300" width="22" height="18" rx="3" fill="#ff2bd6" filter="url(#glow)"/>
+    <text x="400" y="384" font-size="11" fill="#7dd3fc" text-anchor="middle" letter-spacing="2">开关 · ON</text>
+  </g>
+
+  <!-- 滑动变阻器 -->
+  <g>
+    <rect x="600" y="282" width="240" height="88" rx="6" fill="#0a1226" stroke="#00f0ff" stroke-width="1.4"/>
+    <rect x="630" y="314" width="180" height="32" rx="14" fill="#1a1030" stroke="#ff8a3d" stroke-width="1.5"/>
+    <path d="M640 316v28M650 316v28M660 316v28M670 316v28M680 316v28M690 316v28M700 316v28M710 316v28M720 316v28M730 316v28M740 316v28M750 316v28M760 316v28M770 316v28M780 316v28M790 316v28M800 316v28" stroke="#ff8a3d" stroke-width="1.4" opacity=".85"/>
+    <!-- 通电部分（C 端到滑片之间的线圈）高亮 -->
+    <rect x="630" y="314" width="56" height="32" rx="14" fill="rgba(255,138,61,.25)" filter="url(#glow)"/>
+    <rect x="620" y="265" width="200" height="8" rx="4" fill="#9fb3c8"/>
+    <path d="M668 252h34l-5 20h-24z" fill="#00f0ff" filter="url(#glow)"/>
+    <path d="M685 272v42" stroke="#00f0ff" stroke-width="3"/>
+    <g font-size="12" font-weight="800" fill="#bff8ff" font-family="Consolas,monospace">
+      <text x="628" y="246" text-anchor="middle">C</text><text x="812" y="246" text-anchor="middle">D</text>
+      <text x="604" y="380">A</text><text x="826" y="380">B</text>
+    </g>
+    <text x="720" y="392" font-size="11" fill="#7dd3fc" text-anchor="middle" letter-spacing="2">滑动变阻器 20Ω</text>
+  </g>
+
+  <!-- 待测电阻 Rx -->
+  <g>
+    <rect x="400" y="80" width="160" height="62" rx="6" fill="#0a1226" stroke="#ff2bd6" stroke-width="1.5" filter="url(#glow)"/>
+    <rect x="444" y="94" width="72" height="24" rx="10" fill="#1a0d24" stroke="#ff2bd6" stroke-width="1.5"/>
+    <path d="M424 106h20M516 106h20" stroke="#ff2bd6" stroke-width="2"/>
+    <text x="480" y="111" font-size="12" font-weight="800" fill="#ff9be9" text-anchor="middle" font-family="Consolas,monospace">Rx</text>
+    <text x="480" y="70" font-size="11" fill="#ff9be9" text-anchor="middle" letter-spacing="2">待测电阻</text>
+  </g>
+
+  <!-- HUD 表盘：电压表 / 电流表 -->
+  <g>
+    <rect x="124" y="36" width="152" height="152" rx="8" fill="#071022" stroke="#00f0ff" stroke-width="1.6"/>
+    <rect x="134" y="46" width="132" height="98" rx="4" fill="#020814" stroke="rgba(0,240,255,.35)"/>
+    <g id="vmDial" filter="url(#glow)"></g>
+    <text x="250" y="62" font-size="11" fill="#39ff88" text-anchor="end" font-family="Consolas,monospace" class="blink">1.80V</text>
+    <g font-size="11" font-weight="800" text-anchor="middle" font-family="Consolas,monospace"><text x="152" y="160" fill="#94a3b8">−</text><text x="200" y="160" fill="#ff3b6b">3</text><text x="248" y="160" fill="#ff3b6b">15</text></g>
+  </g>
+  <g>
+    <rect x="684" y="36" width="152" height="152" rx="8" fill="#071022" stroke="#00f0ff" stroke-width="1.6"/>
+    <rect x="694" y="46" width="132" height="98" rx="4" fill="#020814" stroke="rgba(0,240,255,.35)"/>
+    <g id="amDial" filter="url(#glow)"></g>
+    <text x="810" y="62" font-size="11" fill="#39ff88" text-anchor="end" font-family="Consolas,monospace" class="blink">0.18A</text>
+    <g font-size="11" font-weight="800" text-anchor="middle" font-family="Consolas,monospace"><text x="712" y="160" fill="#94a3b8">−</text><text x="760" y="160" fill="#ff3b6b">0.6</text><text x="808" y="160" fill="#ff3b6b">3</text></g>
+  </g>
+
+  <g id="wires"></g>
+  <g id="posts"></g>
+</svg>
+<div class="bubble"><div class="hd">▶ SYSTEM TIP</div>电路已接通，电流从电表 <b>“+”进“−”出</b>。读数时视线正对指针：I = <b>0.18 A</b></div>
+</main>
+<footer class="bottom">
+  <div class="tool"><svg viewBox="0 0 24 24" fill="none" stroke="#00f0ff" stroke-width="2"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V4h8v3"/></svg>器材</div>
+  <div class="tool"><svg viewBox="0 0 24 24" fill="none" stroke="#00f0ff" stroke-width="2"><path d="M3 17Q12 2 21 17"/><circle cx="3" cy="17" r="2" fill="#00f0ff"/><circle cx="21" cy="17" r="2" fill="#00f0ff"/></svg>导线</div>
+  <div class="tool"><svg viewBox="0 0 24 24" fill="none" stroke="#00f0ff" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M10 3v18"/></svg>记录 1/3</div>
+  <div class="tool"><svg viewBox="0 0 24 24" fill="none" stroke="#00f0ff" stroke-width="2"><path d="M4 7h16l-2 13H6zM9 7V4h6v3"/></svg>整理</div>
+  <div class="tool go"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3"><path d="M4 12l5 5L20 6"/></svg>检查</div>
+</footer>
+
+</div>
+<div class="rot-tip">把手机横过来看效果更好</div>
+<script>
+(function () {
+  var NS = 'http://www.w3.org/2000/svg';
+  function el(tag, attrs, parent) {
+    var e = document.createElementNS(NS, tag);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  // 接线柱坐标（实验台 SVG 坐标 960×400）
+  var T = {
+    'bat+': [112, 262], 'bat-': [188, 262],
+    'swa': [352, 336], 'swb': [448, 336],
+    'rhC': [628, 262], 'rhD': [812, 262], 'rhA': [628, 356], 'rhB': [812, 356],
+    'rxa': [424, 132], 'rxb': [536, 132],
+    'am-': [712, 172], 'am06': [760, 172], 'am3': [808, 172],
+    'vm-': [152, 172], 'vm3': [200, 172], 'vm15': [248, 172]
+  };
+  var KIND = {
+    'bat+': 'red', 'bat-': 'black', 'am-': 'black', 'am06': 'red', 'am3': 'red',
+    'vm-': 'black', 'vm3': 'red', 'vm15': 'red'
+  };
+  // 画面读数与图一致：滑片接入约 6Ω，Rx=10Ω → I = 3/(10+6.1+0.65) ≈ 0.18A，U ≈ 1.8V
+  // 标准电路：正极 → 开关 → 变阻器 C（上）… A（下）→ 电流表 0.6A → Rx → 负极；电压表 3V 并联在 Rx 两端（正进负出）
+  var WIRES = [
+    ['bat+', 'swa', 0, 'pos'], ['swb', 'rhC', 34, 'a'], ['rhA', 'am06', -90, 'b'],
+    ['am-', 'rxa', 40, 'c'], ['rxb', 'bat-', 120, 'neg'], ['vm3', 'rxa', 44, 'd'], ['vm-', 'rxb', 96, 'e']
+  ];
+  function wirePath(a, b, sag) {
+    var p = T[a], q = T[b];
+    var d = Math.hypot(q[0] - p[0], q[1] - p[1]);
+    var s = (sag === 0 || sag) ? sag : Math.min(70, d * 0.22);
+    var cx = (p[0] + q[0]) / 2, cy = (p[1] + q[1]) / 2 + s;
+    if (sag === 0) cy = (p[1] + q[1]) / 2 + Math.min(60, d * 0.2);
+    return 'M' + p[0] + ' ' + p[1] + ' Q' + cx + ' ' + cy + ' ' + q[0] + ' ' + q[1];
+  }
+  /**
+   * 真实刻度表盘：30 小格，每 10 小格一个大刻度；外圈主量程，内圈副量程
+   * o: { cx, cy, r, a0, a1, outer:[...], inner:[...], value(0~1), tick, label, inner Color ... }
+   */
+  function dial(g, o) {
+    var a0 = o.a0 == null ? -48 : o.a0, a1 = o.a1 == null ? 48 : o.a1;
+    function pt(deg, rr) {
+      var rad = deg * Math.PI / 180;
+      return [o.cx + rr * Math.sin(rad), o.cy - rr * Math.cos(rad)];
+    }
+    if (o.arc) {
+      var s0 = pt(a0, o.r), s1 = pt(a1, o.r);
+      el('path', { d: 'M' + s0[0] + ' ' + s0[1] + ' A' + o.r + ' ' + o.r + ' 0 0 1 ' + s1[0] + ' ' + s1[1], fill: 'none', stroke: o.arc, 'stroke-width': o.arcW || 1.4 }, g);
+    }
+    for (var i = 0; i <= 30; i++) {
+      var deg = a0 + (a1 - a0) * i / 30;
+      var major = i % 10 === 0, mid = i % 5 === 0;
+      var len = major ? o.r * 0.17 : (mid ? o.r * 0.12 : o.r * 0.075);
+      var p1 = pt(deg, o.r), p2 = pt(deg, o.r - len);
+      el('line', { x1: p1[0], y1: p1[1], x2: p2[0], y2: p2[1], stroke: o.tick, 'stroke-width': major ? 1.8 : (mid ? 1.3 : 0.9), 'stroke-linecap': 'round' }, g);
+      if (major) {
+        var k = i / 10;
+        var lp = pt(deg, o.r - o.r * 0.31);
+        var t = el('text', { x: lp[0], y: lp[1] + 3.5, 'text-anchor': 'middle', 'font-size': o.fs || 10.5, 'font-weight': 700, fill: o.label }, g);
+        t.textContent = o.outer[k];
+        if (o.inner) {
+          var ip = pt(deg, o.r * 0.5);
+          var t2 = el('text', { x: ip[0], y: ip[1] + 3, 'text-anchor': 'middle', 'font-size': (o.fs || 10.5) * 0.72, fill: o.innerColor || o.label, opacity: 0.8 }, g);
+          t2.textContent = o.inner[k];
+        }
+      }
+    }
+    if (o.unit) {
+      var u = el('text', { x: o.cx, y: o.cy - o.r * 0.22, 'text-anchor': 'middle', 'font-size': (o.fs || 10.5) * 1.5, 'font-weight': 800, fill: o.unitColor || o.label }, g);
+      u.textContent = o.unit;
+    }
+    var nd = a0 + (a1 - a0) * o.value;
+    var tip = pt(nd, o.r * 0.96), tail = pt(nd + 180, o.r * 0.08);
+    el('line', { x1: tail[0], y1: tail[1], x2: tip[0], y2: tip[1], stroke: o.needle, 'stroke-width': o.needleW || 2, 'stroke-linecap': 'round', filter: o.needleFilter || '' }, g);
+    el('circle', { cx: o.cx, cy: o.cy, r: o.pivotR || 4.5, fill: o.pivot || o.needle }, g);
+  }
+  function fit() {
+    var st = document.getElementById('stage');
+    var s = Math.min(window.innerWidth / 960, window.innerHeight / 540);
+    st.style.transform = 'translate(' + ((window.innerWidth - 960 * s) / 2) + 'px,' + ((window.innerHeight - 540 * s) / 2) + 'px) scale(' + s + ')';
+    document.body.classList.toggle('portrait', window.innerHeight > window.innerWidth);
+  }
+  window.addEventListener('resize', fit);
+  window.MK = { el: el, T: T, KIND: KIND, WIRES: WIRES, wirePath: wirePath, dial: dial, fit: fit };
+})();
+</script>
+<script>
+var colors = { pos: '#ff3b6b', neg: '#8b5cf6', a: '#00f0ff', b: '#00f0ff', c: '#00f0ff', d: '#39ff88', e: '#39ff88' };
+var wg = document.getElementById('wires');
+MK.WIRES.forEach(function (w, i) {
+  var d = MK.wirePath(w[0], w[1], w[2]);
+  var c = colors[w[3]];
+  MK.el('path', { d: d, fill: 'none', stroke: c, 'stroke-width': 8, opacity: .35, filter: 'url(#glow2)' }, wg);
+  MK.el('path', { d: d, fill: 'none', stroke: c, 'stroke-width': 2.6, 'stroke-linecap': 'round' }, wg);
+  // 电流流动光点（示意电流方向：正极 → … → 负极；电压表支路电流很小，光点稀疏）
+  var small = w[3] === 'd' || w[3] === 'e';
+  MK.el('path', { d: d, fill: 'none', stroke: '#ffffff', 'stroke-width': small ? 2 : 3, 'stroke-linecap': 'round', 'stroke-dasharray': small ? '2 38' : '6 14', 'class': 'flow', opacity: small ? .55 : .95 }, wg);
+});
+var pg = document.getElementById('posts');
+Object.keys(MK.T).forEach(function (k) {
+  var p = MK.T[k], kind = MK.KIND[k];
+  var c = kind === 'red' ? '#ff3b6b' : (kind === 'black' ? '#94a3b8' : '#00f0ff');
+  MK.el('circle', { cx: p[0], cy: p[1], r: 8, fill: '#05060f', stroke: c, 'stroke-width': 2.4, filter: 'url(#glow)' }, pg);
+  MK.el('circle', { cx: p[0], cy: p[1], r: 3, fill: c }, pg);
+});
+MK.dial(document.getElementById('vmDial'), { cx: 200, cy: 138, r: 78, outer: ['0', '1', '2', '3'], inner: ['0', '5', '10', '15'], value: 1.8 / 3, tick: '#00f0ff', label: '#bff8ff', innerColor: '#ff9be9', needle: '#39ff88', needleW: 2.4, unit: 'V', unitColor: '#00f0ff', arc: 'rgba(0,240,255,.5)', pivot: '#39ff88', fs: 10 });
+MK.dial(document.getElementById('amDial'), { cx: 760, cy: 138, r: 78, outer: ['0', '0.2', '0.4', '0.6'], inner: ['0', '1', '2', '3'], value: 0.18 / 0.6, tick: '#00f0ff', label: '#bff8ff', innerColor: '#ff9be9', needle: '#39ff88', needleW: 2.4, unit: 'A', unitColor: '#00f0ff', arc: 'rgba(0,240,255,.5)', pivot: '#39ff88', fs: 10 });
+
+MK.fit();
+</script>
+</body>
+</html>

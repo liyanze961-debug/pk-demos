@@ -961,8 +961,8 @@ html, body {
 }
 .zoom-label.visible { display: inline-block; }
 .zoom-btn {
-  width: 34px;
-  height: 34px;
+  width: 44px;
+  height: 44px;
   padding: 0;
   border-radius: 9px;
   border: 1px solid rgba(148, 163, 184, 0.3);
@@ -978,12 +978,21 @@ html, body {
   touch-action: manipulation;
   box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
 }
-.zoom-btn.zoom-reset { width: 38px; font-size: 11.5px; }
+.zoom-btn.zoom-reset { width: 48px; font-size: 13px; }
 .zoom-btn:disabled { opacity: 0.4; cursor: default; }
 .zoom-btn:active:not(:disabled) { transform: scale(0.94); }
-.stage-root.compact-landscape .zoom-ctrl { bottom: 30px; right: 6px; gap: 3px; }
-.stage-root.compact-landscape .zoom-btn { width: 30px; height: 30px; font-size: 15px; }
-.stage-root.compact-landscape .zoom-btn.zoom-reset { width: 34px; font-size: 10.5px; }
+/* v1.3：手机上触控目标不小于 44px；避开刘海 / 圆角 / 底部导航条（假横屏时舞台右边对应手机底边） */
+.zoom-ctrl {
+  right: calc(8px + env(safe-area-inset-right, 0px));
+  bottom: calc(34px + env(safe-area-inset-bottom, 0px));
+}
+.stage-root.fake-landscape .zoom-ctrl {
+  right: calc(8px + env(safe-area-inset-bottom, 0px));
+  bottom: 34px;
+}
+.stage-root.compact-landscape .zoom-ctrl { gap: 4px; }
+.stage-root.compact-landscape .zoom-btn { width: 44px; height: 44px; font-size: 18px; }
+.stage-root.compact-landscape .zoom-btn.zoom-reset { width: 48px; font-size: 13px; }
 
 /* ==================== v1.2 看示范 ==================== */
 .btn:disabled { opacity: 0.45; cursor: not-allowed; }
@@ -1130,6 +1139,20 @@ html, body {
   .demo-finger.tap .demo-finger-ripple { animation: none; }
 }
 
+/* v1.3 极淡版本号（右下角，不挡操作） */
+.app-version {
+  position: absolute;
+  right: calc(4px + env(safe-area-inset-right, 0px));
+  bottom: 2px;
+  z-index: 700;
+  font-size: 9px;
+  line-height: 1;
+  color: rgba(226, 232, 240, 0.28);
+  pointer-events: none;
+  font-variant-numeric: tabular-nums;
+}
+.stage-root.fake-landscape .app-version { right: calc(4px + env(safe-area-inset-bottom, 0px)); }
+
   </style>
 </head>
 <body>
@@ -1273,6 +1296,9 @@ html, body {
   </div>
 
   <div class="drag-ghost" id="dragGhost"></div>
+
+  <!-- v1.3：极淡版本号，方便确认微信没有缓存旧版 -->
+  <div class="app-version" id="appVersion" aria-hidden="true">v1.3</div>
 
   <!-- v1.2「看示范」：半透明手指 + 底部说明控制条 + 完成提示 -->
   <div class="demo-finger" id="demoFinger" aria-hidden="true">
@@ -5456,6 +5482,7 @@ html, body {
   const Renderer = window.PhysicsLab.Renderer;
   const DemoScript = window.PhysicsLab.DemoScript;
 
+  const APP_VERSION = 'v1.3';
   const COMP_ORDER = ['battery', 'switch', 'rheostat', 'rx', 'ammeter', 'voltmeter'];
   const EXAM_DURATION_SEC = 10 * 60;
   const TRIAL_HOLD_MS = 200;
@@ -6574,22 +6601,38 @@ html, body {
   // ==================== 画布统一 Pointer Events（setPointerCapture + 零延迟） ====================
   // ==================== v1.2 多指手势：双指捏合缩放 + 双指平移；鼠标中键/空格拖动平移 ====================
   const activeTouches = new Map(); // pointerId -> { sx, sy }（仅触摸/触控笔）
-  let pinchState = null;           // { idA, idB, startDist, startZoom, anchorWorld }
+  let pinchState = null;           // { idA, idB, startDist, startZoom, anchorWorld }（仅在没有 Touch Events 的设备上使用）
+  let touchPinch = null;           // v1.3：Touch Events 捏合 { idA, idB, startDist, startZoom, anchorWorld }
   let gestureLock = false;         // 双指手势后，直到所有手指抬起前不再开始单指操作
+  // v1.3：支持 Touch Events 的设备（安卓微信 XWeb / X5、iOS Safari）一律用 Touch Events 做双指捏合，
+  // Pointer Events 只负责单指和鼠标。原因：部分安卓 WebView 在第二根手指落下时会给第一根指针发
+  // pointercancel、或把触摸指针报成 pointerType='mouse'，纯 Pointer Events 捏合会直接失效。
+  const HAS_TOUCH_EVENTS = typeof window.TouchEvent !== 'undefined' || ('ontouchstart' in window);
+
+  /** 由两个画布本地点计算捏合起始状态 */
+  function makePinchStart(pa, pb, idA, idB) {
+    const mid = { x: (pa.sx + pb.sx) * 0.5, y: (pa.sy + pb.sy) * 0.5 };
+    return {
+      idA,
+      idB,
+      startDist: Math.max(12, Math.hypot(pa.sx - pb.sx, pa.sy - pb.sy)),
+      startZoom: view.zoom,
+      anchorWorld: Renderer.screenToWorld(mid.x, mid.y, getCurrentTf())
+    };
+  }
+
+  /** 按两指当前位置更新视图：两指中点下的世界点跟着中点走（缩放 + 平移） */
+  function applyPinch(st, pa, pb) {
+    const dist = Math.max(12, Math.hypot(pa.sx - pb.sx, pa.sy - pb.sy));
+    const mid = { x: (pa.sx + pb.sx) * 0.5, y: (pa.sy + pb.sy) * 0.5 };
+    const z = Math.max(Renderer.VIEW_MIN_ZOOM, Math.min(Renderer.VIEW_MAX_ZOOM, st.startZoom * dist / st.startDist));
+    setView(Renderer.viewForAnchor(benchCssW, benchCssH, z, st.anchorWorld, mid));
+  }
   let spaceHeld = false;
 
   function beginPinch() {
     const ids = Array.from(activeTouches.keys()).slice(0, 2);
-    const a = activeTouches.get(ids[0]);
-    const b = activeTouches.get(ids[1]);
-    const mid = { x: (a.sx + b.sx) * 0.5, y: (a.sy + b.sy) * 0.5 };
-    pinchState = {
-      idA: ids[0],
-      idB: ids[1],
-      startDist: Math.max(12, Math.hypot(a.sx - b.sx, a.sy - b.sy)),
-      startZoom: view.zoom,
-      anchorWorld: Renderer.screenToWorld(mid.x, mid.y, getCurrentTf())
-    };
+    pinchState = makePinchStart(activeTouches.get(ids[0]), activeTouches.get(ids[1]), ids[0], ids[1]);
     pinchActive = true;
     gestureLock = true;
     markDirty();
@@ -6600,16 +6643,12 @@ html, body {
     const a = activeTouches.get(pinchState.idA);
     const b = activeTouches.get(pinchState.idB);
     if (!a || !b) return;
-    const dist = Math.max(12, Math.hypot(a.sx - b.sx, a.sy - b.sy));
-    const mid = { x: (a.sx + b.sx) * 0.5, y: (a.sy + b.sy) * 0.5 };
-    const z = Math.max(Renderer.VIEW_MIN_ZOOM, Math.min(Renderer.VIEW_MAX_ZOOM, pinchState.startZoom * dist / pinchState.startDist));
-    // 两指中点下的世界点始终跟着两指中点走：同时实现“以中点缩放”和“双指拖动平移”
-    setView(Renderer.viewForAnchor(benchCssW, benchCssH, z, pinchState.anchorWorld, mid));
+    applyPinch(pinchState, a, b);
   }
 
   function endPinch() {
     pinchState = null;
-    pinchActive = false;
+    pinchActive = !!touchPinch;
     markDirty(); // 松手后按新倍数重建一次器材精灵，保证清晰
   }
 
@@ -6665,11 +6704,16 @@ html, body {
       activeTouches.set(e.pointerId, { sx, sy });
       if (activeTouches.size >= 2) {
         cancelSinglePointerOp();
-        if (!pinchState) beginPinch();
+        gestureLock = true;
+        // 有 Touch Events 时由 touchstart/touchmove 负责捏合，避免两套逻辑同时改视图
+        if (!HAS_TOUCH_EVENTS && !pinchState) beginPinch();
         return;
       }
-      if (gestureLock) return;
+      if (gestureLock || touchPinch) return;
     }
+
+    // 捏合进行中（部分 WebView 把触摸报成 mouse 指针）不开始任何单指操作
+    if (touchPinch) return;
 
     // 电脑：鼠标中键，或按住空格再用左键拖动 = 平移台面
     if (e.pointerType === 'mouse' && (e.button === 1 || (spaceHeld && e.button === 0))) {
@@ -6819,6 +6863,8 @@ html, body {
       }
       if (gestureLock) return;
     }
+
+    if (touchPinch) return;
 
     if (pointerState && pointerState.type === 'pan') {
       if (pointerState.pointerId !== e.pointerId) return;
@@ -6996,7 +7042,106 @@ html, body {
   }
 
   benchCanvas.addEventListener('pointerup', onBenchPointerEnd);
-  benchCanvas.addEventListener('pointercancel', onBenchPointerEnd);
+
+  /**
+   * v1.3：pointercancel 必须“取消”而不是“提交”——v1.2 把它当成 pointerup，
+   * 浏览器在多指时取消第一根指针会被当成一次点按（误开关、误弹表盘），并把捏合状态清掉。
+   */
+  function onBenchPointerCancel(e) {
+    if (activeTouches.has(e.pointerId)) {
+      activeTouches.delete(e.pointerId);
+      if (pinchState && (e.pointerId === pinchState.idA || e.pointerId === pinchState.idB)) {
+        endPinch();
+        if (activeTouches.size >= 2 && !HAS_TOUCH_EVENTS) beginPinch();
+      }
+    }
+    if (pointerState && pointerState.pointerId === e.pointerId) {
+      cancelSinglePointerOp();
+    }
+    if (activeTouches.size === 0 && !touchPinch) gestureLock = false;
+  }
+  benchCanvas.addEventListener('pointercancel', onBenchPointerCancel);
+
+  // ==================== v1.3 Touch Events 双指捏合（安卓微信 / iOS 主路径） ====================
+  // 监听整个实验台容器：第二根手指落在提示条、按钮等台面浮层上也算数
+  function collectBenchTouches(list) {
+    const out = [];
+    for (let i = 0; i < list.length; i++) {
+      const t = list[i];
+      if (!t.target || t.target === benchWrapEl || (benchWrapEl.contains && benchWrapEl.contains(t.target))) out.push(t);
+    }
+    return out;
+  }
+
+  function findTouchById(list, id) {
+    for (let i = 0; i < list.length; i++) if (list[i].identifier === id) return list[i];
+    return null;
+  }
+
+  function beginTouchPinch(ta, tb) {
+    cancelSinglePointerOp();
+    touchPinch = makePinchStart(
+      getCanvasLocalPointFor(benchCanvas, ta),
+      getCanvasLocalPointFor(benchCanvas, tb),
+      ta.identifier,
+      tb.identifier
+    );
+    pinchActive = true;
+    gestureLock = true;
+    markDirty();
+  }
+
+  function endTouchPinch() {
+    touchPinch = null;
+    pinchActive = !!pinchState;
+    markDirty(); // 松手后按新倍数重建一次器材精灵
+  }
+
+  function onBenchTouchStart(e) {
+    const ts = collectBenchTouches(e.touches);
+    if (ts.length >= 2) {
+      if (e.cancelable) e.preventDefault();
+      if (!touchPinch) beginTouchPinch(ts[0], ts[1]);
+    }
+  }
+
+  function onBenchTouchMove(e) {
+    if (!touchPinch) return;
+    if (e.cancelable) e.preventDefault();
+    const ta = findTouchById(e.touches, touchPinch.idA);
+    const tb = findTouchById(e.touches, touchPinch.idB);
+    if (!ta || !tb) return;
+    applyPinch(touchPinch, getCanvasLocalPointFor(benchCanvas, ta), getCanvasLocalPointFor(benchCanvas, tb));
+  }
+
+  function onBenchTouchEnd(e) {
+    if (touchPinch) {
+      const ta = findTouchById(e.touches, touchPinch.idA);
+      const tb = findTouchById(e.touches, touchPinch.idB);
+      if (!ta || !tb) {
+        endTouchPinch();
+        const ts = collectBenchTouches(e.touches);
+        if (ts.length >= 2) beginTouchPinch(ts[0], ts[1]);
+      }
+    }
+    // 所有手指都抬起：清理残留的指针状态，保证下一次单指操作正常
+    if (e.touches.length === 0) {
+      activeTouches.clear();
+      if (pinchState) endPinch();
+      gestureLock = false;
+    }
+  }
+
+  if (benchWrapEl && benchWrapEl.addEventListener) {
+    benchWrapEl.addEventListener('touchstart', onBenchTouchStart, { passive: false });
+    benchWrapEl.addEventListener('touchmove', onBenchTouchMove, { passive: false });
+    benchWrapEl.addEventListener('touchend', onBenchTouchEnd);
+    benchWrapEl.addEventListener('touchcancel', onBenchTouchEnd);
+  }
+  // 整页多指移动一律阻止默认行为，防止微信 / 浏览器自身的页面缩放把手势截走
+  document.addEventListener('touchmove', (e) => {
+    if (e.touches && e.touches.length > 1 && e.cancelable) e.preventDefault();
+  }, { passive: false });
 
   // ==================== v1.2 视图设置 / 滚轮缩放 / 空格平移 / ＋－1:1 按钮 ====================
   function setView(nextView) {
@@ -8617,6 +8762,14 @@ html, body {
     },
     // v1.2 视图与示范
     getView: () => ({ zoom: view.zoom, panX: view.panX, panY: view.panY }),
+    getGestureState: () => ({
+      hasTouchEvents: HAS_TOUCH_EVENTS,
+      touchPinch: !!touchPinch,
+      pointerPinch: !!pinchState,
+      gestureLock,
+      activePointers: activeTouches.size
+    }),
+    version: APP_VERSION,
     setView: (v) => setView(v),
     startDemo,
     exitDemo,
@@ -8636,6 +8789,8 @@ html, body {
   };
 
   // ==================== 启动 ====================
+  const appVersionEl = document.getElementById('appVersion');
+  if (appVersionEl) appVersionEl.textContent = APP_VERSION;
   updateStageOrientation();
   initSession('practice');
 })();

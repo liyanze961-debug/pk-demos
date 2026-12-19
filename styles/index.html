@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>伏安法测电阻 · 三套视觉风格样张</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;background:#f1f5f9;color:#0f172a;padding:18px}
+h1{font-size:20px;margin-bottom:4px}
+p.sub{font-size:13px;color:#64748b;margin-bottom:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+a.card{display:block;text-decoration:none;color:inherit;background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 6px 20px rgba(15,23,42,.12);transition:transform .15s}
+a.card:active{transform:scale(.98)}
+.thumb{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden}
+.thumb iframe{position:absolute;left:0;top:0;width:960px;height:540px;border:0;transform-origin:0 0;pointer-events:none}
+.meta{padding:12px 14px 14px}
+.meta b{font-size:17px}
+.meta span{display:block;font-size:13px;color:#475569;margin-top:4px;line-height:1.5}
+.open{display:inline-block;margin-top:8px;font-size:12px;font-weight:700;color:#0284c7}
+</style>
+</head>
+<body>
+<h1>伏安法测电阻 · 三套视觉风格样张</h1>
+<p class="sub">同一个画面（顶栏 + 实验台 + 底部操作栏 + 提示气泡），三种完全不同的方向。点卡片全屏查看，手机请横过来。静态样张，只用来挑方向。</p>
+<div class="grid">
+  <a class="card" href="style-a.html">
+    <div class="thumb" style="background:#ffd27a"><iframe src="style-a.html" title="A · 明亮卡通实验室" loading="lazy" tabindex="-1"></iframe></div>
+    <div class="meta"><b>A · 明亮卡通实验室</b><span>高饱和配色 + 厚描边 Q 版器材 + 星星徽章，像在玩闯关游戏</span><em class="open">点开全屏看 →</em></div>
+  </a>
+  <a class="card" href="style-b.html">
+    <div class="thumb" style="background:#05060f"><iframe src="style-b.html" title="B · 赛博霓虹" loading="lazy" tabindex="-1"></iframe></div>
+    <div class="meta"><b>B · 赛博霓虹</b><span>深色 HUD + 发光导线里电流在流动，像驾驶飞船做实验</span><em class="open">点开全屏看 →</em></div>
+  </a>
+  <a class="card" href="style-c.html">
+    <div class="thumb" style="background:#fffdf6"><iframe src="style-c.html" title="C · 手绘笔记本" loading="lazy" tabindex="-1"></iframe></div>
+    <div class="meta"><b>C · 手绘笔记本</b><span>方格纸 + 彩铅手绘器材 + 便利贴提示，像翻开学霸笔记</span><em class="open">点开全屏看 →</em></div>
+  </a>
+</div>
+<script>
+function fitThumbs() {
+  var list = document.querySelectorAll('.thumb');
+  for (var i = 0; i < list.length; i++) {
+    var w = list[i].clientWidth;
+    list[i].querySelector('iframe').style.transform = 'scale(' + (w / 960) + ')';
+  }
+}
+window.addEventListener('resize', fitThumbs);
+fitThumbs();
+</script>
+</body>
+</html>
