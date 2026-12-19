@@ -1255,21 +1255,46 @@ html[data-skin] .fake-landscape .zoom-ctrl{bottom:3px}
 #hall strong{font-size:clamp(10px,3vmin,23px)}
 #hall b{font-size:4vmin}
 #hall section button:nth-child(n+5) svg{--tone:var(--sun)}
-:is(.density,.lens,.friction,.lever,.buoyancy) #drawerList{display:flex;flex-direction:column;gap:6px;padding:8px}
-:is(.density,.lens,.friction,.lever,.buoyancy) #drawerList .btn{min-height:44px;font-size:14px;justify-content:center}
-:is(.lens,.friction,.lever,.buoyancy) .record-table td{white-space:normal;padding:12px 3px;font-size:14px}
-:is(.lens,.friction,.lever,.buoyancy) #d_save{background:var(--sun);color:#172139}
-:is(.density,.lens,.friction,.lever,.buoyancy) .drawer-header{justify-content:center;font-size:14px;padding:10px}
-:is(.density,.lens,.friction,.lever,.buoyancy) .bench-wrap canvas{cursor:grab}
-:is(.density,.lens,.friction,.lever,.buoyancy) .bench-wrap canvas:active{cursor:grabbing}
+:is(.density,.lens,.friction,.lever,.buoyancy,.inertia,.energy) #drawerList{display:flex;flex-direction:column;gap:6px;padding:8px}
+:is(.density,.lens,.friction,.lever,.buoyancy,.inertia,.energy) #drawerList .btn{min-height:44px;font-size:14px;justify-content:center}
+:is(.lens,.friction,.lever,.buoyancy,.inertia,.energy) .record-table td{white-space:normal;padding:12px 3px;font-size:14px}
+:is(.lens,.friction,.lever,.buoyancy,.inertia,.energy) #d_save{background:var(--sun);color:#172139}
+:is(.density,.lens,.friction,.lever,.buoyancy,.inertia,.energy) .drawer-header{justify-content:center;font-size:14px;padding:10px}
+:is(.density,.lens,.friction,.lever,.buoyancy,.inertia,.energy) .bench-wrap canvas{cursor:grab}
+:is(.density,.lens,.friction,.lever,.buoyancy,.inertia,.energy) .bench-wrap canvas:active{cursor:grabbing}
 
-:is(.lens,.lever,.friction,.buoyancy) .workspace:has(.data-panel.open) :is(.zoom-ctrl,.status-bar){display:none}
-:is(.lens,.lever,.friction,.buoyancy) .verify{min-height:44px;min-width:70px;justify-content:center}
+:is(.lens,.lever,.friction,.buoyancy,.inertia,.energy) .workspace:has(.data-panel.open) :is(.zoom-ctrl,.status-bar){display:none}
+:is(.lens,.lever,.friction,.buoyancy,.inertia,.energy) .verify{min-height:44px;min-width:70px;justify-content:center}
 .friction .demo-mode #drawerList{gap:3px;padding:3px}
 .friction .demo-mode .drawer-header{padding:4px}
 #hall section button:nth-child(6) svg{--tone:var(--blue)}
 #hall section button:nth-child(7) svg{--tone:var(--red)}
 #hall section button:nth-child(8) svg{--tone:var(--mint)}
+
+/* 银川真题和拓展练习 */
+#hall{gap:1.45vmin;overflow:auto;justify-content:safe center;padding:2vmin 0}
+#hall>*{flex-shrink:0}
+#hall .hallTitle{display:flex;align-items:center;width:min(91%,184vmin);font-size:clamp(13px,3.3vmin,23px);font-weight:800;gap:2vmin}
+#drawExam{margin-left:auto;background:var(--sun);color:#172139;border:var(--stroke) solid var(--ink);border-radius:var(--round);padding:1vmin 4vmin;font:inherit;cursor:pointer}
+#hall section.papers{grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:1vmin}
+#hall .papers button{grid-template-columns:25% 1fr auto;grid-template-rows:1fr 1fr;padding:1.5vmin;column-gap:1vmin}
+#hall .papers svg{grid-row:span 2;height:12vmin}
+#hall .papers strong{grid-column:span 2}
+#hall section:not(.papers) svg{height:9vmin}
+#hall b{font-size:3vmin}
+#hall section button{box-shadow:0 .6vmin var(--ink)}
+:is(.inertia,.energy) .numpad{display:none}
+:is(.inertia,.energy) .record-table{flex-shrink:0}
+.choices{display:flex;flex-wrap:wrap;gap:6px;margin:8px 4px 0}
+.choices button{flex:1 0 auto;max-width:100%;font:inherit;min-height:44px;background:#283448;color:#fff;border:2px solid #536681;border-radius:10px;padding:6px;cursor:pointer}
+.choices button[aria-pressed=true]{background:var(--blue);color:#172139;border-color:#fff}
+.choices button.reward{background:var(--mint)}
+@media(prefers-reduced-motion:no-preference){
+  .choices button.reward{animation:choicePop .24s ease-out}
+  #hall.drawing .papers button{animation:choicePop .14s ease-out 2}
+  #hall.drawing .papers button+button{animation-delay:.07s}
+}
+@keyframes choicePop{50%{transform:scale(.94) rotate(-1deg)}}
 
   </style>
 </head>
@@ -1281,7 +1306,7 @@ html[data-skin] .fake-landscape .zoom-ctrl{bottom:3px}
     <header class="topbar">
       <div class="topbar-left">
         <button class="btn" id="home">大厅</button><button class="btn themeBtn">换肤</button><span class="app-title">伏安法测电阻</span>
-        <span class="calib-tag">通用评分，待宁夏老师校准</span>
+        <span class="calib-tag">练习评分</span>
         <div class="mode-switch" role="tablist" aria-label="练习与考试模式">
           <button class="mode-btn active" id="btnModePractice" type="button">自由练</button>
           <button class="mode-btn" id="btnModeExam" type="button">模拟考场</button>
@@ -1375,7 +1400,7 @@ html[data-skin] .fake-landscape .zoom-ctrl{bottom:3px}
         <div class="data-panel-body">
           <div style="font-size:10px;color:#94a3b8;display:flex;justify-content:space-between;">
             <span>点击 U / I 格用数字键盘输入</span>
-            <span>通用评分，待校准</span>
+            <span>练习评分</span>
           </div>
           <table class="record-table">
             <thead>
@@ -1528,7 +1553,7 @@ html[data-skin] .fake-landscape .zoom-ctrl{bottom:3px}
         </div>
         <div class="report-meta">
           <div id="reportModeLabel" style="font-weight:700;color:#f8fafc;">实验操作体检单</div>
-          <div style="color:#fbbf24;">通用评分，待宁夏老师校准</div>
+          <div style="color:#fbbf24;">练习评分</div>
           <div id="reportRxReveal">本次待测电阻 Rx 真实值：-- Ω</div>
         </div>
       </div>
@@ -2138,7 +2163,7 @@ html[data-skin] .fake-landscape .zoom-ctrl{bottom:3px}
 /**
  * 口袋实验考场 · 伏安法测电阻评分引擎
  * 严格按 docs/demo1-spec.md 第 5 节（通用 10 分框架）实现。
- * 界面和体检单均标明：“通用评分，待宁夏老师校准”。
+ * 界面和体检单均标明：“练习评分”。
  */
 (function (root, factory) {
   if (typeof module !== 'undefined' && module.exports) {
@@ -2881,7 +2906,7 @@ html[data-skin] .fake-landscape .zoom-ctrl{bottom:3px}
       const totalScore = Math.max(0, rawScore - safetyPenalty);
 
       return {
-        notice: '通用评分，待宁夏老师校准',
+        notice: '练习评分',
         totalScore,
         maxScore: 10,
         rawScore,
@@ -3289,6 +3314,23 @@ html[data-skin] .fake-landscape .zoom-ctrl{bottom:3px}
   }
 
   // 接线柱“咔哒”连接声
+  function playRoll() {
+    const ac=ensureContext();
+    if(!ac)return;
+    const source=ac.createBufferSource(),gain=ac.createGain(),filter=ac.createBiquadFilter();
+    source.buffer=getNoiseBuffer(ac);
+    source.loop=true;
+    const t=ac.currentTime;
+    filter.frequency.setValueAtTime(220,t);
+    filter.frequency.linearRampToValueAtTime(1300,t+.7);
+    filter.frequency.linearRampToValueAtTime(170,t+1.55);
+    gain.gain.setValueAtTime(.001,t);
+    gain.gain.linearRampToValueAtTime(.12,t+.7);
+    gain.gain.exponentialRampToValueAtTime(.001,t+1.55);
+    source.connect(filter).connect(gain).connect(ac.destination);
+    source.start();source.stop(t+1.56);
+  }
+
   function playWireSnap() {
     const ac = ensureContext();
     if (!ac) return;
@@ -3466,7 +3508,7 @@ html[data-skin] .fake-landscape .zoom-ctrl{bottom:3px}
     unlock,
     setMuted,
     isMuted,
-    playWireSnap,
+    playRoll,playWireSnap,
     playWireDetach,
     playSwitch,
     playNeedleSlam,
@@ -5624,20 +5666,39 @@ window.Lab = {
   launch(start) {
     const hall=document.getElementById('hall');
     let stars=0;
-    const cards=this.experiments.map((exp,i)=>{
+    const {city,year,ids}=this.paper;
+    const card=(exp,i)=>{
       const score=this.best(exp.id), n=score===10?3:score>=8?2:score>0?1:0;
       stars+=n;
-      return `<button style="--i:${i}"><small>宁夏高频</small>${Lab.art(i)}
+      return `<button data-exp="${exp.id}" style="--i:${i}">${exp.art||Lab.art(this.experiments.indexOf(exp))}
       <strong>${exp.name}</strong><span>${exp.level} · ${score?'最佳 '+score+' 分':'未挑战'}</span>
       <b>${'★'.repeat(n)}<em>${'★'.repeat(3-n)}</em></b></button>`;
-    }).join('');
-    hall.innerHTML=`<header>口袋实验考场 <button class="themeBtn"></button><span>★ ${stars} / ${this.experiments.length*3}</span></header><section>${cards}</section><footer>通用评分，待宁夏老师校准　·　高频标记供选练参考</footer>`;
+    };
+    const exams=ids.map((id,i)=>card(this.experiments.find(e=>e.id===id),i)).join('');
+    const extra=this.experiments.filter(e=>!ids.includes(e.id)).map(card).join('');
+    hall.innerHTML=`<header>口袋实验考场 <button class="themeBtn"></button><span>★ ${stars} / ${this.experiments.length*3}</span></header>
+      <div class="hallTitle">考试真题　${city} ${year} 真题 · 二抽一 <button id="drawExam">模拟抽签</button></div>
+      <section class="papers">${exams}</section>
+      <div class="hallTitle">拓展练习　<small>练习评分</small></div><section>${extra}</section>`;
     Lab.initTheme();
-    hall.querySelectorAll('section button').forEach((b,i)=>b.onclick=()=>{
+    const draw=hall.querySelector('#drawExam');
+    draw.onclick=()=>{
+      PhysicsLab.Audio.unlock();
+      hall.inert=true;
+      const id=ids[Math.floor(Math.random()*ids.length)];
+      draw.textContent='抽签中…';
+      hall.classList.add('drawing');
+      setTimeout(()=>{
+        this.drawn=true;
+        hall.inert=false;
+        hall.querySelector('[data-exp="'+id+'"]').click();
+      },matchMedia('(prefers-reduced-motion: reduce)').matches?0:300);
+    };
+    hall.querySelectorAll('[data-exp]').forEach(b=>b.onclick=()=>{
       const audio=PhysicsLab.Audio;
       audio.unlock(); audio.playWireSnap();
       hall.hidden=true;
-      const exp=this.active=this.experiments[i];
+      const exp=this.active=this.experiments.find(e=>e.id===b.dataset.exp);
       document.body.className=exp.id;
       document.querySelector('.app-title').textContent=exp.name;
       document.getElementById('home').onclick=()=>location.reload();
@@ -6674,6 +6735,291 @@ register({
 })();
 
 
+/* ===== yinchuan.js ===== */
+// 银川 2025 附件 3。大项按原表，项内以一次完整、可复查的操作为准。
+(()=>{
+const paper=Lab.paper={
+  city:'银川',year:2025,ids:['inertia','energy'],
+  scores:{
+    inertia:{安装器材:1,实验操作:3,分析现象得出结论:4,实验反思:1,整理仪器:1},
+    energy:{安装器材:1,实验操作:3,分析现象得出结论:5,整理仪器:1}
+  }
+};
+const surfaces=['毛巾','棉布','木板'],conditions=['物体 A · h₁','物体 A · h₂','物体 B · h₁'];
+const notice='大项分值来自银川市 2025 年评分表，项内细则为练习设定';
+const step=(caption,...keys)=>({caption,actions:keys.map(key=>({type:'density',key}))});
+const hint=(brief,detail)=>({brief,detail});
+const hints={
+  install:hint('检查器材','先放稳斜面，再把材料拖到水平面或将木块放在起点。'),
+  height:hint('检查释放位置','对准斜面标记，停稳后松手。小车每次从同一点出发。'),
+  push:hint('注意初速度','沿斜面推着出手会改变底端速度。停稳再松手。'),
+  reset:hint('检查木块位置','把木块拖回起点后再释放物体。'),
+  mark:hint('检查停车标记','等车停稳后点击标记，再更换材料。'),
+  wait:hint('观察运动','等运动结束后再操作。')
+};
+const issues={height:'释放高度不符',push:'带初速度释放',reset:'木块未归位',mark:'未标记停车位置'};
+const target=h=>[330-1200*h,276-800*h];
+const origin=414, g=9.8;
+function calculate(energy,i,h,push=0){
+  const mass=energy&&i===2?.25:.1,v=Math.sqrt(2*g*h+push**2),kinetic=mass*v*v/2;
+  const mu=energy?.2:[.8,.4,.25][i],a=mu*g;
+  const distance=energy?.6*kinetic/(.3*a):v*v/(2*a);
+  return {h,mass,v,kinetic,mu,a,distance};
+}
+function questions(energy){
+  // 题干、选项、正确选项。只接受卡片选择，避免自由输入的同义词误判。
+  if(energy)return [
+    ...conditions.map((label,i)=>[(i+1)+' · '+label+' 由静止滑下，木块被撞得',['近','较远','远'],i]),
+    ['比较 1、2，质量相同时',['速度越大，动能越小','速度越大，动能越大'],1],
+    ['比较 1、3，速度相同时',['质量越大，动能越大','质量越大，动能越小'],0],
+    ['综合两组比较，动能大小与什么有关？',['只与速度有关','只与质量有关','质量和速度'],2]
+  ];
+  return [
+    ...surfaces.flatMap((name,i)=>[[(i+1)+' · '+name+'　阻力大小',['大','中等','小'],i],
+      [name+'　通过的距离',['短','较长','长'],i]]),
+    ['分析现象，得出结论',['阻力越小，小车滑得越近','阻力越小，速度减小得越慢，滑得越远'],1],
+    ['伽利略推理 · 运动物体所受阻力为零时',['将一直做匀速直线运动','将逐渐停止'],0],
+    ['牛顿第一定律 · 一切物体在不受外力时',['总保持静止状态','总保持静止状态或匀速直线运动状态'],1],
+    ['反思 · 同一位置由静止释放，是为了使小车到达底端时具有相同的',['速度','阻力','运动时间'],0]
+  ];
+}
+function register(id,energy){
+  const labels=energy?conditions:surfaces,qs=questions(energy),n=energy?3:6;
+  const controls=energy?{mount:'放稳斜面',reset:'木块归位'}:{mount:'放稳斜面',mark:'标记停车点'};
+  const fresh=()=>({mounted:false,surface:null,block:null,run:null,stop:null,drag:null});
+  const exp={
+    id,energy,bench:true,paper,questions:qs,controls,hints,calculate:(...args)=>calculate(energy,...args),
+    level:energy?'实验二':'实验一',name:energy?'探究动能的大小与什么因素有关':'探究阻力对物体运动的影响',
+    goal:energy?'放稳斜面，木块归位，拖动物体到高度标记后松手':'放稳斜面，拖材料铺平，再拖小车到释放点松手',
+    reveal:'按最后一次对应操作与手填答案计分',
+    art:'<svg viewBox="0 0 180 135" stroke="var(--ink)" stroke-width="4" stroke-linejoin="round"><path d="M12 32V110H100Z" fill="var(--blue)"/><path d="M8 111H172" />'+
+      (energy?'<circle cx="70" cy="58" r="18" fill="var(--sun)"/><rect x="121" y="71" width="39" height="39" rx="5" fill="var(--red)"/>':
+      '<g transform="translate(76 57) rotate(41)"><rect x="-34" y="-15" width="68" height="28" rx="8" fill="var(--sun)"/><circle cx="-20" cy="15" r="9" fill="var(--paper)"/><circle cx="20" cy="15" r="9" fill="var(--paper)"/></g>')+'</svg>',
+    setup(){
+      document.querySelector('.drawer-header').textContent=this.level;
+      document.querySelector('.calib-tag').textContent='银川 2025';
+      document.querySelector('.data-panel-body > div span:last-child').hidden=true;
+      document.querySelector('.report-meta div:nth-child(2)').textContent=notice;
+      for(const sel of ['.avg-row','.record-table thead'])document.querySelector(sel).hidden=true;
+    },
+    create(){
+      const s={...fresh(),installed:false,tidy:false,rows:[],answers:[]};
+      return {s,evaluate:()=>exp.grade(s),observeCircuitResult(){}};
+    },
+    table(s,body,badge,verify,editable){
+      badge.textContent=s.answers.filter(x=>x!=null).length+'/'+qs.length;
+      body.innerHTML=qs.map(([label,opts,correct],i)=>`<tr><td><strong>${label}</strong><div class="choices">${opts.map((opt,j)=>
+        `<button data-q="${i}" data-opt="${j}" aria-pressed="${s.answers[i]===j}" class="${verify&&s.answers[i]===j&&correct===j?'reward':''}">${opt}</button>`).join('')}</div></td></tr>`).join('');
+      body.querySelectorAll('button').forEach(b=>b.onclick=()=>{
+        if(!editable())return;
+        const i=+b.dataset.q,j=+b.dataset.opt;
+        s.answers[i]=j;
+        for(const btn of b.parentNode.children){
+          btn.setAttribute('aria-pressed',btn===b);
+          btn.classList.toggle('reward',verify&&btn===b&&j===qs[i][2]);
+        }
+        badge.textContent=s.answers.filter(x=>x!=null).length+'/'+qs.length;
+      });
+    },
+    grade(s){
+      const correct=i=>s.answers[i]===qs[i][2];
+      const wrong=indices=>indices.filter(i=>!correct(i)).map(i=>qs[i][0]+'应选「'+qs[i][1][qs[i][2]]+'」').join('，');
+      const missing=s.rows.map(r=>r?.error);
+      const ops=labels.map((label,i)=>!s.rows[i]?label+'未完成':missing[i]?label+'：'+issues[missing[i]]:'');
+      const records=energy?[wrong([0,1]),wrong([2])]:[wrong([0,1,2,3,4,5])];
+      const parts=[[s.installed?'':'未放稳斜面并'+(energy?'放好木块':'铺好材料')],ops,
+        [...records,wrong([n]),wrong([n+1]),wrong([n+2])],
+        ...(energy?[]:[[wrong([9])]]), [s.tidy?'':'操作后未整理仪器']];
+      const report=Lab.report(Object.entries(paper.scores[id]).map(([title,maxScore],i)=>{
+        const errors=parts[i].filter(Boolean);
+        return {code:'',title,maxScore,score:maxScore-errors.length,passed:!errors.length,
+          reason:errors.map(e=>'扣 1 分 · '+e).join('<br>')||'完成'};
+      }));
+      return {...report,notice};
+    },
+    selected:(s,k)=>k==='mount'?s.mounted:k==='reset'&&s.block===origin,
+    magnify:()=>false,
+    points(s){
+      if(s.run)return {};
+      return energy?{A:[500,103],B:[630,103],block:[s.block??788,s.block==null?103:274]}:
+        {car:s.stop?[Math.min(906,s.stop.end),275]:[405,105],mat0:[536,105],mat1:[668,105],mat2:[800,105]};
+    },
+    move(s,d,x,y,time){
+      const prev=s.drag;
+      const speed=prev&&time>prev.time?(x-prev.x)/(time-prev.time):0;
+      s.drag={key:d.key,x,y,time,speed};
+    },
+    release(s,d,x,y,time){
+      const drag=s.drag;
+      s.drag=null;
+      if(s.run)return 'wait';
+      if(!s.mounted)return 'install';
+      const key=d.key;
+      s.tidy=false;
+      if(key==='block'||key.startsWith('mat')){
+        if(Math.abs(y-300)>80||x<310||x>920)return 'install';
+        if(energy)s.block=Math.abs(x-origin)<45?origin:Math.max(origin,Math.min(885,x));
+        else {s.surface=+key.slice(-1);s.stop=null}
+        s.installed ||= energy?s.block===origin:true;
+        return;
+      }
+      if(energy?s.block==null:s.surface==null)return 'install';
+      if(x<35||x>290||Math.abs(y-(56+x*2/3))>65)return 'height';
+      const high=Math.abs(x-90)<36,low=Math.abs(x-186)<36;
+      const i=energy?(key==='B'?2:x<138?1:0):s.surface;
+      const h=high?.2:low?.12:(330-x)/1200;
+      const push=drag&&time-drag.time<65&&drag.speed>.75?.85:0;
+      const error=energy&&s.block!==origin?'reset':push?'push':(energy&&i!==1?!low:!high)?'height':null;
+      const physics=calculate(energy,i,h,push);
+      const start=energy?s.block:330,end=start+physics.distance*(energy?1500:630);
+      s.run={...physics,i,key,start,end,error,p:0};
+      s.stop=null;
+      delete s.rows[i];
+      PhysicsLab.Audio.playRoll();
+      return error;
+    },
+    animate(s,p){
+      const r=s.run;
+      if(!r)return;
+      if(r.p<.43&&p>=.43&&energy)PhysicsLab.Audio.playPlaceComp();
+      r.p=p;
+      if(p>=1){
+        s.stop=r;s.run=null;
+        if(energy)s.block=Math.min(885,r.end);
+        s.rows[r.i]={...r,error:r.error||(energy?null:'mark')};
+        if(!energy)PhysicsLab.Audio.playScrewTick();
+      }
+    },
+    tick(s,dt,reduced){
+      if(!s.run)return false;
+      this.animate(s,reduced?1:Math.min(1,s.run.p+dt/1.7));
+      return true;
+    },
+    gesture(s,k){
+      if(k.startsWith('mat'))return [k,580,300];
+      const i=+k.slice(-1);
+      return [energy?(i===2?'B':'A'):'car',...target(energy&&i!==1?.12:.2)];
+    },
+    act(s,k,demo){
+      if(s.run)return {hint:'wait'};
+      if(k==='tidy'){
+        const used=s.rows.some(Boolean);
+        Object.assign(s,fresh(),{tidy:used});return {};
+      }
+      if(k==='answers'&&demo){s.answers=qs.map(q=>q[2]);return {}}
+      s.tidy=false;
+      if(k==='mount')s.mounted=true;
+      else if(k==='reset'){
+        if(!s.mounted)return {hint:'install'};
+        s.block=origin;s.installed=true;s.stop=null;
+      }else if(k==='mark'){
+        if(!s.stop)return {hint:'mark'};
+        const r=s.stop;
+        s.rows[r.i]={...r,marked:true};
+      }else{
+        const [key,x,y]=this.gesture(s,k);
+        return {hint:this.release(s,{key},x,y,1000)};
+      }
+      return {};
+    },
+    steps(){
+      return [step('先把斜面放稳','mount'),...labels.flatMap((label,i)=>energy?
+        [step('把木块放回同一起点','reset'),step(label+'，由静止释放，观察木块被撞距离','run'+i)]:
+        [step('在水平面铺好'+label,'mat'+i),step('同一辆车从同一位置由静止释放','run'+i),step('标记小车停止的位置','mark')]),
+        step('对照三次现象，完成记录和推理','answers'),step('整理器材','tidy')];
+    },
+    draw(c,s){draw(c,s,exp)}
+  };
+  Lab.experiments.push(exp);
+}
+function draw(c,s,exp){
+  const {box,line,text,dot}=Lab.pen(c),{paper,ink,mint,red,sun,blue}=Lab.t;
+  const colors=[red,blue,sun],dark='#172139',energy=exp.energy;
+  const r=s.run,labels=energy?conditions:surfaces;
+  const block=(x,y)=>{
+    box(x-27,y-26,54,52,sun,5);line(x-19,y+15,x+17,y+15,dark,2);text('木块',x,y+5,18,dark);
+  };
+  function object(key,x,y,angle=0){
+    c.save();c.translate(x,y);c.rotate(angle);
+    if(key==='car'){
+      box(-35,-15,70,28,sun,8);box(-19,-29,36,16,blue,6);
+      for(const x of [-20,20]){dot(x,15,10,ink);dot(x,15,4,paper)}
+    }else if(key==='block')block(0,0);
+    else if(key.startsWith('mat')){
+      const i=+key.slice(-1);box(-54,-23,108,46,colors[i],10);text(surfaces[i],0,7,22,dark);
+    }else{
+      dot(0,0,key==='B'?31:24,key==='B'?red:mint);text(key,0,8,24,dark);
+    }
+    c.restore();
+  }
+  box(32,300,884,21,paper,5);
+  c.save();
+  if(!s.mounted)c.globalAlpha=.38;
+  c.beginPath();c.moveTo(54,116);c.lineTo(330,300);c.lineTo(54,300);c.closePath();
+  c.fillStyle=blue;c.fill();c.stroke();
+  for(const h of energy?[.2,.12]:[.2]){
+    const [x,y]=target(h);
+    dot(x,y+24,9,sun);
+    text(energy?(h===.2?'h₂':'h₁'):'释放点',x,y-24,22);
+  }
+  c.restore();
+  if(s.surface!=null){
+    box(330,299,586,21,colors[s.surface],4);
+    for(let x=340;x<905;x+=8+s.surface*11)line(x,304,x+4,314,dark,1);
+    text(surfaces[s.surface],168,271,24,dark);
+  }
+  if(energy){
+    line(origin,236,origin,322,red,3);text('起点',origin,223,20);
+  }
+  for(let j=0;j<=(energy?30:90);j++){
+    const x=(energy?origin:330)+j*(energy?15:6.3);
+    line(x,322,x,j%10?330:339,ink,2);
+    if(j%10===0)text(j,x,361,17);
+  }
+  text('厘米',260,354,19);
+  if(!s.mounted)text('先放稳斜面',604,222,26);
+  else if(energy?s.block==null:s.surface==null)text(energy?'将木块放到起点':'将材料拖到水平面',639,248,23);
+  const points=exp.points({...s,run:null});
+  for(const [key,[x,y]] of Object.entries(points)){
+    if(s.drag?.key===key||key==='block'&&r||key===r?.key)continue;
+    object(key,x,y);
+  }
+  if(energy){
+    text('100 克',500,160,18);text('250 克',630,160,18);
+  }
+  const run=r;
+  if(run){
+    const rampEnd=energy?.36:.43;
+    const t=Math.min(1,run.p/rampEnd),u=Math.max(0,(run.p-.43)/.57);
+    const [x,y]=target(run.h),pos=run.start+(run.end-run.start)*u*(2-u);
+    if(t<1)object(run.key,x+(330-x)*t*t,y+(276-y)*t*t,Math.atan2(2,3));
+    else if(!energy)object('car',Math.min(906,pos),275);
+    else {
+      const edge=run.start-27-(run.key==='B'?31:24);
+      const approach=Math.min(1,(run.p-rampEnd)/(.43-rampEnd));
+      const rebound=Math.min(1,u*6);
+      c.save();c.globalAlpha=1-rebound;
+      object(run.key,330+approach*(edge-330)-20*rebound,run.key==='B'?269:276);c.restore();
+    }
+    if(energy&&r)block(Math.min(885,pos),274);
+  }
+  labels.forEach((label,i)=>{
+    const row=s.rows[i],x=105+271*i;
+    if(row&&(energy||row.marked)){
+      const end=Math.min(907,row.end);
+      line(end,290,end,331,colors[i],5);dot(end,290,7,colors[i]);
+    }
+    box(x,383,240,47,paper,12);dot(x+20,406,8,colors[i]);
+    const value=row&&(energy||row.marked)?(row.end>907?'超出量程':Math.round(100*row.distance)+' 厘米'):'—';
+    text(label+'  '+value,x+128,413,19);
+  });
+  if(s.drag)object(s.drag.key,s.drag.x,s.drag.y);
+}
+register('inertia',false);
+register('energy',true);
+})();
+
+
 /* ===== app.js ===== */
 /**
  * 口袋实验考场 · v1.2 伏安法测电阻 主交互控制器
@@ -7490,6 +7836,10 @@ register({
     return mode==='practice'&&!demo.active&&hintCtrl.getEffectiveLevel()==='detail';
   }
   function densityTable(){
+    if(exp.paper){
+      exp.table(scorer.s,recordTableBody,dataCountBadge,mode==='practice'&&!demo.active&&hintCtrl.getEffectiveLevel()!=='off',()=>!demo.active&&!examSubmitted);
+      return;
+    }
     if(exp.bench){
       const rows=scorer.s.rows;
       activeInputEl=null;
@@ -7538,7 +7888,7 @@ register({
         if(body)body.scrollTop=el.offsetTop-35;
       }
     }
-    if(demo.active&&density){scorer.s.needle=undefined;if(exp.bench)exp.tick(s,0,true)}
+    if(demo.active&&density){scorer.s.needle=undefined;if(exp.bench&&!exp.paper)exp.tick(s,0,true)}
     if(result.index!=null||key==='calculate'){
       const i=result.index??7;
       s.focus=[1,2,5].includes(i)?'volume':'mass';
@@ -7559,7 +7909,7 @@ register({
     }
     drawControls();markDirty();
     if(key!=='tidy')setStatus(exp.goal,'info');
-    if(key==='tidy')setStatus(exp.bench?'器材已归位':'已清盘，砝码回盒，游码归零','info');
+    if(key==='tidy'&&!result.hint)setStatus(exp.bench?'器材已归位':'已清盘，砝码回盒，游码归零','info');
   }
 
   function changeResistance(r){
@@ -9346,7 +9696,8 @@ register({
         const k=action.key;
         let gesture,d;
         const resolve=()=>exp.gesture(scorer.s,k);
-        if(k==='tidy'||k==='calculate'||Object.hasOwn(exp.controls,k)){
+        if(exp.paper&&k==='answers')list.push(tCall(()=>densityAction(k)));
+        else if(k==='tidy'||k==='calculate'||Object.hasOwn(exp.controls,k)){
           list.push(tMove(()=>elementToStagePoint(k==='tidy'?btnTidyUp:k==='calculate'?btnDataToggle:document.getElementById('d_'+k)),300),tTap(()=>densityAction(k)));
         }else{
           const dur=k==='pour'?2900:k==='pull'?1400:650;
@@ -9374,6 +9725,16 @@ register({
             }
           });
         }
+        if(exp.paper&&k.startsWith('run'))list.push({dur:1700,update(p){
+          exp.animate(scorer.s,prefersReducedMotion?1:p);
+          markDirty();
+        }});
+        if(exp.paper&&k==='answers')list.push(tCall(()=>dataPanelEl.classList.add('open')),{
+          dur:6500,update(p){
+            const panel=recordTableBody.closest('.data-panel-body');
+            if(panel)panel.scrollTop=(panel.scrollHeight-panel.clientHeight)*(prefersReducedMotion?+(p>.5):Math.min(1,p*1.25));
+          }
+        },tCall(()=>dataPanelEl.classList.remove('open')));
         if(['mass','volume','calculate','save'].includes(k))list.push(tWait(1700),tCall(()=>dataPanelEl.classList.remove('open')));
         break;
       }
@@ -10053,7 +10414,7 @@ register({
       isDirty = true;
     }
 
-    if(density&&(!demo.active||exp.bench)&&exp.tick?.(scorer.s,dtSec,prefersReducedMotion)){keepAnimating=true;isDirty=true}
+    if(density&&(!demo.active||exp.bench&&!exp.paper)&&exp.tick?.(scorer.s,dtSec,prefersReducedMotion)){keepAnimating=true;isDirty=true}
     // 4. 指针动力学与烧表计时
     if (lastSolve) {
       const aAct = stepNeedle('ammeter', dtSec, dtMs, lastSolve.ammeter);
@@ -10272,7 +10633,7 @@ register({
     }
   }
   updateStageOrientation();
-  initSession('practice');
+  initSession(window.Lab?.drawn?'exam':'practice');
 })();
   </script>
 </body>
