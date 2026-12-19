@@ -4,7 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <title>口袋实验考场 · 伏安法测电阻</title>
+  <!-- v1.3：尽量避免微信 / 浏览器缓存旧版（静态托管无法改响应头，只能用 meta 尽力而为） -->
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
+  <title>口袋实验考场 · 实验大厅</title>
   <style>
 /* 口袋实验考场 · v1.1 高级实验台样式表（横屏手机优先 + 桌面兼容） */
 *, *::before, *::after {
@@ -1152,17 +1156,108 @@ html, body {
   font-variant-numeric: tabular-nums;
 }
 .stage-root.fake-landscape .app-version { right: calc(4px + env(safe-area-inset-bottom, 0px)); }
+[hidden]{display:none!important}
+#hall{position:fixed;inset:0;z-index:999;background:radial-gradient(ellipse at top left,#fff6d5,transparent 72%),var(--bg);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5vmin;font-family:var(--font)}
+@media(orientation:portrait){#hall{width:100dvh;height:100vw;transform-origin:top left;transform:translateX(100vw) rotate(90deg)}}
+#hall header,#hall section{display:flex;align-items:center;width:min(91%,184vmin);gap:2vmin}
+#hall header{font-size:clamp(21px,5.5vmin,48px);font-weight:900}
+#hall header span,#hall .themeBtn{font:bold clamp(12px,3vmin,20px) var(--font);padding:1vmin 2vmin;background:var(--paper);border:var(--stroke) solid var(--ink);border-radius:var(--round);color:var(--ink)}
+#hall .themeBtn{margin-left:auto;cursor:pointer}
+#hall section button{width:25%;font:inherit;position:relative;display:grid;justify-items:center;align-items:center;gap:1.5vmin;background:var(--paper);border:var(--stroke) solid var(--ink);color:var(--ink);border-radius:calc(1.6 * var(--round));box-shadow:0 1vmin var(--ink);padding:2vmin .4vmin;cursor:pointer;animation:arrive .24s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i)*.04s);transition:transform .18s}
+#hall section button:hover{transform:translateY(-4px)}
+#hall section button:active{transform:scale(.97)}
+#hall section svg{width:88%;height:27vmin;max-height:220px;background:radial-gradient(circle,var(--tone) 55%,transparent 56%);--tone:var(--mint)}
+#hall button:nth-child(2) svg{--tone:var(--red)}
+#hall button:nth-child(3) svg{--tone:var(--sun)}
+#hall button:nth-child(4) svg{--tone:var(--blue)}
+#hall strong{font-size:clamp(11px,3.55vmin,25px);letter-spacing:-.04em}
+#hall small,#hall section span,#hall footer{font-size:clamp(10px,2.7vmin,16px)}
+#hall small{background:var(--sun);padding:.5vmin 2vmin;border-radius:16px;color:#24273a;font-weight:bold}
+#hall b{font-size:5vmin;line-height:1;color:#ffad00;letter-spacing:.08em;-webkit-text-stroke:1px var(--ink)}
+#hall em{color:transparent;font-style:normal}
+@keyframes arrive{from{opacity:0;transform:translateY(16px) scale(.96)}}
+html[data-skin="1"] #hall{background:radial-gradient(ellipse at bottom,#21155c,transparent),var(--bg)}
+html[data-skin="1"] #hall section button,html[data-skin="1"] .btn-demo{box-shadow:0 0 14px var(--ink)}
+html[data-skin="1"] #hall section svg{filter:drop-shadow(0 0 6px #00f0ffaa);background:none}
+html[data-skin="2"] #hall{background:linear-gradient(#508cc825 1px,transparent 1px),linear-gradient(90deg,#508cc825 1px,transparent 1px),var(--bg);background-size:20px 20px}
+html[data-skin="2"] #hall section button{rotate:-1deg;box-shadow:4px 5px var(--ink);border-radius:12px 6px 16px 8px}
+html[data-skin="2"] #hall section button:nth-child(even){rotate:1deg}
+html[data-skin] :is(.topbar,.drawer,.mode-switch,.drawer-item,.zoom-btn,.topbar .btn,.drawer .btn,.mode-btn){font-family:var(--font);background:var(--paper);color:var(--ink);border: min(2px,var(--stroke)) solid var(--ink);border-radius:var(--round)}
+html[data-skin] :is(.app-title,.drawer-header,.drawer-item-title,.drawer-item-sub,.calib-tag,.drawer-item-status,#wireCountText){color:var(--ink)!important}
+html[data-skin] :is(.topbar,.drawer){border-radius:0;border-width:0 2px 2px 0}
+html[data-skin] .mode-switch{padding:0;border:none}
+html[data-skin] .mode-btn{white-space:nowrap}
+html[data-skin] :is(.mode-btn.active,.btn.btn-primary,.drawer-item.placed){background:var(--blue);color:#152036}
+html[data-skin] :is(.btn.btn-demo,.drawer-item.burned){background:var(--sun);color:#152036}
+html[data-skin] .btn.btn-danger{background:var(--red);color:#152036}
+html[data-skin] .hint-banner:not(.danger){background:var(--sun);border:var(--stroke) solid var(--ink);border-radius:var(--round);color:#172139}
+html[data-skin] .hint-banner:not(.danger) :is(.hint-detail-box,button){color:#172139}
+html[data-skin="2"] .hint-banner:not(.danger){background:#fff4a9;rotate:-1deg}
+html[data-skin="1"] .hint-banner:not(.danger){background:#141630;color:var(--ink);box-shadow:0 0 12px var(--ink)}
+html[data-skin="1"] .hint-banner:not(.danger) :is(.hint-detail-box,button){color:var(--ink)}
+html[data-skin="1"] .drawer-item.placed{background:#12354a}
+html[data-skin] .topbar :is(.btn,.app-title,.calib-tag){white-space:nowrap}
+html[data-skin] .compact-landscape .topbar :is(.app-title,.calib-tag){display:none}
+html[data-skin] .compact-landscape .topbar :is(.btn,.mode-btn){padding:4px;gap:2px}
+html[data-skin] .compact-landscape .topbar :is(.topbar-left,.topbar-right){gap:3px}
+html[data-skin] .narrow-stage .topbar .btn span:not(#btnCheckLabel,.badge){display:none}
+html[data-skin] .narrow-stage .topbar #btnDemo span{display:inline}
+.drawer-icon svg{width:100%;height:100%}
+#tools{display:flex;justify-content:space-evenly}
+.density #drawerList{grid-template-rows:repeat(9,1fr);padding-bottom:6px}
+.density #drawerList .btn{justify-content:center;white-space:nowrap;padding:2px;font-size:12px}
+.density .demo-mode #drawerList{padding-bottom:56px}
+html[data-skin] .drawer-item.placed{opacity:.78}
+html[data-skin] .demo-mode .zoom-ctrl{display:none}
+html[data-skin] .status-bar{right:166px}
+html[data-skin] .zoom-btn:disabled{opacity:.76}
+html[data-skin] .badge{color:#163455;background:#bfeeff}
+html[data-skin] .topbar .btn:hover{border-color:var(--sun)}
+html[data-skin] .topbar .btn{font-size:12px}
+@media(max-width:1190px),(max-height:460px){html[data-skin] .topbar .calib-tag{display:none}}
+@media(max-width:1000px){html[data-skin] .topbar .app-title{display:none}}
+html[data-skin] .compact-landscape .topbar .btn{font-size:11px}
+html[data-skin] .compact-landscape .status-pill{font-size:11px}
+html[data-skin] .topbar .themeBtn{min-width:78px}
+html[data-skin] .drawer-item.burned .drawer-item-status{color:#9b1500!important}
+html[data-skin] .app-version{color:var(--ink)}
+html[data-skin] .demo-mode .data-panel{bottom:56px}
+html[data-skin] .demo-mode .data-panel .numpad{display:none}
+html[data-skin] .demo-mode .avg-row{flex-shrink:0}
+html[data-skin] .data-panel,html[data-skin] .report-modal,html[data-skin] .settings-modal,html[data-skin] .meter-modal{border:var(--stroke) solid var(--ink);border-radius:var(--round);font-family:var(--font)}
+html[data-skin] :is(.data-panel-header,.settings-header,.meter-modal-header,.report-footer){background:var(--paper);color:var(--ink)}
+html[data-skin] :is(.data-panel-header h3,#meterModalTitle,.range-pill,.settings-header h3){color:var(--ink)}
+html[data-skin] :is(.data-panel-header,.settings-header,.meter-modal-header,.report-footer) .btn{color:#152036;background:var(--blue);border:1px solid var(--ink);border-radius:var(--round)}
+html[data-skin] .hint-banner.danger{border:var(--stroke) solid var(--red);border-radius:var(--round)}
+html[data-skin="2"] .hint-banner.danger{rotate:1deg}
+html[data-skin="1"] .hint-banner.danger{box-shadow:0 0 12px var(--red)}
+html[data-skin] .drawer-icon svg{max-height:21px}
+html[data-skin] .stage-root.narrow-stage .topbar .themeBtn{min-width:0;font-size:10px}
+html[data-skin] .stage-root .zoom-ctrl{bottom:calc(3px + env(safe-area-inset-bottom,0px))}
+html[data-skin] .fake-landscape .zoom-ctrl{bottom:3px}
+.ohm #plots,.ohm .showPlots .data-panel-body>:not(#plots),.ohm .showPlots .numpad{display:none}
+.ohm .showPlots .data-panel-body>div:first-child{display:none!important}
+.ohm .showPlots #plots{display:grid;justify-items:center;height:100%;grid-template-rows:1fr 1fr;min-height:190px}
+.ohm .showPlots #plots svg{width:100%;height:100%;min-height:0}
+.ohm .demo-mode .showPlots{bottom:53px}
+.density .workspace:has(.data-panel.open) :is(.zoom-ctrl,.status-bar){display:none}
+.density .workspace:has(.data-panel.open) .hint-banner-wrap{right:316px}
+.ohm .group-chips{flex-wrap:wrap}
+.ohm .group-chip{padding:2px 4px;font-size:10px}
+.ohm .data-panel-body>*{flex-shrink:0}
+.density .record-input{max-width:86px}
+@media(prefers-reduced-motion:reduce){#hall section button{animation:none;transition:none}}
 
   </style>
 </head>
 <body>
   <!-- 舞台根容器：横屏正常铺满；竖屏自动 90° 假横屏，不再被微信锁竖屏卡死 -->
-  <div class="stage-root" id="stageRoot">
+  <div id="hall"></div><div class="stage-root" id="stageRoot">
   <div class="app-shell">
     <!-- 顶部栏（窄顶栏 + 图标短字按钮） -->
     <header class="topbar">
       <div class="topbar-left">
-        <span class="app-title">伏安法测电阻</span>
+        <button class="btn" id="home">大厅</button><button class="btn themeBtn">换肤</button><span class="app-title">伏安法测电阻</span>
         <span class="calib-tag">通用评分，待宁夏老师校准</span>
         <div class="mode-switch" role="tablist" aria-label="练习与考试模式">
           <button class="mode-btn active" id="btnModePractice" type="button">自由练</button>
@@ -1210,7 +1305,7 @@ html, body {
           <span>器材抽屉</span>
           <span id="wireCountText" style="color:#38bdf8;">导线 0</span>
         </div>
-        <div class="drawer-grid" id="drawerList"></div>
+        <div id="tools"></div><div class="drawer-grid" id="drawerList"></div>
       </aside>
 
       <!-- 中央实验台 -->
@@ -3637,6 +3732,10 @@ html, body {
     const ctx = c.getContext('2d');
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
+    if(typeof Lab!=='undefined'){
+      Lab.background(ctx,cssW,cssH);
+      bgCache={canvas:c,w:cssW,h:cssH,dpr};return c;
+    }
     // 深色环氧树脂实验台底色 + 左上方统一柔光
     const baseGrad = ctx.createLinearGradient(0, 0, cssW, cssH);
     baseGrad.addColorStop(0, '#272f3b');
@@ -3674,6 +3773,7 @@ html, body {
 
   // 世界坐标下的台面边框与网格（v1.2：从背景缓存中拆出，缓存键包含视图变换，放大后不会错位）
   function drawBenchGrid(ctx, tf) {
+    if(typeof Lab!=='undefined')return;
     ctx.save();
     ctx.translate(tf.offsetX, tf.offsetY);
     ctx.scale(tf.scale, tf.scale);
@@ -4168,6 +4268,9 @@ html, body {
 
     const hw = def.w / 2;
     const hh = def.h / 2;
+    if(typeof Lab!=='undefined'){
+      Lab.sprite(ctx,def,drawMeterDialStatic);return {canvas,pad,totalW,totalH};
+    }
 
     if (id === 'battery') {
       drawSoftShadow(ctx, -hw, -hh, def.w, def.h, 12);
@@ -4568,7 +4671,7 @@ html, body {
     ctx.restore();
 
     // 底部状态标签
-    ctx.fillStyle = comp.closed ? '#4ade80' : '#cbd5e1';
+    ctx.fillStyle = typeof Lab!=='undefined'?Lab.t.ink:comp.closed ? '#4ade80' : '#cbd5e1';
     ctx.font = 'bold 10.5px "PingFang SC", sans-serif';
     ctx.textAlign = 'center';
     const swText = isHoldingTrial ? '试触中' : (comp.closed ? '开关 · 闭合' : '开关 · 断开');
@@ -4790,6 +4893,10 @@ html, body {
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
 
+    if(typeof Lab!=='undefined'&&Lab.skin===1){
+      ctx.shadowColor=color==='#262930'?Lab.t.blue:color;
+      ctx.shadowBlur=6;
+    }
     // 柔和下投影
     ctx.beginPath();
     ctx.moveTo(curve.p1.x + 2, curve.p1.y + 5);
@@ -4993,6 +5100,12 @@ html, body {
     const fit = getFitTransform(cssW, cssH);
     // v1.2：scene.view 为用户缩放/平移；快照回放不传 view，始终按铺满显示
     const tf = applyViewTransform(fit, scene.view, cssW, cssH);
+    if(scene.focusWidth>0){
+      const mass=scene.density.focus!=='volume';
+      tf.scale=Math.min((scene.focusWidth-12)/(mass?620:320),(cssH-24)/435);
+      tf.offsetX=scene.focusWidth/2-(mass?310:770)*tf.scale;
+      tf.offsetY=(cssH-440*tf.scale)/2;
+    }
     const viewInteracting = !!scene.viewInteracting;
 
     // 1. 离屏缓存环氧树脂桌面 + 台面网格（静止时单次 drawImage）；
@@ -5023,6 +5136,7 @@ html, body {
     ctx.translate(tf.offsetX, tf.offsetY);
     ctx.scale(tf.scale, tf.scale);
 
+    if(scene.density){Lab.balance(ctx,scene.density,scene.focusWidth?scene.density.focus||'mass':null);ctx.restore();return {tf,fit,wireCurves:[]}}
     // 0. 拖动器材时的轻对齐辅助虚线
     if (interaction.alignGuides) {
       ctx.save();
@@ -5053,6 +5167,7 @@ html, body {
         ctx.drawImage(sp.canvas, c.x - sp.totalW / 2, c.y - sp.totalH / 2, sp.totalW, sp.totalH);
       }
 
+      if(c.id==='rx'&&typeof Lab!=='undefined')Lab.load(ctx,c);
       if (c.id === 'battery' && scene.isShortCircuit) {
         const def = COMP_DEFS.battery;
         roundRectPath(ctx, c.x - def.w / 2, c.y - def.h / 2, def.w, def.h, 12);
@@ -5264,6 +5379,7 @@ html, body {
   }
 
   return {
+    resetTheme(){bgCache={};gridCache={};spriteCache={key:'',sprites:{}}},
     WORLD_W,
     WORLD_H,
     COMP_DEFS,
@@ -5462,6 +5578,497 @@ html, body {
 });
 
 
+/* ===== platform.js ===== */
+// 公共入口、成绩和电学实验适配
+window.Lab = {
+  experiments: [],
+  best(id, score=0) {
+    try {
+      const key='pocket.best.'+id, old=Number(localStorage.getItem(key))||0;
+      if(score>old) localStorage.setItem(key,score);
+      return Math.max(score,old);
+    } catch { return score; }
+  },
+  launch(start) {
+    const hall=document.getElementById('hall');
+    let stars=0;
+    const cards=this.experiments.map((exp,i)=>{
+      const score=this.best(exp.id), n=score===10?3:score>=8?2:score>0?1:0;
+      stars+=n;
+      return `<button style="--i:${i}"><small>宁夏高频</small>${Lab.art(i)}
+      <strong>${exp.name}</strong><span>${exp.level} · ${score?'最佳 '+score+' 分':'未挑战'}</span>
+      <b>${'★'.repeat(n)}<em>${'★'.repeat(3-n)}</em></b></button>`;
+    }).join('');
+    hall.innerHTML=`<header>口袋实验考场 <button class="themeBtn"></button><span>★ ${stars} / 12</span></header><section>${cards}</section><footer>通用评分，待宁夏老师校准　·　高频标记供选练参考</footer>`;
+    Lab.initTheme();
+    hall.querySelectorAll('section button').forEach((b,i)=>b.onclick=()=>{
+      const audio=PhysicsLab.Audio;
+      audio.unlock(); audio.playWireSnap();
+      hall.hidden=true;
+      const exp=this.active=this.experiments[i];
+      document.body.className=exp.id;
+      document.querySelector('.app-title').textContent=exp.name;
+      document.getElementById('home').onclick=()=>location.reload();
+      Object.assign(PhysicsLab.Hints.CATALOG,exp.hints);
+      if(exp.label){
+        Object.assign(PhysicsLab.Renderer.COMP_DEFS.rx,exp.label);
+        for(const h of Object.values(PhysicsLab.Hints.CATALOG))
+          for(const k of ['brief','detail']) h[k]=h[k].replaceAll('Rx',exp.label.name);
+      }
+      if(exp.setup) exp.setup();
+      start();
+    });
+  },
+  item(title,pass,reason,snapshot){
+    return {code:'',title,score:+!!pass,maxScore:1,passed:!!pass,reason:pass?'完成':reason,snapshot};
+  },
+  report(items,safetyIncidents=[]){
+    const rawScore=items.reduce((a,b)=>a+b.score,0);
+    return {items,rawScore,maxScore:10,safetyIncidents,totalScore:Math.max(0,rawScore-safetyIncidents.length)};
+  },
+  electric(exp){
+    const base=PhysicsLab.Scorer.createScoringSession({trueRx:10});
+    const rows=[], incidents=[];
+    let answer=null;
+    return {...base,rows,incidents,
+      recordDataRow(index,data){
+        base.recordDataRow(index,data);
+        const {rx,switch:sw}=data.snapshot.components;
+        const valid=sw.closed && rx.valid && data.u>0 && data.i>0;
+        rows[index]={...data,valid,r:rx.resistance,adjusted:rx.adjusted,
+          correct:valid && Math.abs(data.u-data.displayedU)<=data.vMinDiv+1e-6 &&
+            Math.abs(data.i-data.displayedI)<=data.aMinDiv+1e-6};
+      },
+      recordAverage(v){answer=v},
+      checkAverage(v){return {ok:exp.answer?.(v,rows)}},
+      evaluate(end){
+        const report=base.evaluate(end);
+        const extras=incidents.map((inc,i)=>({...inc,index:i+1+report.safetyIncidents.length,deduct:-1}));
+        return Lab.report([...report.items.slice(0,5),...exp.grade(rows,answer),report.items[7]],report.safetyIncidents.concat(extras));
+      }
+    };
+  },
+  // 同一接法，按目标端电压反算变阻器滑片位置
+  position(u,r){return ((3-u)/(u/r+u/3000)-.646)/20},
+  script(exp,measurements,finish){
+    const steps=PhysicsLab.DemoScript.buildSteps(), out=steps.slice(0,14);
+    for(const s of out) s.caption=s.caption.replaceAll('Rx',exp.label.name);
+    measurements.forEach(([pos,caption,r],row)=>{
+      if(r) out.push({caption:'先断开开关，换上 '+r+' Ω 电阻，再从最大阻值开始',actions:[
+        {type:'openSwitch'},{type:'change',value:r},{type:'slider',pos:1},{type:'closeSwitch'}]});
+      out.push({caption,actions:[{type:'slider',pos}]});
+      for(const meterId of ['ammeter','voltmeter']) out.push({
+        caption:'第 '+(row+1)+' 组 · 读'+(meterId==='ammeter'?'电流':'电压')+'表，记录到同一行',
+        actions:[{type:'readMeter',meterId,row}]});
+    });
+    return [...out,finish,...steps.slice(-3)];
+  }
+};
+
+
+/* ===== theme.js ===== */
+// 三套实验室共用一套器材几何，保持热区、指针与刻度重合。
+Lab.balance=function(c,s,focus){
+  const {box,line,text,dot}=this.pen(c),{ink,blue,mint,sun,paper,red}=this.t;
+  const {diff,volume,visible}=this.active.read(s),tilt=Math.max(-1,Math.min(1,diff*1.4));
+  if(focus!=='volume'){
+  box(36,315,548,48,blue);box(277,153,66,163,mint);
+  box(218,46,184,90,paper);
+  for(let i=-5;i<=5;i++)line(310+i*15,60,310+i*15,i?76:84,ink,i?2:4);
+  line(310,161,310-tilt*75,66,'#e63946',5);
+  text(Math.abs(diff)<.01?'平衡':diff>0?'左重':'右重',362,121,18);
+  const y1=163+tilt*22,y2=163-tilt*22;
+  line(104,y1,516,y2,ink,10);dot(310,163,10,sun);
+  box(524+4*s.nut,y2-13,22,26,sun,4);
+  for(const [x,y] of [[104,y1],[516,y2]]){
+    line(x,y,x,y-36,ink,7);box(x-72,y-44,144,14,paper,7);
+  }
+  if(s.sample==='rock'){
+    const x=104,y=y1-72;
+    dot(x,y,26,'#a3aabe');if(s.wet)text('湿',x,y+6,17,'#004e90');
+  }
+  if(s.sample==='cup'){
+    box(64,y1-116,80,71,paper,5);
+    c.fillStyle=blue;c.fillRect(68,y1-(s.pour?70:104),72,s.pour?21:55);
+    text('盐水',104,y1-55,17,'#203350');
+  }
+  s.weights.forEach((w,i)=>{
+    const x=516+(i-(s.weights.length-1)/2)*35;
+    box(x-9,y2-88,18,13,sun,4);box(x-16,y2-77,32,32,sun,4);text(w,x,y2-54,17,'#182440');
+  });
+  box(78,218,464,80,paper,7);
+  for(let i=0;i<=25;i++){
+    const x=102+16*i;
+    line(x,226,x,i%5?243:250,ink,2);
+    if(i%5===0)text(i/5,x,280,21);
+  }
+  text('克',525,280,17);box(102+s.rider*16,213,13,45,red,1);
+  text('拖游码 · 每格 0.2 克 · 读左缘',310,346,20,'#172139');
+  text('左盘放物体，右盘放砝码',310,399,19);
+  }
+  if(focus==='mass')return;
+  c.translate(65,0);
+  if(s.dip)dot(763,342,26,'#a3aabe');
+  const y=370-volume*6,eye=370-visible*6;
+  c.fillStyle='#45beed77';c.beginPath();c.moveTo(714,y-9);c.quadraticCurveTo(763,y+9,812,y-9);c.lineTo(812,370);c.lineTo(714,370);c.fill();
+  c.strokeStyle=ink;c.beginPath();c.moveTo(714,y-9);c.quadraticCurveTo(763,y+9,812,y-9);c.stroke();
+  for(const x of [714,812])line(x,48,x,370);
+  line(704,48,822,48);box(692,370,142,14,mint,4);
+  for(let i=1;i<=50;i++){
+    const yy=370-i*6;line(714,yy,714+(i%5?13:27),yy,ink,1.6);
+    if(i%5===0)text(i,692,yy+5,16);
+  }
+  text(s.pour?'盐水 / 毫升':'水 / 毫升',763,414,19);
+  // 视线穿过凹液面最低处，并与近侧刻度线相交。
+  const eyeY=y+(eye-y)*147/49;
+  dot(610,eyeY,16,paper);dot(616,eyeY,6,ink);
+  c.setLineDash([6,4]);line(616,eyeY,763,y,'#ed4550',2);c.setLineDash([]);
+  text(['仰视','平视','俯视'][s.eye+1],613,eyeY+39,18);
+};
+Object.assign(Lab,{
+  themes:[
+    ['明亮卡通','#2b2d42','#fff','#ffe9a8','#4cc9f0','#ff9f1c','#ff6b6b','#9de8cf',3,14,'sans-serif'],
+    ['赛博霓虹','#00f0ff','#111531','#05060f','#00f0ff','#ffe66d','#ff2bd6','#55ffc9',1.6,4,'sans-serif'],
+    ['手绘笔记','#2d3142','#fffdf6','#fffdf6','#a7f3d0','#ffd6a5','#ff9999','#a7d5ff',2.4,7,'KaiTi,serif']
+  ],
+  initTheme(){
+    let saved=0;
+    try{saved=Number(localStorage.getItem('pocket.skin'))}catch{}
+    this.setTheme(this.themes[saved]?saved:0);
+    document.querySelectorAll('.themeBtn').forEach(b=>b.onclick=()=>this.setTheme((this.skin+1)%3));
+  },
+  setTheme(i){
+    this.skin=i;
+    const root=document.documentElement;
+    root.dataset.skin=i;
+    this.t={};
+    this.themes[i].forEach((v,k)=>{
+      const key=['name','ink','paper','bg','blue','sun','red','mint','stroke','round','font'][k];
+      this.t[key]=v;root.style.setProperty('--'+key,k===8||k===9?v+'px':v);
+    });
+    document.querySelectorAll('.themeBtn').forEach(b=>{b.textContent='换肤 · '+this.t.name;b.title='下一款 · '+this.themes[(i+1)%3][0]});
+    try{localStorage.setItem('pocket.skin',i)}catch{}
+    this.redraw?.();
+  },
+  art(i){
+    const drawings=[
+      '<g transform="rotate(-12 90 65)"><rect x="38" y="24" width="104" height="91" rx="18" fill="var(--blue)"/><path d="M48 81V38H132V81Z" fill="white"/><path d="M59 61Q90 29 121 61M90 71L110 45" fill="none" stroke="#2b2d42"/><circle cx="90" cy="72" r="5" fill="#2b2d42"/><circle cx="64" cy="98" r="8" fill="#222"/><circle cx="115" cy="98" r="8" fill="#ff5555"/></g>',
+      '<path d="M71 89C71 74 50 72 50 51A40 40 0 1 1 130 51C130 72 109 74 109 89Z" fill="#ffe66d"/><path d="M81 89L74 49L90 64L106 49L99 89M30 54H17M150 54H163M37 21L26 13M143 21L154 13" fill="none" stroke="#b8571a"/><rect x="70" y="89" width="40" height="25" rx="8" fill="#8da3c2"/><path d="M70 102H110M80 117H100"/>',
+      '<rect x="32" y="16" width="116" height="100" rx="16" fill="var(--mint)"/><path d="M50 32V96H132M59 84L89 66L125 38" stroke="#25305b" fill="none"/><g fill="var(--red)"><circle cx="59" cy="84" r="7"/><circle cx="89" cy="66" r="7"/><circle cx="125" cy="38" r="7"/></g>',
+      '<path d="M24 110H154M37 53L80 32L121 53M80 32V106" fill="none"/><path d="M21 56H61Q41 89 21 56M99 56H139Q119 89 99 56M57 110L80 79L103 110Z" fill="var(--sun)"/><path d="M128 18H158V99H128Z" fill="white"/><path d="M128 52Q143 59 158 52V99H128Z" fill="#4cc9f0"/><path d="M128 33H140M128 46H139M128 66H140M128 80H139"/>'
+    ];
+    return '<svg viewBox="0 0 180 135" stroke="var(--ink)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="90" cy="119" rx="65" ry="8" fill="var(--ink)" opacity=".14" stroke="none"/>'+drawings[i]+'</svg>';
+  },
+  background(c,w,h){
+    const {bg,ink}=this.t;
+    c.fillStyle=bg;c.fillRect(0,0,w,h);
+    c.fillStyle=c.strokeStyle=this.skin===2?'#508cc8':ink;
+    c.globalAlpha=.16;
+    for(let x=0;x<w;x+=22){
+      if(!this.skin){for(let y=0;y<h;y+=22)c.fillRect(x,y,2,2)}
+      else c.fillRect(x,0,1,h);
+    }
+    if(this.skin)for(let y=0;y<h;y+=22)c.fillRect(0,y,w,1);
+    if(this.skin===2){c.fillStyle='#e63946';c.globalAlpha=.5;c.fillRect(32,0,2,h)}
+    c.globalAlpha=1;
+  },
+  pen(c){
+    const {stroke,ink,font,round}=this.t;
+    c.lineJoin=c.lineCap='round';c.lineWidth=stroke;c.strokeStyle=ink;c.textAlign='center';
+    const box=(x,y,w,h,color,r=round)=>{
+      c.beginPath();c.roundRect(x,y,w,h,r);c.fillStyle=color;c.fill();c.stroke();
+      if(this.skin===2){c.save();c.translate(1,-1);c.rotate(.004);c.lineWidth=.9;c.strokeRect(x+2,y+1,w-3,h-3);c.restore()}
+    };
+    const line=(x,y,X,Y,color=ink,size=stroke)=>{c.beginPath();c.moveTo(x,y);c.lineTo(X,Y);c.lineWidth=size;c.strokeStyle=color;c.stroke();c.strokeStyle=ink;c.lineWidth=stroke};
+    const text=(v,x,y,size=16,color=ink)=>{c.fillStyle=color;c.font='bold '+size+'px '+font;c.fillText(v,x,y)};
+    const dot=(x,y,r,col)=>{c.beginPath();c.arc(x,y,r,0,2*Math.PI);c.fillStyle=col;c.fill();c.stroke()};
+    return {box,line,text,dot};
+  },
+  sprite(c,{id,w,h},dial){
+    const {box,line,text,dot}=this.pen(c),{ink,blue,paper,mint,sun,red}=this.t;
+    const dark=this.skin===1;
+    c.shadowColor=ink;c.shadowBlur=dark?12:0;c.shadowOffsetY=dark?0:4;
+    box(-w/2,-h/2,w,h,dark?paper:({ammeter:blue,voltmeter:mint,switch:sun,battery:red}[id]||paper));
+    c.shadowBlur=c.shadowOffsetY=0;
+    if(id.endsWith('meter')){
+      box(-74,-68,148,90,'#fffef8',8);c.save();
+      dial(c,{cx:0,cy:11,radius:66,type:id,detailed:false});c.restore();
+    }else if(id==='battery'){
+      for(let j=0;j<2;j++){
+        const y=-16+32*j;box(-63,y,126,29,'#283451',6);
+        c.fillStyle=sun;c.fillRect(j?34:-61,y+2,27,25);
+        text('1.5 V',0,y+21,17,'white');text('+',j?47:-47,y+21,17,'#262937');
+      }
+    }else if(id==='switch'){
+      for(const x of [-38,38]){line(x,4,x*1.37,24,ink,6);box(x-10,-6,20,22,'#efa742',4)}
+    }else if(id==='rheostat'){
+      line(-98,-38,98,-38,ink,7);
+      box(-83,-6,166,32,dark?'#321534':'#f8c892',7);
+      for(let x=-76;x<=76;x+=4)line(x,-4,x+2,24,dark?red:'#a4471c',2);
+      for(const x of [-98,98])line(x,38,x*.8,22);
+    }else if(id==='rx'&&this.active.id!=='lamp'){
+      line(-68,22,68,22);box(-47,-20,94,48,dark?paper:sun);
+      if(this.active.id==='resistance')text('Rx',0,12,24);
+    }
+  },
+  load(c,o){
+    c.save();c.translate(o.x,o.y);
+    const {dot,box,line,text}=this.pen(c);
+    if(this.active.id==='ohm')text(o.resistance+' Ω',0,12,21);
+    if(this.active.id==='lamp'){
+      const k=Math.min(1,(o.power||0)/.74);
+      line(-68,22,68,22);box(-18,9,36,23,'#8099b5',6);
+      c.shadowColor='#ffad00';c.shadowBlur=k*45;
+      if(k>.01){
+        const glow=c.createRadialGradient(0,-13,22,0,-13,36+50*k);
+        glow.addColorStop(0,'rgba(255,191,0,'+k+')');glow.addColorStop(1,'rgba(255,180,0,0)');
+        c.fillStyle=glow;c.fillRect(-90,-105,180,180);
+      }
+      dot(0,-13,29,o.burned?'#787069':'rgb('+Math.round(156+99*k)+','+Math.round(178+73*k)+','+Math.round(185-110*k)+')');
+      c.shadowBlur=0;
+      line(-7,9,-12,-18);line(7,9,12,-18);
+      if(!o.burned){line(-12,-18,0,-9,'#b05200');line(0,-9,12,-18,'#b05200')}
+      text('2.5 V',-55,-14,15);
+    }
+    c.restore();
+  }
+});
+
+/* ===== resistance.js ===== */
+// 沿用 v1.3 的完整接线、调零、读数和评分约定。
+Lab.experiments.push({
+  id:'resistance',name:'伏安法测电阻',level:'入门',
+  steps:PhysicsLab.DemoScript.buildSteps,
+  create:PhysicsLab.Scorer.createScoringSession,
+  hints:PhysicsLab.Hints.CATALOG
+});
+
+/* ===== lamp.js ===== */
+Lab.experiments.push({
+  id:'lamp',name:'测小灯泡电功率',level:'进阶',
+  label:{name:'小灯泡',shortName:'小灯泡',subtitle:'额定 2.5 V'},
+  goal:'低于、等于、高于 2.50 V 各测一次，勿超过 2.75 V',
+  reveal:'额定功率 P = UI = 2.50 × 0.25 = 0.625 W',
+  hints:{
+    hot:{brief:'灯丝过热，快增大阻值',detail:'电压超过 2.75 V，持续过热会烧断灯丝。先断电再换灯。',severity:'danger'},
+    avg_off:{brief:'核对额定功率',detail:'仅用额定电压那组，电压乘以电流，不要求平均值。'}
+  },
+  setup(){
+    document.querySelector('.record-table th:last-child').textContent='功率 / W';
+    document.querySelector('.avg-row span').textContent='额定功率（瓦）';
+    document.getElementById('avgInput').placeholder='填入功率';
+  },
+  create(){return Lab.electric(this)},
+  solve(input,opts,burned){
+    // 稳态温升与功率成正比，R = 2 + 12.8 P。二分自洽求解整个电路。
+    let lo=2,hi=14,result;
+    for(let k=0;k<(burned?1:21);k++){
+      const r=input.components.rx.resistance=burned?1e12:(lo+hi)/2;
+      result=PhysicsLab.Solver.solveCircuit(input,opts);
+      const p=result.rx.voltage*result.rx.current;
+      result.rx.power=burned?0:p;
+      if(r<2+12.8*p)lo=r;else hi=r;
+    }
+    return result;
+  },
+  steps(){
+    return Lab.script(this,[2,2.5,2.7].map((u,i)=>{
+      const r=1+Math.sqrt(1+12.8*u*u);
+      return [Lab.position(u,r),['先测低压，灯光较暗','调到额定电压 2.50 V，记录正常亮度','略高于额定电压，比较亮度，避免过热'][i]];
+    }),{caption:'用额定电压那组的电流，计算 P = UI',actions:[{type:'average'}]});
+  },
+  answer(v,rows){return rows.some(x=>x?.correct&&Math.abs(x.trueU-2.5)<=.05&&Math.abs(v-2.5*x.i)<=.032)},
+  grade(rows,v){
+    const good=rows.filter(x=>x?.valid);
+    return [
+      Lab.item('额定电压',good.some(x=>Math.abs(x.trueU-2.5)<=.05),'调到 2.50 V（允许相差 0.05 V）再记录'),
+      Lab.item('比较亮度',good.some(x=>x.trueU<2.45)&&good.some(x=>x.trueU>2.55),'补齐低压和高压两组'),
+      Lab.item('读数和额定功率',good.length>=3&&rows.every(x=>x?.correct)&&this.answer(v,rows),'核对表盘读数，只用额定组算 P = UI')
+    ];
+  }
+});
+
+/* ===== ohm.js ===== */
+Lab.experiments.push({
+  id:'ohm',name:'探究欧姆定律',level:'挑战',count:6,
+  label:{name:'定值电阻',shortName:'定值电阻',subtitle:'10 Ω'},
+  goal:'前 3 组固定 10 Ω 变压，后 3 组依次换 5、10、15 Ω，调回 1.50 V',
+  reveal:'电阻一定时，电流与电压成正比。电压一定时，电流与电阻成反比。',
+  hints:{control:{brief:'控制变量不对，本组无效',detail:'前 3 组固定 10 Ω。后 3 组换阻后调滑片，使电压回到 1.50 V（允许相差 0.05 V）。'}},
+  setup(){
+    document.querySelector('.avg-row').hidden=true;
+    const b=document.getElementById('btnAddRow');
+    b.textContent='看图像';
+    b.onclick=()=>this.toggle(!document.getElementById('dataPanel').classList.contains('showPlots'));
+    document.querySelector('.record-table th:last-child').textContent='接入 / Ω';
+    document.querySelector('.data-panel-body').insertAdjacentHTML('beforeend','<div id="plots"></div>');
+  },
+  toggle(on){
+    document.getElementById('dataPanel').classList.toggle('showPlots',on);
+    document.getElementById('btnAddRow').textContent=on?'看表格':'看图像';
+  },
+  create(){return Lab.electric(this)},
+  steps(){
+    return Lab.script(this,[
+      ...[1,1.5,2].map(u=>[Lab.position(u,10),'固定 10 Ω，调到 '+u+' V，观察电流']),
+      ...[5,10,15].map(r=>[Lab.position(1.5,r),'换阻后重调滑片，让电压回到 1.50 V',r])
+    ],{caption:'横轴分别取电压和电阻倒数，两组点都接近过原点的直线',actions:[{type:'plot'}]});
+  },
+  controlled(x,i){return x?.valid && (i<3?x.r===10:x.r===[5,10,15][i-3]&&x.adjusted&&Math.abs(x.trueU-1.5)<=.05)},
+  grade(rows){
+    const ok=i=>this.controlled(rows[i],i);
+    return [
+      Lab.item('定阻变压',[0,1,2].every(i=>ok(i)&&rows.slice(0,i).every(x=>Math.abs(x.trueU-rows[i].trueU)>=.1)),'前 3 组均用 10 Ω，电压相差至少 0.10 V'),
+      Lab.item('换阻控压',[3,4,5].every(ok)&&!rows.controlError,'后 3 组换阻后必须调滑片，未保持 1.50 V 的记录无效'),
+      Lab.item('读数与描点',[0,1,2,3,4,5].every(i=>rows[i]?.correct),'按表盘补全六组真实读数，核对自动描点')
+    ];
+  },
+  plot(rows){
+    document.getElementById('plots').innerHTML=[0,1].map(j=>{
+      const pts=rows.map((x,i)=>this.controlled(x,i)&&x.correct&&Math.floor(i/3)===j?[j?1/x.r:x.u,x.i]:null).filter(Boolean).sort((a,b)=>a[0]-b[0]);
+      const max=j?.24:3;
+      return `<svg viewBox="0 0 280 142" width="100%" fill="currentColor" font-size="11">
+        <path d="M30 8V116H270M30 66H270M30 16H270" stroke="currentColor" opacity=".5" fill="none"/>
+        <text x="3" y="18">0.6</text><text x="3" y="69">0.3</text><text x="16" y="127">0</text><text x="42" y="12">电流 / A</text>
+        <text x="170" y="12">${j?'电阻倒数 / Ω⁻¹':'电压 / V'}</text>
+        ${[1,2,3].map(n=>'<text x="'+(23+n*77)+'" y="132">'+(max*n/3).toFixed(j?2:0)+'</text>').join('')}
+        ${pts.map(([x,y])=>'<circle cx="'+(30+x*231/max)+'" cy="'+(116-y*100/.6)+'" r="4" fill="#44dfcb"/>').join('')}</svg>`;
+    }).join('');
+  }
+});
+
+/* ===== density.js ===== */
+Lab.experiments.push({
+  id:'density',name:'测固体和液体的密度',level:'进阶',
+  goal:'石块先称后浸，盐水先称再倒，点「记质量」「记体积」填表',
+  reveal:'石块 32.4 ÷ (42 − 30) = 2.70，盐水 (63.2 − 39.2) ÷ 20 = 1.20（克/厘米³）',
+  hints:{
+    zero:{brief:'调平前先把游码归零',detail:'空盘、游码左缘对准零刻度，再调螺母使指针指中央。'},
+    nut:{brief:'称量中不能调螺母',detail:'取下物体和砝码后重新调平，称量时只动砝码和游码。'},
+    hand:{brief:'用镊子夹取砝码',detail:'手上的汗液会腐蚀砝码，影响质量。'},
+    wet:{brief:'石块沾水会偏重',detail:'先称干石块，再浸没测排水量。'},
+    eye:{brief:'视线要平视凹液面最低处',detail:'俯视读数偏大，仰视偏小。'},
+    unbalanced:{brief:'指针没有对准中央',detail:'哪边重，指针就偏向哪边。先增减砝码，再微调游码。'},
+    order:{brief:'先取出石块并称整杯盐水',detail:'取出石块，称盐水和杯的总质量，倒一部分到空量筒后再称剩余质量。'},
+    reading_off:{brief:'再核对刻度和计算',detail:'游码读左缘，量筒读凹液面最低点。密度等于质量除以体积。'}
+  },
+  fields:['石块质量 / 克','水 / 毫升','水和石块 / 毫升','整杯质量 / 克','剩余质量 / 克','盐水 / 毫升','石块密度 / (克/厘米³)','盐水密度 / (克/厘米³)'],
+  controls:{zero:'游码归零',tool:'改用镊子',left:'螺母 ←',right:'螺母 →',rock:'称石块',cup:'称盐水杯',w50:'50 克',w20:'20 克',w10:'10 克',w5:'5 克',minus:'游码 −',plus:'游码 ＋',mass:'记质量',clear:'清空两盘',dip:'浸没石块',pour:'倒出盐水',eye:'视线',volume:'记体积'},
+  setup(){
+    document.querySelector('.drawer-header').textContent='天平与量筒';
+    document.querySelector('.avg-row').hidden=true;
+    document.querySelector('.record-table thead').hidden=true;
+    document.querySelector('.data-panel-body > div span').textContent='按刻度手填，密度保留两位小数';
+  },
+  create(){
+    const s={rider:5,nut:-2,weights:[],sample:'',eye:0,wet:false,dip:false,pour:false,refs:[],values:[],fault:{},balanced:false,tidy:false};
+    return {s,evaluate:()=>this.grade(s),observeCircuitResult(){}};
+  },
+  read(s){
+    const solidVolume=12,solidDensity=2.7,brineDensity=1.2,beaker=27.2;
+    const poured=s.pour?20:0;
+    const dry=+(solidVolume*solidDensity).toFixed(1);
+    const load=s.sample==='rock'?dry+(s.wet?0.4:0):s.sample==='cup'?beaker+(30-poured)*brineDensity:0;
+    const mass=s.weights.reduce((a,b)=>a+b,0)+s.rider/5;
+    const diff=+(load-mass-s.nut*.2).toFixed(2);
+    const volume=s.pour?poured:30+(s.dip?solidVolume:0);
+    return {load,mass,diff,volume,visible:volume+s.eye*2};
+  },
+  act(s,key){
+    const {mass,diff,visible}=this.read(s);
+    let hint;
+    s.tidy=false;
+    const fault=k=>{s.fault[k]=true;hint=k};
+    if(key==='zero')s.rider=0;
+    if(key==='tool')s.tool=!s.tool;
+    if(key==='left'||key==='right'){
+      if(s.sample||s.weights.length)fault('nut');
+      else if(s.rider)fault('zero');
+      s.nut=Math.max(-6,Math.min(6,s.nut+(key==='right'?1:-1)));
+      s.balanced=!s.nut&&!s.rider&&!s.sample&&!s.weights.length;
+    }
+    if(key==='rock'||key==='cup'){
+      if(!s.balanced)fault('zero');
+      if(key==='rock'&&s.dip)s.dip=false;
+      s.sample=key;
+    }
+    if(key.startsWith('w')){
+      if(!s.tool)fault('hand');
+      const w=+key.slice(1);
+      if(s.weights.includes(w))s.weights=s.weights.filter(x=>x!==w);else s.weights.push(w);
+    }
+    if(key==='minus'||key==='plus')s.rider=Math.max(0,Math.min(25,s.rider+(key==='plus'?1:-1)));
+    if(key==='mass'){
+      if(!s.sample||diff)return {hint:'unbalanced'};
+      const index=s.sample==='rock'?0:s.pour?4:3;
+      if(index===0&&s.wet)fault('wet');
+      s.refs[index]=+mass.toFixed(1);
+      return {index,hint};
+    }
+    if(key==='clear'||key==='tidy'){
+      if(s.weights.length&&!s.tool)fault('hand');
+      s.weights=[];s.sample='';s.rider=0
+    }
+    if(key==='tidy'){s.tidy=true;s.dip=false;s.eye=0}
+    if(key==='dip'){
+      if(s.pour)return {hint:'order'};
+      if(!s.refs[0])fault('wet');
+      if(s.sample==='rock')s.sample='';
+      s.dip=!s.dip;s.wet=true;
+    }
+    if(key==='pour'){
+      if(s.dip||!s.refs[3]||s.pour)return {hint:'order'};
+      s.sample='';s.pour=true;
+    }
+    if(key==='eye')s.eye=s.eye===0?1:s.eye===1?-1:0;
+    if(key==='volume'){
+      if(s.eye)fault('eye');
+      const index=s.pour?5:s.dip?2:1;
+      s.refs[index]=visible;
+      return {index,hint};
+    }
+    return {hint};
+  },
+  grade(s){
+    const ok=i=>s.refs[i]>0&&Math.abs(s.values[i]-s.refs[i])<.051;
+    const f=s.fault;
+    return Lab.report([
+      ['游码归零',s.balanced&&!f.zero,'空盘、游码归零后再调平'],
+      ['调平衡螺母',s.balanced&&!f.nut,'空盘调平，称量中不再拧螺母'],
+      ['镊子取放',s.refs.some((v,i)=>[0,3,4].includes(i)&&v)&&!f.hand,'用镊子夹取砝码'],
+      ['测量顺序',s.refs[0]&&s.refs[2]&&!f.wet,'先称质量再浸没，沾水使质量偏大'],
+      ['平视凹液面',s.refs[1]&&s.refs[2]&&s.refs[5]&&!f.eye,'三次都要平视液面最低处'],
+      ['石块称量',ok(0),'砝码质量加游码左缘读数'],
+      ['排水体积',ok(1)&&ok(2),'分别记录浸没前后的量筒示数'],
+      ['盐水测量',ok(3)&&ok(4)&&ok(5),'记录倒出前后两次质量及倒出体积'],
+      ['计算两种密度',[0,1,2,3,4,5].every(ok)&&Math.abs(s.values[6]-s.values[0]/(s.values[2]-s.values[1]))<=.01&&Math.abs(s.values[7]-(s.values[3]-s.values[4])/s.values[5])<=.01,'石块用体积差，盐水用质量差，再算质量除以体积'],
+      ['整理器材',s.tidy&&s.refs.some(Boolean),'点整理，砝码回盒、游码归零']
+    ].map(args=>Lab.item(...args)));
+  },
+  steps(){
+    const step=(caption,...keys)=>({caption,actions:keys.map(key=>({type:'density',key}))});
+    return [
+      step('空盘，先让游码左缘对零','zero'),
+      step('指针偏左，向右调平衡螺母至指针居中','right','right'),
+      step('选镊子，把干石块放在左盘','tool','rock'),
+      step('右盘先放大砝码，再放小砝码','w20','w10'),
+      step('游码每格 0.2 克，移到 2.4 克',...Array(12).fill('plus')),
+      step('平衡后读数，石块质量为 30 + 2.4 克','mass'),
+      step('清盘，平视凹液面最低点，记初始水量','clear','volume'),
+      step('石块完全浸没，体积等于两次读数之差','dip','volume'),
+      step('取出石块，称盐水和烧杯的总质量','dip','cup','w50','w10'),
+      step('移动游码，直到指针居中',...Array(16).fill('plus')),
+      step('读出整杯质量，再清空两盘','mass','clear'),
+      step('倒掉量筒中的水，倒入部分盐水并平视读数','pour','volume'),
+      step('称剩余盐水和烧杯，避免杯壁残留造成偏差','cup','w20','w10','w5'),
+      step('游码左缘对准 4.2 克',...Array(21).fill('plus')),
+      step('记余量，质量差就是倒出的盐水质量','mass'),
+      step('用质量除以体积，分别算出两种密度','calculate'),
+      step('砝码回盒，游码归零，整理器材','tidy')
+    ];
+  }
+});
+
 /* ===== app.js ===== */
 /**
  * 口袋实验考场 · v1.2 伏安法测电阻 主交互控制器
@@ -5472,9 +6079,13 @@ html, body {
  * - 读数弹窗支持大表盘调零 + 当前组手动填 U/I（绝不自动填数）
  * - 错误操作提示条（关闭/简短/详细三档配置 + 模拟考场强制关闭 + localStorage）
  */
-(function () {
+(function start(){
   'use strict';
 
+  if(window.Lab&&!Lab.active)return Lab.launch(start);
+  const exp=window.Lab?.active||{};
+  const lamp=exp.id==='lamp',ohm=exp.id==='ohm',density=exp.id==='density';
+  let hotTimer,generation=0;
   const Solver = window.PhysicsLab.Solver;
   const Scorer = window.PhysicsLab.Scorer;
   const Hints = window.PhysicsLab.Hints;
@@ -5915,6 +6526,8 @@ html, body {
   // ==================== 会话初始化 ====================
   function initSession(newMode, opts) {
     const options = opts || {};
+    clearTimeout(hotTimer);hotTimer=null;generation++;
+    dataPanelEl.classList.remove('open');
     mode = newMode || 'practice';
     hintCtrl.setMode(mode);
     hintCtrl.resetCooldowns();
@@ -5935,7 +6548,8 @@ html, body {
     }
 
     rxInfo = Solver.generateRx(Math.random, options.forcedNominal, options.forcedExact);
-    scorer = Scorer.createScoringSession({ trueRx: rxInfo.actual });
+    if(ohm)rxInfo={nominal:10,actual:10};
+    scorer = exp.create?exp.create({trueRx:rxInfo.actual}):Scorer.createScoringSession({ trueRx: rxInfo.actual });
 
     const ammZero = typeof options.ammZero === 'number' ? options.ammZero : randomZeroOffsetDivs();
     const voltZero = typeof options.voltZero === 'number' ? options.voltZero : randomZeroOffsetDivs();
@@ -5974,6 +6588,11 @@ html, body {
       { uStr: '', iStr: '' },
       { uStr: '', iStr: '' }
     ];
+    if(ohm){
+      exp.toggle(false);
+      tableRows=Array.from({length:6},()=>({uStr:'',iStr:''}));
+      exp.plot([]);
+    }
     avgInputEl.value = '';
     activeInputEl = null;
     renderDataTable();
@@ -5995,9 +6614,10 @@ html, body {
       updateTimerDisplay();
       btnCheckLabel.textContent = '交卷';
       btnCheckOrSubmit.className = 'btn btn-danger';
+      const deadline=Date.now()+EXAM_DURATION_SEC*1000;
       examTimerHandle = setInterval(() => {
         if (examSubmitted) return;
-        examRemainingSec--;
+        examRemainingSec=Math.max(0,Math.ceil((deadline-Date.now())/1000));
         updateTimerDisplay();
         if (examRemainingSec <= 0) {
           clearInterval(examTimerHandle);
@@ -6053,7 +6673,7 @@ html, body {
     for (const id of COMP_ORDER) {
       const c = components[id];
       compsCopy[id] = {
-        id: c.id,
+        id: c.id, resistance:c.resistance, valid:c.valid, adjusted:c.adjusted, power:c.power,
         x: c.x,
         y: c.y,
         placed: c.placed,
@@ -6089,6 +6709,7 @@ html, body {
   }
 
   function recomputeCircuit(resampleNoise, checkHints) {
+    if(density){lastSolve=null;updatePhysicalStatusMessage();markDirty();return}
     if (resampleNoise) sampleFreshNoise();
 
     const activeWires = [];
@@ -6119,7 +6740,30 @@ html, body {
       wires: activeWires
     };
 
-    lastSolve = Solver.solveCircuit(solveInput, { noise: circuitNoise });
+    const opts={noise:circuitNoise};
+    const load=components.rx;
+    lastSolve=lamp?exp.solve(solveInput,opts,load.burned):Solver.solveCircuit(solveInput,opts);
+    if(lamp||ohm){
+      const {rx,ammeter:a,voltmeter:v,switch:sw}=lastSolve;
+      load.valid=lastSolve.rheostat.valid&&rx.current>.001 && !load.burned && !a.burned&&!v.burned&&a.validWiring&&v.validWiring&&
+        !a.isOverRange&&!v.isOverRange&&Math.abs(rx.voltage-v.trueValue)<.001&&
+        Math.abs(rx.current+v.trueValue/(v.range*1000)-a.trueValue)<.0001&&Math.abs(Math.abs(sw.current)-a.trueValue)<.001;
+      if(ohm&&components.switch.closed&&load.startPos!=null&&Math.abs(load.startPos-components.rheostat.sliderPos)>.0001)load.adjusted=true;
+      if(lamp){
+        load.power=rx.power;
+        if(rx.voltage>2.75&&!load.burned){
+          if(!hotTimer)showHint('hot');
+          if(!hotTimer)hotTimer=setTimeout(()=>{
+            hotTimer=null;
+            if(examSubmitted)return;
+            load.burned=true;
+            scorer.incidents.push({label:'灯丝烧断',reason:'持续超过 2.75 V，灯丝过热断路',snapshot:createSceneSnapshot()});
+            AudioFX.playSmokeSizzle(true);spawnSmoke(load.x,load.y,14,true);
+            recomputeCircuit(false,false);renderDrawer();
+          },1000);
+        }else{clearTimeout(hotTimer);hotTimer=null}
+      }
+    }
 
     needles.ammeter.target = lastSolve.ammeter.displayedDeflection;
     needles.voltmeter.target = lastSolve.voltmeter.displayedDeflection;
@@ -6180,6 +6824,8 @@ html, body {
   }
 
   function updatePhysicalStatusMessage() {
+    if(density){setStatus(exp.goal,'info');return}
+    if(lamp&&components.rx.burned){setStatus('灯丝烧断 · 断开开关后点抽屉换灯','alert');return}
     if (!lastSolve) return;
     if (lastSolve.battery.isShortCircuit) { setStatus('电源短路！', 'alert'); return; }
     if (components.ammeter.burned || components.voltmeter.burned) {
@@ -6202,6 +6848,7 @@ html, body {
       setStatus(`已选 ${cDef.name}[${interaction.selectedTerminal.termId}]，点击另一接线柱连线`, 'info');
       return;
     }
+    if(exp.goal){setStatus(exp.goal,'info');return}
     const placedCount = COMP_ORDER.filter((id) => components[id].placed).length;
     if (placedCount === 0) {
       setStatus('点左侧抽屉器材摆上台面，拖线或点接线柱连接', 'normal');
@@ -6213,7 +6860,76 @@ html, body {
   }
 
   // ==================== D2 两列小卡片器材抽屉 ====================
+  function drawControls(){
+    const s=scorer.s;
+    drawerListEl.innerHTML=Object.entries(exp.controls).map(([k,v])=>{
+      const on=k==='tool'?s.tool:k===s.sample||s.weights.includes(+k.slice(1));
+      const title=k==='eye'?['仰视','平视','俯视'][s.eye+1]:k==='dip'&&s.dip?'取出石块':k==='tool'&&s.tool?'镊子 ✓':v;
+      return '<button id="d_'+k+'" class="btn '+(on?'btn-primary':'')+'">'+title+'</button>';
+    }).join('');
+    for(const k of Object.keys(exp.controls))document.getElementById('d_'+k).onclick=()=>{
+      if(!demo.active&&!examSubmitted)densityAction(k);
+    };
+  }
+  function densityTable(){
+    recordTableBody.innerHTML=exp.fields.map((name,i)=>'<tr><td>'+name+'</td><td><input class="record-input" id="dval'+i+'" data-i="'+i+'" inputmode="decimal" placeholder="手填" value="'+(scorer.s.values[i]||'')+'"></td></tr>').join('');
+    recordTableBody.querySelectorAll('input').forEach(el=>{
+      el.onfocus=el.onclick=()=>setActiveCell(el);
+      el.oninput=()=>saveDensity(el);
+      el.onchange=()=>{if(scorer.s.refs[el.dataset.i]&&Math.abs(+el.value-scorer.s.refs[el.dataset.i])>.05)showHint('reading_off')};
+    });
+    updateDataCountBadge();
+  }
+  function saveDensity(el){
+    el.value=el.value.replace(/[^0-9.]/g,'');
+    scorer.s.values[el.dataset.i]=Number(el.value);
+    updateDataCountBadge();
+  }
+  function densityAction(key){
+    const s=scorer.s;
+    AudioFX.unlock();AudioFX.playScrewTick();
+    const result=exp.act(s,key);
+    if(result.hint)showHint(result.hint);
+    if(result.index!=null||key==='calculate'){
+      const i=result.index??7;
+      s.focus=[1,2,5].includes(i)?'volume':'mass';
+      dataPanelEl.classList.add('open');
+      const el=document.getElementById('dval'+i);
+      setActiveCell(el);
+      const scroll=recordTableBody.closest('.data-panel-body');
+      if(scroll)scroll.scrollTop=el.offsetTop-scroll.clientHeight/2;
+      if(demo.active){
+        if(i===7){
+          const v=s.values;
+          v[6]=+(v[0]/(v[2]-v[1])).toFixed(2);v[7]=+((v[3]-v[4])/v[5]).toFixed(2);
+          document.getElementById('dval6').value=v[6].toFixed(2);
+          el.value=v[7].toFixed(2);
+        }else el.value=s.values[i]=s.refs[i];
+        updateDataCountBadge();
+      }
+    }
+    drawControls();markDirty();
+    if(key!=='tidy')setStatus(exp.goal,'info');
+    if(key==='tidy')setStatus('已清盘，砝码回盒，游码归零','info');
+  }
+
+  function changeResistance(r){
+    const rx=components.rx;
+    if(r===rx.resistance)return;
+    if(components.switch.closed){scorer.recordWireConnect(true,createSceneSnapshot());showHint('live_wiring')}
+    rx.resistance=r;rx.adjusted=false;rx.startPos=components.rheostat.sliderPos;
+    lastEnergizedReading=null;
+    recomputeCircuit(true,true);renderDrawer();
+  }
   function renderDrawer() {
+    if(density)return drawControls();
+    if(ohm){
+      const tools=document.getElementById('tools');
+      tools.innerHTML=[5,10,15].map(r=>'<button class="btn '+(r===components.rx.resistance?'btn-primary':'')+'" data-r="'+r+'">'+r+'Ω</button>').join('');
+      tools.querySelectorAll('button').forEach(b=>b.onclick=()=>{if(!demo.active)changeResistance(+b.dataset.r)});
+      Renderer.COMP_DEFS.rx.subtitle=components.rx.resistance+' Ω';
+    }
+    if(lamp||ohm)DRAWER_ICONS.rx=Lab.art(lamp?1:0);
     drawerListEl.innerHTML = '';
     for (const id of COMP_ORDER) {
       const def = Renderer.COMP_DEFS[id];
@@ -6224,7 +6940,7 @@ html, body {
 
       let bottomHtml = `<div class="drawer-item-sub">${def.subtitle}</div>`;
       if (comp.burned) {
-        bottomHtml = '<div class="drawer-item-status">换新表</div>';
+        bottomHtml = '<div class="drawer-item-status">'+(id==='rx'?'换新灯':'换新表')+'</div>';
       } else if (comp.placed) {
         bottomHtml = '<div class="drawer-item-status">已在台面</div>';
       }
@@ -6308,6 +7024,10 @@ html, body {
     if (demo.active) return; // 示范模式只能用控制条
     AudioFX.unlock();
     const comp = components[compId];
+    if(lamp&&compId==='rx'&&comp.burned){
+      if(components.switch.closed){showHint('live_wiring');return}
+      comp.burned=false;renderDrawer();recomputeCircuit(false,false);return;
+    }
     if (comp.burned) { replaceBurnedMeter(compId); return; }
     if (comp.placed) return;
 
@@ -6550,6 +7270,7 @@ html, body {
     const sw = components.switch;
     if (!sw.placed || sw.closed) return;
     sw.closed = true;
+    if(ohm){components.rx.startPos=components.rheostat.sliderPos;components.rx.adjusted=false}
     switchCloseSeq++;
     if (prefersReducedMotion) switchBladeAnim = 1;
     interaction.holdingSwitchTrial = !!isTrialTouch;
@@ -6672,6 +7393,8 @@ html, body {
       interaction.snapTerminal = null;
     } else if (ps.type === 'switch_blade') {
       if (ps.enteredTrial) triggerSwitchOpen();
+    } else if(ps.type==='rider'){
+      scorer.s.rider=ps.start;
     } else if (ps.type === 'rheostat_slider') {
       interaction.draggingSlider = false;
       interaction.sliderFingerWorld = null;
@@ -6733,6 +7456,12 @@ html, body {
 
     const wp = Renderer.screenToWorld(sx, sy, getCurrentTf());
 
+    if(density){
+      if(!dataPanelEl.classList.contains('open')&&Math.abs(wp.x-108-scorer.s.rider*16)<34&&Math.abs(wp.y-237)<42){
+        pointerState={type:'rider',pointerId:e.pointerId,x:wp.x,start:scorer.s.rider};
+      }
+      return;
+    }
     // 1. 命中接线柱（触摸热区 >= 52×52 CSS px）
     const hitTerm = findNearestTerminal(wp, null, 26);
     if (hitTerm) {
@@ -6907,6 +7636,11 @@ html, body {
 
     if (pointerState.pointerId !== e.pointerId) return;
 
+    if(pointerState.type==='rider'){
+      const pos=Math.max(0,Math.min(25,pointerState.start+Math.round((wp.x-pointerState.x)/16)));
+      if(pos!==scorer.s.rider){scorer.s.rider=pos;scorer.s.tidy=false;AudioFX.playScrewTick();markDirty()}
+      return;
+    }
     if (pointerState.type === 'wire_from_terminal') {
       const dist = Math.hypot(sx - pointerState.startScreen.sx, sy - pointerState.startScreen.sy);
       if (dist > 6) pointerState.dragged = true;
@@ -7408,6 +8142,7 @@ html, body {
 
   // ==================== 数据记录表 & 内置数字键盘 ====================
   function renderDataTable() {
+    if(density)return densityTable();
     recordTableBody.innerHTML = '';
     for (let i = 0; i < tableRows.length; i++) {
       const row = tableRows[i];
@@ -7415,7 +8150,7 @@ html, body {
       const uNum = parseFloat(row.uStr);
       const iNum = parseFloat(row.iStr);
       const rText = (!Number.isNaN(uNum) && !Number.isNaN(iNum) && uNum > 0 && iNum > 0)
-        ? (uNum / iNum).toFixed(2)
+        ? (lamp?(uNum*iNum).toFixed(3):ohm?(scorer.rows[i]?.r||'—'):(uNum / iNum).toFixed(2))
         : '—';
 
       tr.innerHTML = `
@@ -7425,6 +8160,7 @@ html, body {
         <td class="calc-r-cell" id="calcR_${i}">${rText}</td>
       `;
       recordTableBody.appendChild(tr);
+      if(ohm&&mode==='practice'&&scorer.rows[i]?.u&&scorer.rows[i]?.i&&!exp.controlled(scorer.rows[i],i))tr.lastElementChild.textContent='无效';
     }
 
     recordTableBody.querySelectorAll('.record-input').forEach((inp) => {
@@ -7436,6 +8172,9 @@ html, body {
   }
 
   function setActiveCell(inp) {
+    if(density&&inp?.dataset?.i!=null){
+      scorer.s.focus=[1,2,5].includes(+inp.dataset.i)?'volume':'mass';markDirty();
+    }
     if (activeInputEl) activeInputEl.classList.remove('active-cell');
     activeInputEl = inp;
     if (activeInputEl) activeInputEl.classList.add('active-cell');
@@ -7490,6 +8229,13 @@ html, body {
       snapshot: ref.snapshot
     });
 
+    if(ohm){
+      const x=scorer.rows[rowIdx],cell=document.getElementById('calcR_'+rowIdx);
+      const invalid=x.u>0&&x.i>0&&!exp.controlled(x,rowIdx);
+      if(invalid){showHint('control');if(rowIdx>=3)scorer.rows.controlError=true}
+      if(cell)cell.textContent=invalid&&mode==='practice'?'无效':x.r;
+      exp.plot(scorer.rows);
+    }
     // 读数偏差 > 1 个最小分度时触发提示（与表盘实际显示值比对，遵循 D4）
     if (checkFieldHint === 'voltmeter' && !Number.isNaN(uNum) && uNum > 0) {
       if (Math.abs(uNum - ref.displayedU) > ref.vMinDiv + 1e-6) showHint('reading_off');
@@ -7507,6 +8253,7 @@ html, body {
   }
 
   function handleCellValueChanged(inp) {
+    if(density)return saveDensity(inp);
     let v = inp.value.replace(/[^0-9.]/g, '');
     const parts = v.split('.');
     if (parts.length > 2) v = parts[0] + '.' + parts.slice(1).join('');
@@ -7533,14 +8280,16 @@ html, body {
     const iNum = parseFloat(tableRows[rowIdx].iStr);
     const rCell = document.getElementById(`calcR_${rowIdx}`);
     if (rCell) {
+      const i=rowIdx;
       rCell.textContent = (!Number.isNaN(uNum) && !Number.isNaN(iNum) && uNum > 0 && iNum > 0)
-        ? (uNum / iNum).toFixed(2)
+        ? (lamp?(uNum*iNum).toFixed(3):ohm?(scorer.rows[i]?.r||'—'):(uNum / iNum).toFixed(2))
         : '—';
     }
     commitDataRowToScorer(rowIdx, null);
   }
 
   function updateDataCountBadge() {
+    if(density){dataCountBadge.textContent=scorer.s.values.filter(Boolean).length+'/8';return}
     const filled = tableRows.filter((r) => parseFloat(r.uStr) > 0 && parseFloat(r.iStr) > 0).length;
     dataCountBadge.textContent = `${filled}/${tableRows.length}`;
   }
@@ -7566,9 +8315,12 @@ html, body {
       activeInputEl.value = '';
       handleCellValueChanged(activeInputEl);
     } else if (key === 'OK') {
+      if(density&&scorer.s.refs[activeInputEl.dataset.i]&&Math.abs(+activeInputEl.value-scorer.s.refs[activeInputEl.dataset.i])>.05)showHint('reading_off');
       const allInputs = Array.from(dataPanelEl.querySelectorAll('.record-input'));
       const curIdx = allInputs.indexOf(activeInputEl);
-      if (curIdx >= 0 && curIdx + 1 < allInputs.length) setActiveCell(allInputs[curIdx + 1]);
+      if (curIdx >= 0 && curIdx + 1 < allInputs.length) {
+        setActiveCell(allInputs[curIdx+1]);allInputs[curIdx+1].scrollIntoView({block:'nearest'});
+      }
       else { activeInputEl.classList.remove('active-cell'); activeInputEl = null; }
     } else {
       if (key === '.' && activeInputEl.value.includes('.')) return;
@@ -7579,7 +8331,10 @@ html, body {
     vibrate(8);
   });
 
-  btnAddRow.addEventListener('click', () => { tableRows.push({ uStr: '', iStr: '' }); renderDataTable(); });
+  if(!ohm)btnAddRow.addEventListener('click', () => { tableRows.push({ uStr: '', iStr: '' }); renderDataTable(); });
+  if(density&&window.MutationObserver){
+    new MutationObserver(markDirty).observe(dataPanelEl,{attributes:true,attributeFilter:['class']});
+  }
   btnDataToggle.addEventListener('click', () => { AudioFX.unlock(); dataPanelEl.classList.toggle('open'); });
   btnCloseData.addEventListener('click', () => dataPanelEl.classList.remove('open'));
 
@@ -7595,6 +8350,8 @@ html, body {
   }
 
   function runTidyUp() {
+    if(density&&!demo.active)return densityAction('tidy');
+    const current=generation;
     if (isTidyingUp || demo.active) return;
     AudioFX.unlock();
     const hasAnything = wires.length > 0 || COMP_ORDER.some((id) => components[id].placed);
@@ -7605,6 +8362,7 @@ html, body {
     setStatus('正在逐根拆除导线并整理器材…', 'info');
 
     function step() {
+      if(current!==generation||examSubmitted)return;
       if (wires.length > 0) {
         removeWire(wires[wires.length - 1].id, true);
         setTimeout(step, prefersReducedMotion ? 20 : 100);
@@ -7628,6 +8386,7 @@ html, body {
   // ==================== 体检单 & 快照回放 ====================
   function openReportModal(isExamFinish) {
     if (mode === 'exam' && isExamFinish) {
+      closeMeterModal();settingsModalBackdrop.classList.remove('open');dataPanelEl.classList.remove('open');
       examSubmitted = true;
       if (examTimerHandle) { clearInterval(examTimerHandle); examTimerHandle = null; }
       syncDemoButton();
@@ -7642,7 +8401,8 @@ html, body {
     reportScoreNum.textContent = String(report.totalScore);
     reportScoreNum.className = 'report-score-num' + (report.totalScore >= 8 ? '' : report.totalScore >= 6 ? ' mid' : ' low');
     reportModeLabel.textContent = mode === 'exam' ? '模拟考场 · 扣分体检单' : '自由练 · 阶段体检单';
-    reportRxReveal.textContent = `本次待测电阻 Rx 真实值：${report.trueRx.toFixed(2)} Ω（标称 ${rxInfo.nominal} Ω）`;
+    if(exp.id&&!demo.active)Lab.best(exp.id,report.totalScore);
+    reportRxReveal.textContent = exp.reveal||`本次待测电阻 Rx 真实值：${report.trueRx.toFixed(2)} Ω（标称 ${rxInfo.nominal} Ω）`;
 
     reportList.innerHTML = '';
     for (let i = 0; i < report.items.length; i++) {
@@ -7908,6 +8668,17 @@ html, body {
   function tasksForAction(action) {
     const list = [];
     switch (action.type) {
+      case 'change':
+        list.push(tMove(()=>elementToStagePoint(document.querySelector('[data-r="'+action.value+'"]')),300),tTap(()=>changeResistance(action.value)));break;
+      case 'plot':
+        list.push(tCall(()=>{dataPanelEl.classList.add('open');exp.toggle(true)}),tWait(3200),tCall(()=>{exp.toggle(false);dataPanelEl.classList.remove('open')}));break;
+      case 'density': {
+        const k=action.key,fast=k==='plus';
+        list.push(tMove(()=>elementToStagePoint(k==='tidy'?btnTidyUp:k==='calculate'?btnDataToggle:document.getElementById('d_'+k)),fast?30:340),
+          tTap(()=>densityAction(k),fast?90:180));
+        if(['mass','volume','calculate'].includes(k))list.push(tWait(1700),tCall(()=>dataPanelEl.classList.remove('open')));
+        break;
+      }
       case 'place': {
         const id = action.compId;
         list.push(tMove(() => elementToStagePoint(drawerListEl.querySelector(`[data-comp-id="${id}"]`)), 360));
@@ -8127,7 +8898,7 @@ html, body {
         list.push(tTap(() => dataPanelEl.classList.add('open')));
         list.push(tWait(500));
         list.push(tMove(() => elementToStagePoint(avgInputEl), 420));
-        list.push(tType(avgInputEl, () => DemoScript.computeAverageString(tableRows), 700, () => {
+        list.push(tType(avgInputEl, () => lamp?(2.5*Number(tableRows[1].iStr)).toFixed(3):DemoScript.computeAverageString(tableRows), 700, () => {
           setActiveCell(avgInputEl);
           handleCellValueChanged(avgInputEl);
         }));
@@ -8344,7 +9115,7 @@ html, body {
     demo.active = true;
     demo.paused = false;
     demo.finished = false;
-    demo.steps = DemoScript.buildSteps();
+    demo.steps = exp.steps?exp.steps():DemoScript.buildSteps();
     demo.rx = Solver.generateRx(Math.random, DemoScript.DEMO_SETUP.forcedNominal);
     stageRootEl.classList.add('demo-mode');
     demoBarEl.classList.add('visible');
@@ -8639,7 +9410,8 @@ html, body {
         : 0;
 
       lastRenderInfo = Renderer.renderWorkbench(benchCtx, benchCssW, benchCssH, {
-        components,
+        density:density?scorer.s:null,
+        focusWidth:density&&dataPanelEl.classList.contains('open')?benchCssW-dataPanelEl.offsetWidth:0,components,
         wires,
         needleRatios: {
           ammeter: needles.ammeter.pos + ammJitter,
@@ -8687,6 +9459,7 @@ html, body {
   // ==================== 轻量测试与诊断接口 ====================
   window.__physicsLab = {
     getState: () => ({
+      density:scorer.s,
       mode,
       isFakeLandscape,
       stageCssW,
@@ -8791,10 +9564,17 @@ html, body {
   // ==================== 启动 ====================
   const appVersionEl = document.getElementById('appVersion');
   if (appVersionEl) appVersionEl.textContent = APP_VERSION;
+  if(exp.id){
+    Lab.redraw=()=>{Renderer.resetTheme();markDirty()};
+    if(exp.goal){
+      document.getElementById('btnAddRow').hidden=!ohm;
+      if(!lamp)avgInputEl.classList.remove('record-input');
+      document.querySelector('.data-panel-body > div span').textContent=density?'按刻度手填，密度保留两位小数':exp.goal;
+    }
+  }
   updateStageOrientation();
   initSession('practice');
 })();
-
   </script>
 </body>
 </html>
