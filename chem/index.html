@@ -378,7 +378,8 @@ h1{font-size:72px}h2{font-size:48px}
 const keysABCD=['A','B','C','D']
 const topicRules=[
  ['离子反应·沉淀',/沉淀/],['离子反应·气体',/气体|气泡/],['酸碱中和',/中和|酸碱/],
- ['氧化还原',/氧化|还原|电子/],['钠及其化合物',/钠/],['氯及其化合物',/氯/],['物质分类',/分类|胶体|单质/]
+ ['氧化还原',/(?<![一二三四五过氢])氧化(?![物钠钾钙镁铝铁铜碳硫氮氢钡银硅])|还原|电子/],
+ ['钠及其化合物',/钠/],['氯及其化合物',/氯|漂白粉|漂白液/],['物质分类',/分类|胶体|单质|氧化物|同素异形体|丁达尔/]
 ]
 const topicList=topicRules.map(r=>r[0]).concat('其他')
 function guessTopic(text){
@@ -387,11 +388,15 @@ function guessTopic(text){
 }
 // 仅对完整、常见的化学式做转换。保留不确定的编号、算式和未知缩写。
 const elementSymbols=new Set('H He Li Be B C N O F Ne Na Mg Al Si P S Cl Ar K Ca Sc Ti V Cr Mn Fe Co Ni Cu Zn Ga Ge As Se Br Kr Rb Sr Zr Mo Ag Cd Sn Sb I Xe Cs Ba Pt Au Hg Pb'.split(' '))
-const charges=new Map('SO42- SO32- CO32- PO43- NO3- NO2- OH- HCO3- HSO4- NH4+ MnO4- Cr2O72- CrO42- ClO- CN-'.split(' ').map(x=>[x,/2-$|3-$/.test(x)&&!/^(NO2|NO3)-$/.test(x)?2:1]))
+const charges=new Map([
+ ...'SO42- SO32- CO32- PO43- Cr2O72- CrO42- O22- S2O32- HPO42-'.split(' ').map(x=>[x,2]),
+ ...'NO3- NO2- OH- HCO3- HSO4- HSO3- NH4+ MnO4- ClO- ClO3- ClO4- CN- AlO2- H2PO4-'.split(' ').map(x=>[x,1])
+])
 function chemistry(text){
  const sub=s=>s.replace(/\d/g,n=>'₀₁₂₃₄₅₆₇₈₉'[n])
- const sup=s=>s.replace(/[\d+-]/g,n=>n==='+'?'⁺':n==='-'?'⁻':'⁰¹²³⁴⁵⁶⁷⁸⁹'[n])
- return text.replace(/(?<![A-Za-z0-9_])(\d*)([A-Z][A-Za-z0-9]*(?:\([A-Z][A-Za-z0-9]*\)\d*[A-Za-z0-9]*)*)([+-]?)(?![A-Za-z0-9_])/g,(whole,coef,body,sign,idx)=>{
+ const sup=s=>s.replace(/[\d+−-]/g,n=>n==='+'?'⁺':n==='-'||n==='−'?'⁻':'⁰¹²³⁴⁵⁶⁷⁸⁹'[n])
+ return text.replace(/(?<![A-Za-z0-9_])(\d*)([A-Z][A-Za-z0-9]*(?:\([A-Z][A-Za-z0-9]*\)\d*[A-Za-z0-9]*)*)([+−-]?)(?![A-Za-z0-9_])/g,(whole,coef,body,rawSign,idx)=>{
+  const sign=rawSign==='−'?'-':rawSign
   if(sign&&/[A-Za-z0-9]/.test(text[idx+whole.length]||''))return whole
   let charge=''
   if(sign){
@@ -423,7 +428,8 @@ function draft(stem,options,answer='',explanation='',topic='',kind=''){
  const multi=/多项选择|多选题|不定项选择|多选[）)】]/.test(stem+kind)||/^[A-D]{2,}$/.test(a)
  const fill=/填空题|填空[）)】]/.test(stem+kind)||(!Object.keys(options).length&&(/[_＿]{2,}|填空|（\s*）/.test(stem)||a&&!/^[A-D]$/.test(a)))
  const unsupported=multi?'多选题':fill?'填空题':''
- return {stem:stem.trim(),options,answer:a,explanation:explanation.trim(),topic:topicList.includes(topic)?topic:guessTopic([topic,stem,explanation,...Object.values(options)].join(' ')),unsupported,selected:!unsupported}
+ const guessed=topicList.includes(topic)?topic:[topic,stem,[explanation,...Object.values(options)].join(' ')].map(guessTopic).find(t=>t!=='其他')||'其他'
+ return {stem:stem.trim(),options,answer:a,explanation:explanation.trim(),topic:guessed,unsupported,selected:!unsupported}
 }
 function tableRows(text){
  // 单元格内换行时，电子表格通常给这一格加双引号。
@@ -439,7 +445,7 @@ function tableRows(text){
   }else cell+=c
  }
  if(!rows.length)return []
- const labels=rows[0].map(x=>half(x).replace(/\s/g,'').toUpperCase().replace(/^题目$/,'题干').replace(/^选项([A-D])$/,'$1').replace(/^正确答案$/,'答案'))
+ const labels=rows[0].map(x=>half(x).replace(/\s/g,'').toUpperCase().replace(/^(?:题目|试题|问题)$/,'题干').replace(/^选项([A-D])$/,'$1').replace(/^(?:正确|参考|标准)答案$/,'答案').replace(/^(?:答案|题目)?解析$/,'解析'))
  const header=labels.includes('题干')&&labels.some(x=>/^[A-D]$|^答案$/.test(x))
  const order=header?labels:['题干',...keysABCD,'答案','解析','考点']
  return rows.slice(header?1:0).map(row=>{
@@ -466,8 +472,8 @@ function examRows(text,warnings){
    Array.from(a).forEach((x,i)=>put(+range[1]+i,x))
    return true
   }
-  const groups=Array.from(s.matchAll(/(\d+)\s*[.．、]\s*([A-D]+|√|×|对|错)/gi))
-  if(!groups.length||s.replace(/\d+\s*[.．、]\s*(?:[A-D]+|√|×|对|错)[\s,，;；]*/gi,'').trim())return false
+  const groups=Array.from(s.matchAll(/(\d+)\s*[.．、)）]\s*([A-D]+|√|×|对|错)/gi))
+  if(!groups.length||s.replace(/\d+\s*[.．、)）]\s*(?:[A-D]+|√|×|对|错)[\s,，;；、]*/gi,'').trim())return false
   for(const g of groups)put(+g[1],g[2])
   return true
  }
@@ -481,8 +487,8 @@ function examRows(text,warnings){
   }
   const title=s.match(/^(?:[一二三四五六七八九十]+[、.．]\s*)?(单选题|单项选择题|多选题|多项选择题|判断题|填空题|不定项选择题)(?:[（(].*|[:：]?)$/)
   if(title){mode=title[1];cur=null;continue}
-  const start=s.match(/^(?:(\d+)[.．、]|[（(](\d+)[）)])\s*/)
-  if(start||(!cur&&!rows.length&&!lines.some(x=>/^(?:\d+[.．、]|[（(]\d+[）)])/.test(half(x))))){
+  const start=s.match(/^(?:(\d+)[.．、)）]|[（(](\d+)[）)])\s*/)
+  if(start||(!cur&&!rows.length&&!lines.some(x=>/^(?:\d+[.．、)）]|[（(]\d+[）)])/.test(half(x))))){
    cur={n:start?Number(start[1]||start[2]):1,kind:mode,body:[]}
    rows.push(cur)
   }
@@ -492,7 +498,7 @@ function examRows(text,warnings){
   warnings.push('卷末答案与题数不符或题号不匹配（'+rows.length+' 题，'+answers.size+' 个答案），请逐题核对')
  return rows.map(({n,kind,body})=>{
   const raw=body.join('\n'),opts={},fields={stem:'',answer:'',explanation:''}
-  const re=/【(答案|解析)】\s*[:：]?|(?:参考)?(答案|解析)(?:\s*[:：]|\s+(?=[A-Da-dＡ-Ｄａ-ｄ√×对错]))|(?<![A-Za-z0-9_])([A-Da-dＡ-Ｄａ-ｄ])\s*[.．、]/g
+  const re=/【(答案|解析)】\s*[:：]?|(?:参考)?(答案|解析)(?:\s*[:：]|\s+(?=[A-Da-dＡ-Ｄａ-ｄ√×对错]))|(?<![A-Za-z0-9_])([A-Da-dＡ-Ｄａ-ｄ])(?:\s*[.．、]|[)）])/g
   let key='stem',pos=0
   function append(end){
    const part=raw.slice(pos,end).trim()
@@ -500,12 +506,16 @@ function examRows(text,warnings){
    else fields[key]+=part
   }
   for(const m of raw.matchAll(re)){
-   if(m[3]&&key==='explanation')continue
+   if(m[3]&&(key==='explanation'||(/[)）]$/.test(m[0])&&/[(（]\s*$/.test(raw.slice(0,m.index)))))continue
    append(m.index);pos=m.index+m[0].length
    key=m[3]?half(m[3]).toUpperCase():(m[1]||m[2])==='答案'?'answer':'explanation'
   }
   append(raw.length)
-  const a=fields.answer||answers.get(n)||''
+  let a=fields.answer||answers.get(n)||''
+  if(!a&&Object.keys(opts).length>=2){
+   const inStem=fields.stem.match(/([（(])\s*([A-Da-dＡ-Ｄａ-ｄ])\s*([）)])(\s*[。？?]?)$/)
+   if(inStem){a=inStem[2];fields.stem=fields.stem.slice(0,inStem.index)+inStem[1]+'  '+inStem[3]+inStem[4]}
+  }
   if(!Object.keys(opts).length&&(/判断题/.test(kind+fields.stem)||/^(√|×|对|错|正确|错误)$/.test(a))){
    opts.A='对';opts.B='错'
   }
@@ -514,7 +524,7 @@ function examRows(text,warnings){
 }
 function parsePaste(input){
  const text=input.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n'),warnings=[]
- const table=text.split('\n').some(line=>line.split('\t').length>=4&&!/^\s*(?:\d+[.．、]|（\d+）).*[AＡ][.．、]/.test(line)&&!/^\s*[A-Da-dＡ-Ｄａ-ｄ]\s*[.．、].*\t\s*[A-Da-dＡ-Ｄａ-ｄ]\s*[.．、]/.test(line))
+ const table=text.split('\n').some(line=>line.split('\t').length>=4&&!/^\s*(?:\d+[.．、)）]|[（(]\d+[）)]).*[AＡ][.．、)）]/.test(line)&&!/^\s*[A-Da-dＡ-Ｄａ-ｄ]\s*[.．、)）].*\t\s*[A-Da-dＡ-Ｄａ-ｄ]\s*[.．、)）]/.test(line))
  const rows=table?tableRows(text):examRows(text,warnings)
  if(text.trim()&&!rows.length)warnings.push('没有识别到题目，请检查表头或题号。')
  return {rows,warnings}
