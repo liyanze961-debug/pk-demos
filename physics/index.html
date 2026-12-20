@@ -4,6 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#ffe9a8" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <link rel="manifest" href="./manifest.webmanifest" />
   <!-- v1.3：尽量避免微信 / 浏览器缓存旧版（静态托管无法改响应头，只能用 meta 尽力而为） -->
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
@@ -1392,12 +1396,36 @@ html[data-skin] .low-stage.demo-mode .data-panel{bottom:0}
 .low-stage.demo-mode #drawerList{padding-bottom:2px}
 .low-stage.demo-mode .modal-backdrop{padding-bottom:58px}
 
+#fsGuide{z-index:800}
+#fsGuide section{display:flex;flex-direction:column;width:min(480px,96%);max-height:96%;background:var(--paper);color:var(--ink);border:var(--stroke) solid var(--ink);border-radius:var(--round);font:13px/1.45 var(--font);overflow:hidden}
+#fsGuide header{display:flex;align-items:center;justify-content:space-between;padding:6px 14px;background:var(--sun);color:#172139;font-size:16px}
+#fsClose{border:2px solid #172139;border-radius:10px;color:#172139;background:white;padding:6px 14px;font-weight:bold}
+.fs-content{padding:8px 14px;overflow:auto;touch-action:pan-y}
+#fsReason{margin:0 0 6px;font-weight:bold}
+.fs-path{padding:6px 8px;border-radius:8px;background:var(--mint);color:#172139;font-weight:bold}
+.fs-content ol{padding-left:20px;margin:6px 0}
+.fs-content li+li{margin-top:4px}
+
   </style>
 </head>
 <body>
   <!-- 舞台根容器：横屏正常铺满；竖屏自动 90° 假横屏，不再被微信锁竖屏卡死 -->
   <div id="hall"></div><div class="stage-root" id="stageRoot">
   <div id="fsNotice" role="status" hidden></div>
+  <div class="modal-backdrop" id="fsGuide">
+    <section role="dialog" aria-modal="true" aria-labelledby="fsTitle">
+      <header><strong id="fsTitle">怎样扩大实验台？</strong><button type="button" id="fsClose">关闭</button></header>
+      <div class="fs-content">
+        <p id="fsReason">点实验台顶栏的 ⛶ 可尝试直接全屏。</p>
+        <div class="fs-path">⋮ 浏览器菜单　→　添加到桌面 / 主屏幕　→　从图标打开</div>
+        <ol>
+          <li>优先选“安装应用”。支持的浏览器会以全屏或独立窗口启动，普通快捷方式可能仍有地址栏。</li>
+          <li>在浏览器设置里找“全屏模式”，有的话可以开启。</li>
+          <li>也可用微信打开链接，横屏使用。</li>
+        </ol>
+      </div>
+    </section>
+  </div>
   <div class="app-shell">
     <!-- 顶部栏（窄顶栏 + 图标短字按钮） -->
     <header class="topbar">
@@ -1623,6 +1651,7 @@ html[data-skin] .low-stage.demo-mode .data-panel{bottom:0}
         <button class="btn" id="btnCloseSettings" type="button">完成</button>
       </div>
       <div class="settings-body">
+        <button id="fsHelp" type="button" class="btn">全屏与添加到桌面</button>
         <div class="setting-row">
           <div class="setting-label">
             <span>错误提示</span>
@@ -5950,6 +5979,8 @@ Object.assign(Lab,{
       const key=['name','ink','paper','bg','blue','sun','red','mint','stroke','round','font'][k];
       this.t[key]=v;root.style.setProperty('--'+key,k===8||k===9?v+'px':v);
     });
+    const color = document.querySelector('meta[name="theme-color"]');
+    if (color) color.content = this.t.bg;
     document.querySelectorAll('.themeBtn').forEach(b=>{b.textContent='换肤 · '+this.t.name;b.title='下一款 · '+this.themes[(i+1)%3][0]});
     try{localStorage.setItem('pocket.skin',i)}catch{}
     this.redraw?.();
@@ -7258,6 +7289,111 @@ register('energy',true);
 })();
 
 
+/* ===== fullscreen.js ===== */
+// 启动时检测，避免普通网页进入全屏后把退出按钮也藏掉。
+function setupFullscreen(win) {
+  const doc = win.document;
+  const get = id => doc.getElementById(id);
+  const button = get('btnFullscreen'), hall = get('hall'), guide = get('fsGuide');
+  const current = () => doc.fullscreenElement || doc.webkitFullscreenElement || doc.webkitCurrentFullScreenElement;
+  const installed = ['fullscreen','standalone'].some(mode => win.matchMedia('(display-mode: '+mode+')').matches)
+    || win.navigator.standalone === true;
+  if (installed && !current()) {
+    button.hidden = get('fsHelp').hidden = true;
+    return;
+  }
+  const requests = [];
+  for (const method of ['requestFullscreen','webkitRequestFullscreen','webkitRequestFullScreen']) {
+    for (const el of [doc.documentElement, doc.body]) {
+      if (typeof el[method] === 'function' && !requests.some(r => r.el === el && r.fn === el[method])) {
+        requests.push({el, method, fn:el[method]});
+      }
+    }
+  }
+  const enabled = () => doc.fullscreenEnabled === false ? [] :
+    requests.filter(r => r.method === 'requestFullscreen' || doc.webkitFullscreenEnabled !== false);
+  if (enabled().length) hall.classList.add('can-fullscreen');
+
+  let next = 0, timer, previousFocus, shown = false, pending;
+  const seenKey = 'pocket.fullscreen.guide';
+  try { shown = win.localStorage.getItem(seenKey) === '1'; } catch {}
+  function openGuide() {
+    previousFocus = doc.activeElement;
+    guide.classList.add('open');
+    get('fsClose').focus();
+    shown = true;
+    try { win.localStorage.setItem(seenKey,'1'); } catch {}
+  }
+  function closeGuide() {
+    guide.classList.remove('open');
+    previousFocus?.focus();
+  }
+  get('fsHelp').addEventListener('click', openGuide);
+  get('fsClose').addEventListener('click', closeGuide);
+  guide.addEventListener('keydown', e => {
+    if (e.key === 'Escape') closeGuide();
+    if (e.key === 'Tab') e.preventDefault();
+  });
+
+  function explain(reason, error, attempt) {
+    const detail = error?.name ? '（'+error.name+'）' : '';
+    const message = reason + detail;
+    get('fsReason').textContent = message + (attempt && enabled().length > 1
+      ? '。关闭后再点一次全屏，可换一种方式重试。' : '');
+    const notice = get('fsNotice');
+    notice.textContent = message;
+    notice.hidden = false;
+    win.clearTimeout(timer);
+    timer = win.setTimeout(()=>{notice.hidden=true},3200);
+    if (error) console.info('全屏请求', attempt?.el.tagName, attempt?.method, error.name, error.message);
+    if (!shown) openGuide();
+  }
+  function finish(attempt, error) {
+    if (!attempt || pending !== attempt) return;
+    pending = null;
+    win.clearTimeout(attempt.timeout);
+    if (current()) {
+      get('fsNotice').hidden = true;
+      try { win.screen.orientation?.lock?.('landscape')?.catch(()=>{}); } catch {}
+    } else {
+      next++;
+      explain(/gesture|activation/i.test(error?.message || '') ? '请直接点全屏按钮重试'
+        : error ? '浏览器拒绝了全屏请求' : '浏览器未进入全屏', error, attempt);
+    }
+  }
+  for (const event of ['fullscreenchange','webkitfullscreenchange']) {
+    doc.addEventListener(event,()=>{
+      if (current()) finish(pending);
+      button.setAttribute('aria-label',current()?'退出全屏':'全屏');
+    });
+  }
+  button.addEventListener('click',()=>{
+    if (pending) return;
+    if (current()) {
+      const exit = doc.exitFullscreen || doc.webkitExitFullscreen || doc.webkitCancelFullScreen;
+      const fail = () => explain('请用系统返回键退出全屏');
+      try { Promise.resolve(exit.call(doc)).catch(fail); } catch { fail(); }
+      return;
+    }
+    const options = enabled();
+    if (!options.length) {
+      explain(requests.length ? '浏览器或当前页面不允许全屏' : '此浏览器不支持网页全屏');
+      return;
+    }
+    // 拒绝可能已消耗本次用户激活。异步失败留到下次点击换目标，绝不定时调用。
+    const attempt = pending = {...options[next % options.length]};
+    try {
+      const result = attempt.fn.call(attempt.el);
+      if (pending !== attempt) return;
+      attempt.timeout = win.setTimeout(()=>finish(attempt),1800);
+      result?.then?.(()=>{if(current()) finish(attempt)}, error=>finish(attempt,error));
+    } catch (error) { finish(attempt,error); }
+  });
+}
+if (typeof window !== 'undefined') setupFullscreen(window);
+else module.exports = setupFullscreen;
+
+
 /* ===== app.js ===== */
 /**
  * 口袋实验考场 · v1.2 伏安法测电阻 主交互控制器
@@ -7291,8 +7427,6 @@ register('energy',true);
   }
   if(window.Lab&&!Lab.active){
     const hall = document.getElementById('hall');
-    if ((document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen)
-        && document.fullscreenEnabled !== false) hall.classList.add('can-fullscreen');
     const fitHall = () => fitViewport(hall);
     fitHall();
     const targets = [window, window.visualViewport].filter(Boolean);
@@ -7383,7 +7517,6 @@ register('energy',true);
   const btnTidyUp = document.getElementById('btnTidyUp');
   const btnCheckOrSubmit = document.getElementById('btnCheckOrSubmit');
   const btnCheckLabel = document.getElementById('btnCheckLabel');
-  const btnFullscreen = document.getElementById('btnFullscreen');
   const btnSettings = document.getElementById('btnSettings');
   const btnMute = document.getElementById('btnMute');
   const iconSoundOn = document.getElementById('iconSoundOn');
@@ -7568,45 +7701,13 @@ register('energy',true);
     };
   }
 
-  // 全屏并尝试锁定横屏（失败静默退回自动旋转方案）
+  // 收放器材栏时同步画布及导线操作位置。
   const drawerToggle = document.getElementById('drawerToggle');
   drawerToggle.addEventListener('click', () => {
     const folded = stageRootEl.classList.toggle('folded');
     drawerToggle.setAttribute('aria-expanded', String(!folded));
     resizeBenchCanvas();
     if (interaction.selectedWireId) positionWireDeleteBtn();
-  });
-  let noticeTimer;
-  function fullscreenNotice(text) {
-    const notice = document.getElementById('fsNotice');
-    notice.textContent = text;
-    notice.hidden = false;
-    clearTimeout(noticeTimer);
-    noticeTimer = setTimeout(()=>{notice.hidden=true}, 3200);
-  }
-  const unavailable = () => fullscreenNotice('浏览器未允许全屏，可继续横屏操作');
-  btnFullscreen.addEventListener('click', () => {
-    AudioFX.unlock();
-    try {
-      const doc = document;
-      const el = doc.documentElement;
-      const isFs = !!(doc.fullscreenElement || doc.webkitFullscreenElement);
-      if (isFs) {
-        const exitFn = doc.exitFullscreen || doc.webkitExitFullscreen;
-        if (exitFn) Promise.resolve(exitFn.call(doc)).catch(() => {});
-        return;
-      }
-      const reqFn = el.requestFullscreen || el.webkitRequestFullscreen;
-      if (reqFn && doc.fullscreenEnabled !== false) {
-        Promise.resolve(reqFn.call(el))
-          .then(() => {
-            if (screen && screen.orientation && typeof screen.orientation.lock === 'function') {
-              return screen.orientation.lock('landscape').catch(() => {});
-            }
-          })
-          .catch(unavailable);
-      } else unavailable();
-    } catch (_) { unavailable(); }
   });
   let isDirty = true;
   let rafId = null;
