@@ -1200,8 +1200,8 @@ html[data-skin] .topbar :is(.btn,.app-title,.calib-tag){white-space:nowrap}
 html[data-skin] .compact-landscape .topbar :is(.app-title,.calib-tag){display:none}
 html[data-skin] .compact-landscape .topbar :is(.btn,.mode-btn){padding:4px;gap:2px}
 html[data-skin] .compact-landscape .topbar :is(.topbar-left,.topbar-right){gap:3px}
-html[data-skin] .narrow-stage .topbar .btn span:not(#btnCheckLabel,.badge){display:none}
-html[data-skin] .narrow-stage .topbar #btnDemo span{display:inline}
+html[data-skin] .narrow-stage .topbar .btn span:not(#btnCheckLabel,.badge,#btnDemo span){display:none}
+
 .drawer-icon svg{width:100%;height:100%}
 #tools{display:flex;justify-content:space-evenly}
 .density #drawerList{grid-template-rows:repeat(9,1fr);padding-bottom:6px}
@@ -1232,7 +1232,7 @@ html[data-skin] .hint-banner.danger{border:var(--stroke) solid var(--red);border
 html[data-skin="2"] .hint-banner.danger{rotate:1deg}
 html[data-skin="1"] .hint-banner.danger{box-shadow:0 0 12px var(--red)}
 html[data-skin] .drawer-icon svg{max-height:21px}
-html[data-skin] .stage-root.narrow-stage .topbar .themeBtn{min-width:0;font-size:10px}
+
 html[data-skin] .stage-root .zoom-ctrl{bottom:calc(3px + env(safe-area-inset-bottom,0px))}
 html[data-skin] .fake-landscape .zoom-ctrl{bottom:3px}
 .ohm #plots,.ohm .showPlots .data-panel-body>:not(#plots),.ohm .showPlots .numpad{display:none}
@@ -1311,16 +1311,98 @@ html[data-skin] .fake-landscape .zoom-ctrl{bottom:3px}
 @media(orientation:portrait){.ycGhost{transform:translate(0,-50%) rotate(90deg)}}
 @media(prefers-reduced-motion:no-preference){.sentence.reward .slot{animation:choicePop .24s ease-out}}
 
+/* 视觉视口和安全区，竖屏顺时针旋转后映射到舞台坐标。 */
+#hall,.stage-root{
+  width:var(--stage-w,100%);height:var(--stage-h,100%);
+  --st:env(safe-area-inset-top,0px);--sr:env(safe-area-inset-right,0px);
+  --sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);
+  padding:var(--st) var(--sr) var(--sb) var(--sl)
+}
+#hall.fake-landscape,.stage-root.fake-landscape{
+  transform-origin:top left;transform:translateX(var(--stage-h)) rotate(90deg);
+  --st:env(safe-area-inset-right,0px);--sr:env(safe-area-inset-bottom,0px);
+  --sb:env(safe-area-inset-left,0px);--sl:env(safe-area-inset-top,0px)
+}
+#hall{transform:none;touch-action:pan-y;justify-content:flex-start}
+#hall header{margin-top:auto;padding-top:4px}
+#hall section:last-child{margin-bottom:auto;padding-bottom:6px}
+#hall:not([hidden]) + .stage-root{visibility:hidden}
+#hall.low-stage{gap:2px}
+#hall.low-stage header{font-size:19px}
+#hall.low-stage :is(header span,.themeBtn,#drawExam){padding:2px 8px;font-size:12px}
+#hall.low-stage .hallTitle{font-size:12px}
+#hall.low-stage section span{font-size:10px;line-height:12px}
+#hall.low-stage b{font-size:9px}
+#hall.low-stage .papers{margin-bottom:2px}
+#hall.low-stage>*{width:96%}
+#hall.low-stage section{gap:6px}
+#hall.low-stage section button{padding:2px;grid-template-columns:23% 1fr;gap:1px}
+#hall.low-stage section svg{grid-row:span 3;height:33px;width:100%}
+#hall.low-stage .papers button{grid-template-columns:20% 1fr auto}
+#hall.low-stage .papers svg{grid-row:span 2}
+#hall.low-stage strong{font-size:11px;line-height:1.15}
+#hall.can-fullscreen.low-stage header:after{content:"实验中点 ⛶ 可全屏";font-size:11px;margin-left:8px}
+
+.stage-root .modal-backdrop{inset:var(--st) var(--sr) var(--sb) var(--sl)}
+.stage-root :is(.meter-modal-body,.report-body,.data-panel-body,.drawer-grid,.settings-modal,.replay-modal){
+  overflow-y:auto;touch-action:pan-y;min-height:0
+}
+.stage-root :is(.settings-modal,.replay-modal){max-height:96%}
+.stage-root :is(.meter-modal-header,.report-footer,.report-item,.data-panel-body>*){flex-shrink:0}
+html[data-skin] .stage-root .zoom-ctrl{right:6px;bottom:3px}
+#fsNotice{position:absolute;top:calc(var(--st) + 40px);left:50%;transform:translateX(-50%);background:#172139;color:white;padding:7px 12px;font-size:13px;border-radius:10px;z-index:600;pointer-events:none}
+#drawerToggle{display:none}
+.compact-landscape:not(.demo-mode) #drawerToggle{display:inline-flex}
+:is(.inertia,.energy) .compact-landscape #drawerToggle{display:none}
+.compact-landscape.folded:not(.demo-mode) .drawer{display:none}
+#drawerToggle[aria-expanded=false]{background:var(--sun);color:#172139}
+
+html[data-skin] .compact-landscape .topbar .themeBtn{font-size:0;min-width:0}
+.compact-landscape .topbar .themeBtn:before{content:"换肤";font-size:11px}
+.compact-landscape .topbar{overflow-x:auto;touch-action:pan-x}
+.compact-landscape .topbar-left{flex-shrink:0;min-width:max-content}
+.compact-landscape .topbar .btn{min-height:28px;min-width:28px;justify-content:center}
+.stage-root.low-stage .topbar{height:33px;min-height:33px;padding:0 3px}
+.stage-root.low-stage .drawer{width:134px;min-width:134px}
+.low-stage #drawerList{gap:3px;padding:3px;grid-auto-rows:max-content}
+.low-stage #drawerList .btn{min-height:34px;font-size:12px}
+.low-stage.demo-mode .drawer-header{display:none}
+.low-stage.demo-mode #drawerList .drawer-item:not(.wire-tool){display:grid;grid-template-columns:16px 1fr;align-content:center}
+.low-stage.demo-mode #drawerList .drawer-icon{width:16px}
+.low-stage.demo-mode #drawerList :is(.drawer-item-status,.drawer-item-sub){grid-column:span 2}
+.low-stage.demo-mode #drawerList .drawer-item-title{font-size:10px;white-space:nowrap}
+.stage-root.low-stage .drawer-item{padding:2px;gap:1px}
+.stage-root.low-stage .zoom-btn{height:34px;width:36px}
+.low-stage .app-version{display:none}
+.low-stage .workspace:has(.data-panel.open) :is(.zoom-ctrl,.status-bar){display:none}
+.low-stage .numpad{padding:3px;gap:2px}
+.low-stage .data-panel-header{padding:4px 6px}
+.low-stage .data-panel-body{padding:4px 6px;gap:4px}
+
+.low-stage .meter-modal-body{display:grid;grid-template-columns:minmax(0,1fr) 198px}
+.stage-root.low-stage .meter-modal{width:99%;max-height:100%}
+.low-stage .meter-mini-keys{grid-template-columns:repeat(4,1fr)}
+.low-stage .meter-input-group{flex-wrap:wrap;justify-content:center}
+.low-stage .meter-entry-top{justify-content:center;gap:4px}
+.low-stage .meter-input-group .record-input{width:74px}
+.stage-root.low-stage #meterCanvas{height:178px}
+.stage-root .demo-bar{bottom:calc(var(--sb) + 3px);left:var(--sl);right:var(--sr);margin:auto;transform:none;width:min(880px,calc(100% - var(--sl) - var(--sr) - 8px))}
+.low-stage.demo-mode .app-shell{padding-bottom:58px}
+html[data-skin] .low-stage.demo-mode .data-panel{bottom:0}
+.low-stage.demo-mode #drawerList{padding-bottom:2px}
+.low-stage.demo-mode .modal-backdrop{padding-bottom:58px}
+
   </style>
 </head>
 <body>
   <!-- 舞台根容器：横屏正常铺满；竖屏自动 90° 假横屏，不再被微信锁竖屏卡死 -->
   <div id="hall"></div><div class="stage-root" id="stageRoot">
+  <div id="fsNotice" role="status" hidden></div>
   <div class="app-shell">
     <!-- 顶部栏（窄顶栏 + 图标短字按钮） -->
     <header class="topbar">
       <div class="topbar-left">
-        <button class="btn" id="home">大厅</button><button class="btn themeBtn">换肤</button><span class="app-title">伏安法测电阻</span>
+        <button class="btn" id="home">大厅</button><button class="btn themeBtn">换肤</button><button id="drawerToggle" class="btn" aria-expanded="true" aria-controls="equipment">器材</button><span class="app-title">伏安法测电阻</span>
         <span class="calib-tag">练习评分</span>
         <div class="mode-switch" role="tablist" aria-label="练习与考试模式">
           <button class="mode-btn active" id="btnModePractice" type="button">自由练</button>
@@ -1334,11 +1416,11 @@ html[data-skin] .fake-landscape .zoom-ctrl{bottom:3px}
 
       <div class="topbar-right">
         <div class="exam-timer" id="examTimer" aria-live="off">10:00</div>
-        <button class="btn" id="btnDataToggle" type="button">
+        <button class="btn" id="btnDataToggle" aria-label="记录表" type="button">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16"/></svg>
           <span>记录表</span> <span class="badge" id="dataCountBadge">0/3</span>
         </button>
-        <button class="btn" id="btnTidyUp" type="button">
+        <button class="btn" id="btnTidyUp" aria-label="整理" type="button">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4h8v2m-9 4v8m4-8v8m4-8v8M5 6l1 14h12l1-14"/></svg>
           <span>整理</span>
         </button>
@@ -1363,7 +1445,7 @@ html[data-skin] .fake-landscape .zoom-ctrl{bottom:3px}
     <!-- 主工作区 -->
     <main class="workspace">
       <!-- D2：左侧两列小卡片器材抽屉 -->
-      <aside class="drawer" aria-label="实验器材抽屉">
+      <aside id="equipment" class="drawer" aria-label="实验器材抽屉">
         <div class="drawer-header">
           <span>器材抽屉</span>
           <span id="wireCountText" style="color:#38bdf8;">导线 0</span>
@@ -7189,7 +7271,39 @@ register('energy',true);
 (function start(){
   'use strict';
 
-  if(window.Lab&&!Lab.active)return Lab.launch(start);
+  // 工具栏只改变视觉视口时也要更新尺寸，方向仍取布局视口。
+  function fitViewport(root) {
+    const w = window.innerWidth || document.documentElement.clientWidth;
+    const h = window.innerHeight || document.documentElement.clientHeight;
+    const vv = window.visualViewport;
+    const width = Math.floor(vv?.width || w);
+    const height = Math.floor(vv?.height || h);
+    const portrait = h > w;
+    const wide = portrait ? height : width;
+    const short = portrait ? width : height;
+    root.style.setProperty('--stage-w', wide + 'px');
+    root.style.setProperty('--stage-h', short + 'px');
+    root.style.left = (vv?.offsetLeft || 0) + 'px';
+    root.style.top = (vv?.offsetTop || 0) + 'px';
+    root.classList.toggle('fake-landscape', portrait);
+    root.classList.toggle('low-stage', short <= 370);
+    return {wide, short, portrait};
+  }
+  if(window.Lab&&!Lab.active){
+    const hall = document.getElementById('hall');
+    if ((document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen)
+        && document.fullscreenEnabled !== false) hall.classList.add('can-fullscreen');
+    const fitHall = () => fitViewport(hall);
+    fitHall();
+    const targets = [window, window.visualViewport].filter(Boolean);
+    for(const target of targets) target.addEventListener('resize', fitHall);
+    window.visualViewport?.addEventListener('scroll', fitHall);
+    return Lab.launch(()=>{
+      for(const target of targets) target.removeEventListener('resize', fitHall);
+      window.visualViewport?.removeEventListener('scroll', fitHall);
+      start();
+    });
+  }
   const exp=window.Lab?.active||{};
   const lamp=exp.id==='lamp',ohm=exp.id==='ohm',density=exp.id==='density'||exp.bench;
   let hotTimer,generation=0;
@@ -7404,16 +7518,10 @@ register('energy',true);
    * 真横屏时自动恢复正常无旋转布局，零闪烁、零错位。
    */
   function updateStageOrientation() {
-    const vw = window.innerWidth || document.documentElement.clientWidth;
-    const vh = window.innerHeight || document.documentElement.clientHeight;
-    const portrait = vh > vw;
+    const {wide, short, portrait} = fitViewport(stageRootEl);
+    stageCssW = wide;
+    stageCssH = short;
     isFakeLandscape = portrait;
-    stageCssW = portrait ? vh : vw;
-    stageCssH = portrait ? vw : vh;
-
-    stageRootEl.style.setProperty('--stage-w', `${stageCssW}px`);
-    stageRootEl.style.setProperty('--stage-h', `${stageCssH}px`);
-    stageRootEl.classList.toggle('fake-landscape', portrait);
     stageRootEl.classList.toggle('compact-landscape', stageCssH <= 430);
     stageRootEl.classList.toggle('narrow-stage', stageCssW < 820);
 
@@ -7425,9 +7533,9 @@ register('energy',true);
    * 屏幕 client 坐标 -> 舞台内部未旋转坐标 (u, v)
    */
   function clientToStagePoint(clientX, clientY) {
-    if (!isFakeLandscape) return { x: clientX, y: clientY };
-    const vw = window.innerWidth || document.documentElement.clientWidth;
-    return { x: clientY, y: vw - clientX };
+    const x = clientX - (window.visualViewport?.offsetLeft || 0);
+    const y = clientY - (window.visualViewport?.offsetTop || 0);
+    return isFakeLandscape ? { x:y, y:stageCssH-x } : { x,y };
   }
 
   /**
@@ -7461,6 +7569,22 @@ register('energy',true);
   }
 
   // 全屏并尝试锁定横屏（失败静默退回自动旋转方案）
+  const drawerToggle = document.getElementById('drawerToggle');
+  drawerToggle.addEventListener('click', () => {
+    const folded = stageRootEl.classList.toggle('folded');
+    drawerToggle.setAttribute('aria-expanded', String(!folded));
+    resizeBenchCanvas();
+    if (interaction.selectedWireId) positionWireDeleteBtn();
+  });
+  let noticeTimer;
+  function fullscreenNotice(text) {
+    const notice = document.getElementById('fsNotice');
+    notice.textContent = text;
+    notice.hidden = false;
+    clearTimeout(noticeTimer);
+    noticeTimer = setTimeout(()=>{notice.hidden=true}, 3200);
+  }
+  const unavailable = () => fullscreenNotice('浏览器未允许全屏，可继续横屏操作');
   btnFullscreen.addEventListener('click', () => {
     AudioFX.unlock();
     try {
@@ -7473,18 +7597,16 @@ register('energy',true);
         return;
       }
       const reqFn = el.requestFullscreen || el.webkitRequestFullscreen;
-      if (reqFn) {
+      if (reqFn && doc.fullscreenEnabled !== false) {
         Promise.resolve(reqFn.call(el))
           .then(() => {
             if (screen && screen.orientation && typeof screen.orientation.lock === 'function') {
               return screen.orientation.lock('landscape').catch(() => {});
             }
           })
-          .catch(() => {});
-      } else if (screen && screen.orientation && typeof screen.orientation.lock === 'function') {
-        screen.orientation.lock('landscape').catch(() => {});
-      }
-    } catch (_) {}
+          .catch(unavailable);
+      } else unavailable();
+    } catch (_) { unavailable(); }
   });
   let isDirty = true;
   let rafId = null;
@@ -10337,6 +10459,7 @@ register('energy',true);
     demo.steps = exp.steps?exp.steps():DemoScript.buildSteps();
     demo.rx = Solver.generateRx(Math.random, DemoScript.DEMO_SETUP.forcedNominal);
     stageRootEl.classList.add('demo-mode');
+    resizeBenchCanvas();
     demoBarEl.classList.add('visible');
     closeReportModal();
     gotoDemoStep(0);
@@ -10353,6 +10476,7 @@ register('energy',true);
     screwDragState = null;
     showFinger(false);
     stageRootEl.classList.remove('demo-mode');
+    resizeBenchCanvas();
     demoBarEl.classList.remove('visible');
     demoDoneEl.classList.remove('visible');
     dataPanelEl.classList.remove('open');
@@ -10525,6 +10649,8 @@ register('energy',true);
   }
 
   window.addEventListener('resize', updateStageOrientation);
+  window.visualViewport?.addEventListener('resize', updateStageOrientation);
+  window.visualViewport?.addEventListener('scroll', updateStageOrientation);
   window.addEventListener('orientationchange', () => {
     updateStageOrientation();
     setTimeout(updateStageOrientation, 120);
